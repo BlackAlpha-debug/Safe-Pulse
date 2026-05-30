@@ -6,10 +6,10 @@ import 'package:flutter/material.dart';
 
 class RoadSoSColors {
   // Core backgrounds (Dark)
-  static const bgDeepDark      = Color(0xFF050A14);
-  static const bgCardDark      = Color(0xFF0C1524);
-  static const bgElevatedDark  = Color(0xFF132038);
-  static const bgSheetDark     = Color(0xFF1A2E4F);
+  static const bgDeepDark      = Color(0xFF0B1020);
+  static const bgCardDark      = Color(0xFF151A2D);
+  static const bgElevatedDark  = Color(0xFF1F263E);
+  static const bgSheetDark     = Color(0xFF2A3352);
 
   // Core backgrounds (Light)
   static const bgDeepLight     = Color(0xFFF4F6F9);
@@ -18,17 +18,17 @@ class RoadSoSColors {
   static const bgSheetLight    = Color(0xFFDCE3F0);
 
   // Semantic Alerts (Public-Safety)
-  static const critical        = Color(0xFFE53935); // Critical Accident Red
-  static const warning         = Color(0xFFFFB300); // Warning/Calibrating Amber
-  static const success         = Color(0xFF00B0FF); // Active/Connected Info Blue (or teal)
-  static const rescueTeal      = Color(0xFF00D4AA); // Helper/Success Teal
-  static const volunteerPurple = Color(0xFFB869FF); // Volunteer Mode Purple
+  static const critical        = Color(0xFFFF3B30); // Critical Accident Red
+  static const warning         = Color(0xFFF59E0B); // Warning/Calibrating Amber
+  static const success         = Color(0xFF22C55E); // Active/Connected Info Green
+  static const rescueTeal      = Color(0xFF22C55E); // Helper/Success Green
+  static const volunteerPurple = Color(0xFF8B5CF6); // Volunteer Mode Purple
 
   // Dim / Container States
-  static const redDim          = Color(0xFF3D1010);
-  static const amberDim        = Color(0xFF3D2E00);
-  static const tealDim         = Color(0xFF003D31);
-  static const purpleDim       = Color(0xFF2A0D4A);
+  static const redDim          = Color(0xFF381414);
+  static const amberDim        = Color(0xFF3B2806);
+  static const tealDim         = Color(0xFF0A331A);
+  static const purpleDim       = Color(0xFF26103E);
 
   // Deprecated direct accesses fallback mappings
   static const accentRed       = critical;
@@ -55,7 +55,7 @@ class RoadSoSColors {
   static const textMuted         = textMutedDark;
 
   // Borders
-  static const borderDark        = Color(0xFF1D2D4A);
+  static const borderDark        = Color(0xFF222B45);
   static const borderLight       = Color(0xFFD5DFEE);
   static const border            = borderDark;
 }
@@ -198,7 +198,7 @@ class RoadSoSTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(24),
           side: const BorderSide(color: RoadSoSColors.borderDark),
         ),
         margin: EdgeInsets.zero,
