@@ -120,6 +120,30 @@ Provides a cancellation countdown period before sending any emergency notificati
 
 ---
 
+## 📱 Application Interface & Previews
+
+Here are some previews of the redesigned **RoadSOS** mobile application, showing the modern Material 3 user experience optimized for high trust, rapid readability, and emergency responsiveness:
+
+### 🚴 Rider Dashboard & Active Telemetry
+| Rider Mode (System Idle) | Rider Mode (Active Telemetry) |
+| :---: | :---: |
+| <img src="assets/home_screen.png" width="300" alt="Rider Mode Idle" /> | <img src="assets/ridermode_on.png" width="300" alt="Rider Mode Active" /> |
+| System status monitoring is idle. User can start ride monitoring. | Live telemetry showing speed, GPS accuracy, engine confidence, and battery status. |
+
+### 🛡️ Volunteer Shield Dashboard
+| Volunteer Mode |
+| :---: |
+| <img src="assets/volunteer_mode.png" width="300" alt="Volunteer Mode" /> |
+| Statistics (lives assisted, rating, response time) and nearby incidents toggled. |
+
+### 🪪 Emergency Bypass & Medical ID (Lock Screen access)
+| Simulated Lock Screen | Emergency Medical ID Card | QR Code Access Panel |
+| :---: | :---: | :---: |
+| <img src="assets/lock_screen_of_mobile.png" width="300" alt="Simulated Lock Screen" /> | <img src="assets/medical_info.png" width="300" alt="Medical Info Card" /> | <img src="assets/qr_medical_info.png" width="300" alt="QR Medical Info" /> |
+| Simulated lock screen with a direct shortcut to bypass and view critical Medical ID. | Displays blood group, allergies, medical conditions, and emergency contacts to first responders. | Custom vector-painted QR code linking to the victim's emergency medical record. |
+
+---
+
 ## 💻 7. Technology Stack
 
 | Component | Technology Used |

@@ -11,6 +11,8 @@ import 'package:roadsos_app/emergency_handling/countdown_manager.dart';
 import 'package:roadsos_app/services/plus_code_service.dart';
 import 'package:roadsos_app/helper_network/location_index_service.dart';
 import 'package:roadsos_app/features/helper/helper_response_screen.dart';
+import 'package:roadsos_app/ui/screens/medical_id_screen.dart';
+import 'package:roadsos_app/ui/screens/simulated_lock_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -413,9 +415,23 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
-                      // Mini Network indicator
+                      // Mini Network indicator + Lock bypass
                       Row(
                         children: [
+                          IconButton(
+                            icon: const Icon(Icons.lock_outline_rounded, size: 16),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const SimulatedLockScreen(),
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(width: 12),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
@@ -788,6 +804,25 @@ class _HomeScreenState extends State<HomeScreen> {
                   subtitle: const Text('9-Grid Geohash proximity active', style: TextStyle(fontSize: 11)),
                   trailing: const Icon(Icons.chevron_right_rounded, size: 20),
                   onTap: () {},
+                ),
+                const Divider(),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: RoadSoSColors.redDim,
+                    child: Icon(Icons.medical_services_rounded, color: RoadSoSColors.critical, size: 18),
+                  ),
+                  title: const Text('Emergency Medical ID Card', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  subtitle: const Text('Responders can access health stats instantly', style: TextStyle(fontSize: 11)),
+                  trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const MedicalIDScreen(),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -1250,8 +1285,29 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Top Header
-                    Icon(headerIcon, size: 68, color: alertColor),
+                    // Top Header / Medical ID Shortcut
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const SizedBox(width: 48), // spacer balance
+                        Icon(headerIcon, size: 58, color: alertColor),
+                        IconButton(
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.white.withOpacity(0.08),
+                            padding: const EdgeInsets.all(12),
+                          ),
+                          icon: const Icon(Icons.medical_services_rounded, color: RoadSoSColors.critical),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const MedicalIDScreen(isReadOnly: true),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       _emergencyState == EmergencyState.countdown ? 'ACCIDENT DETECTED' : _emergencyState.name.toUpperCase(),
