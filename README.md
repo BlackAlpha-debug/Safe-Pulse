@@ -7,17 +7,6 @@
 
 ---
 
-## 👥 Team Details & Roles
-
-| # | Name | Role |
-| :--- | :--- | :--- |
-| **1** | **Dakshin Raj P** | Team Leader & Systems Architect |
-| **2** | **Nihilmukkesh S H** | Backend & Database Specialist |
-| **3** | **Shre Raam P J** | Embedded & Algorithm Engineer |
-| **4** | **Vibin Ragav S** | Flutter Mobile & UI/UX Developer |
-
----
-
 ## 📝 Abstract
 
 RoadSOS is an AI-powered autonomous accident detection and emergency response system designed to provide immediate assistance during road accidents, even when the victim is unconscious or unable to seek help.
@@ -333,7 +322,7 @@ roadsaftey_harrington_iitm/
 ### 18.1 Backend Command Center (Flask)
 1. Navigate to the directory:
    ```bash
-   cd backend_command_center
+   cd backend
    ```
 2. Place your service account key JSON as `serviceAccountKey.json` in the directory.
 3. Install dependencies:
@@ -364,7 +353,7 @@ roadsaftey_harrington_iitm/
 ### 18.3 Flutter App
 1. Navigate to the directory:
    ```bash
-   cd roadsos_app
+   cd app
    ```
 2. Run package fetch:
    ```bash
