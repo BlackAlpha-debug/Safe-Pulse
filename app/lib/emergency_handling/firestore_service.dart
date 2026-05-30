@@ -1,7 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 class FirestoreService {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  FirebaseFirestore? get _firestore {
+    try {
+      if (Firebase.apps.isNotEmpty) {
+        return FirebaseFirestore.instance;
+      }
+    } catch (_) {}
+    return null;
+  }
 
   /// Maximum number of retry attempts for transient failures
   final int maxRetries;
@@ -18,9 +26,14 @@ class FirestoreService {
     double? severityScore,
     String? plusCode,
   }) async {
+    final firestore = _firestore;
+    if (firestore == null) {
+      print('[Warning][Firestore] Firebase not initialized. Skipping Firestore write.');
+      return null;
+    }
     for (int attempt = 0; attempt <= maxRetries; attempt++) {
       try {
-        final docRef = await _firestore.collection('incidents').add({
+        final docRef = await firestore.collection('incidents').add({
           'latitude': latitude,
           'longitude': longitude,
           'victimLat': latitude,
@@ -59,8 +72,13 @@ class FirestoreService {
     required double latitude,
     required double longitude,
   }) async {
+    final firestore = _firestore;
+    if (firestore == null) {
+      print('[Warning][Firestore] Firebase not initialized. Skipping updateVictimLocation.');
+      return;
+    }
     try {
-      await _firestore.collection('incidents').doc(incidentId).update({
+      await firestore.collection('incidents').doc(incidentId).update({
         'victimLat': latitude,
         'victimLng': longitude,
         'trackingActive': true,

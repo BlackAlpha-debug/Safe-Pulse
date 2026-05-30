@@ -1,12 +1,25 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 enum IncidentStatus { active, responding, resolved, critical }
 
 class IncidentManager {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  FirebaseFirestore? get _firestore {
+    try {
+      if (Firebase.apps.isNotEmpty) {
+        return FirebaseFirestore.instance;
+      }
+    } catch (_) {}
+    return null;
+  }
 
   Future<String> createIncident(double lat, double lng) async {
-    final docRef = await _firestore.collection('incidents').add({
+    final firestore = _firestore;
+    if (firestore == null) {
+      print('[Warning][IncidentManager] Firebase not initialized. Skipping createIncident.');
+      return 'mock_incident_id';
+    }
+    final docRef = await firestore.collection('incidents').add({
       'lat': lat,
       'lng': lng,
       'status': IncidentStatus.active.name,
@@ -17,16 +30,26 @@ class IncidentManager {
   }
 
   Future<void> updateStatus(String incidentId, IncidentStatus status) async {
-    await _firestore.collection('incidents').doc(incidentId).update({
+    final firestore = _firestore;
+    if (firestore == null) {
+      print('[Warning][IncidentManager] Firebase not initialized. Skipping updateStatus.');
+      return;
+    }
+    await firestore.collection('incidents').doc(incidentId).update({
       'status': status.name,
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }
 
   Future<int> getResponderCount(String incidentId) async {
+    final firestore = _firestore;
+    if (firestore == null) {
+      print('[Warning][IncidentManager] Firebase not initialized. Skipping getResponderCount.');
+      return 0;
+    }
     try {
       final doc =
-          await _firestore.collection('incidents').doc(incidentId).get();
+          await firestore.collection('incidents').doc(incidentId).get();
       if (!doc.exists) return 0;
       List<dynamic> responders = doc.data()?['responders'] ?? [];
       return responders.length;
@@ -38,11 +61,16 @@ class IncidentManager {
 
   Future<bool> addResponder(
       String incidentId, String helperUid, int maxResponders) async {
-    final docRef = _firestore.collection('incidents').doc(incidentId);
+    final firestore = _firestore;
+    if (firestore == null) {
+      print('[Warning][IncidentManager] Firebase not initialized. Skipping addResponder.');
+      return false;
+    }
+    final docRef = firestore.collection('incidents').doc(incidentId);
 
     try {
       // Transaction ensures maxResponders logic safely handles rapid concurrent accepts
-      return await _firestore.runTransaction((transaction) async {
+      return await firestore.runTransaction((transaction) async {
         final snapshot = await transaction.get(docRef);
         if (!snapshot.exists) return false;
 
@@ -80,9 +108,14 @@ class IncidentManager {
   /// Escalates an incident to CRITICAL status (e.g., when no responders
   /// arrive within a time limit). Called externally by a timeout mechanism.
   Future<void> escalateToCritical(String incidentId) async {
+    final firestore = _firestore;
+    if (firestore == null) {
+      print('[Warning][IncidentManager] Firebase not initialized. Skipping escalateToCritical.');
+      return;
+    }
     try {
       final doc =
-          await _firestore.collection('incidents').doc(incidentId).get();
+          await firestore.collection('incidents').doc(incidentId).get();
       if (!doc.exists) return;
 
       final status = doc.data()?['status'] ?? '';
