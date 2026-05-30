@@ -350,6 +350,7 @@ class _SosPulseShieldState extends State<SosPulseShield> with SingleTickerProvid
         alignment: Alignment.center,
         child: Stack(
           alignment: Alignment.center,
+          clipBehavior: Clip.none,
           children: [
             // Concentric pulsing rings
             if (widget.isListening)
@@ -390,21 +391,22 @@ class _SosPulseShieldState extends State<SosPulseShield> with SingleTickerProvid
               }),
               
             // Ambient inner glow
-            Container(
-              width: 170,
-              height: 170,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: activeColor.withOpacity(0.05),
-                boxShadow: [
-                  BoxShadow(
-                    color: activeColor.withOpacity(widget.isListening ? 0.25 : 0.05),
-                    blurRadius: 36,
-                    spreadRadius: 8,
-                  )
-                ],
+            if (widget.isListening)
+              Container(
+                width: 170,
+                height: 170,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: activeColor.withOpacity(0.05),
+                  boxShadow: [
+                    BoxShadow(
+                      color: activeColor.withOpacity(0.25),
+                      blurRadius: 36,
+                      spreadRadius: 8,
+                    )
+                  ],
+                ),
               ),
-            ),
 
             // Red Center Button
             Container(
@@ -758,4 +760,113 @@ class MapPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+// ─────────────────────────────────────────────
+//  STATUS CHIP WIDGET FOR TELEMETRY
+// ─────────────────────────────────────────────
+
+class StatusChip extends StatelessWidget {
+  final String label;
+  final String status;
+  final IconData icon;
+  final Color color;
+
+  const StatusChip({
+    super.key,
+    required this.label,
+    required this.status,
+    required this.icon,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withOpacity(0.2), width: 1.0),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 6),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white.withOpacity(0.4),
+                  letterSpacing: 0.5,
+                ),
+              ),
+              Text(
+                status,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  REUSABLE SECTION HEADER
+// ─────────────────────────────────────────────
+
+class SectionHeader extends StatelessWidget {
+  final String title;
+  final String? actionText;
+  final VoidCallback? onActionTap;
+
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.actionText,
+    this.onActionTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+            letterSpacing: 0.2,
+          ),
+        ),
+        if (actionText != null && onActionTap != null)
+          GestureDetector(
+            onTap: onActionTap,
+            child: Text(
+              actionText!,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: RoadSoSColors.critical,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:roadsos_app/ui/theme.dart';
-import 'package:roadsos_app/ui/screens/home_screen.dart';
+import 'package:roadsos_app/ui/app_shell.dart';
 import 'package:roadsos_app/accident_detection/engine_builder.dart';
 import 'package:roadsos_app/accident_detection/engine/detection_engine.dart';
 import 'package:roadsos_app/emergency_handling/emergency_service.dart';
@@ -51,7 +51,7 @@ class RoadSoSApp extends StatelessWidget {
       title: 'RoadSoS',
       debugShowCheckedModeBanner: false,
       theme: RoadSoSTheme.dark,
-      home: const HomeScreen(),
+      home: const AppShell(),
     );
   }
 }

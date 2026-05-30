@@ -186,10 +186,14 @@ class EmergencyService {
     }
   }
 
-  /// Cancels the ongoing countdown programmatically
+  /// Cancels the ongoing countdown or resets active emergency states programmatically
   void cancelEmergency() {
-    if (_isEmergencyActive) {
+    if (_currentState == EmergencyState.countdown) {
       _countdownManager.cancel();
+    } else if (_currentState == EmergencyState.alerting || _currentState == EmergencyState.completed) {
+      _cooldownTimer?.cancel();
+      _isEmergencyActive = false;
+      _emitState(EmergencyState.idle);
     }
   }
 

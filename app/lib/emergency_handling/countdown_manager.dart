@@ -14,6 +14,7 @@ class CountdownManager {
   Timer? _timer;
   bool _isCancelled = false;
   bool _isRunning = false;
+  Completer<bool>? _completer;
 
   final _tickController = StreamController<CountdownTick>.broadcast();
 
@@ -35,7 +36,7 @@ class CountdownManager {
 
     _isCancelled = false;
     _isRunning = true;
-    final completer = Completer<bool>();
+    _completer = Completer<bool>();
     int remaining = durationSeconds;
 
     print('[Countdown] Started ($durationSeconds seconds)');
@@ -45,7 +46,9 @@ class CountdownManager {
         timer.cancel();
         _isRunning = false;
         print('[Countdown] Cancelled');
-        if (!completer.isCompleted) completer.complete(false);
+        if (_completer != null && !_completer!.isCompleted) {
+          _completer!.complete(false);
+        }
         return;
       }
 
@@ -62,11 +65,13 @@ class CountdownManager {
         timer.cancel();
         _isRunning = false;
         print('[Countdown] Completed');
-        if (!completer.isCompleted) completer.complete(true);
+        if (_completer != null && !_completer!.isCompleted) {
+          _completer!.complete(true);
+        }
       }
     });
 
-    return completer.future;
+    return _completer!.future;
   }
 
   void cancel() {
@@ -74,6 +79,9 @@ class CountdownManager {
     _timer?.cancel();
     _timer = null;
     _isRunning = false;
+    if (_completer != null && !_completer!.isCompleted) {
+      _completer!.complete(false);
+    }
   }
 
   void dispose() {

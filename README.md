@@ -124,23 +124,23 @@ Provides a cancellation countdown period before sending any emergency notificati
 
 Here are some previews of the redesigned **RoadSOS** mobile application, showing the modern Material 3 user experience optimized for high trust, rapid readability, and emergency responsiveness:
 
-### 🚴 Rider Dashboard & Active Telemetry
-| Rider Mode (System Idle) | Rider Mode (Active Telemetry) |
-| :---: | :---: |
-| <img src="assets/home_screen.png" width="300" alt="Rider Mode Idle" /> | <img src="assets/ridermode_on.png" width="300" alt="Rider Mode Active" /> |
-| System status monitoring is idle. User can start ride monitoring. | Live telemetry showing speed, GPS accuracy, engine confidence, and battery status. |
-
-### 🛡️ Volunteer Shield Dashboard
-| Volunteer Mode |
-| :---: |
-| <img src="assets/volunteer_mode.png" width="300" alt="Volunteer Mode" /> |
-| Statistics (lives assisted, rating, response time) and nearby incidents toggled. |
-
-### 🪪 Emergency Bypass & Medical ID (Lock Screen access)
-| Simulated Lock Screen | Emergency Medical ID Card | QR Code Access Panel |
+### 🚴 1. Rider Experience & Telemetry
+| Rider Mode (System Idle) | Rider Mode (Active Telemetry) | Settings & Preferences |
 | :---: | :---: | :---: |
-| <img src="assets/lock_screen_of_mobile.png" width="300" alt="Simulated Lock Screen" /> | <img src="assets/medical_info.png" width="300" alt="Medical Info Card" /> | <img src="assets/qr_medical_info.png" width="300" alt="QR Medical Info" /> |
-| Simulated lock screen with a direct shortcut to bypass and view critical Medical ID. | Displays blood group, allergies, medical conditions, and emergency contacts to first responders. | Custom vector-painted QR code linking to the victim's emergency medical record. |
+| <img src="assets/home_screen.png" width="250" alt="Rider Mode Idle" /> | <img src="assets/ride_mode.png" width="250" alt="Rider Mode Active" /> | <img src="assets/settings_screen.png" width="250" alt="Settings Screen" /> |
+| System status monitoring is inactive. User can tap the main button to start monitoring. | Active ride telemetry showing real-time speed, GPS tracking, and active crash sensor monitoring. | Configure emergency contacts, sirens, detection sensitivity, and notification preferences. |
+
+### 🚨 2. Emergency Trigger Flow
+| Accident Detected (10s Countdown) | Alert Sent (Help Dispatched) |
+| :---: | :---: |
+| <img src="assets/activating_sos_emergency_rider.png" width="250" alt="Accident Detected Countdown" /> | <img src="assets/Help_on_way_riders.png" width="250" alt="Emergency Alert Sent" /> |
+| Blood-red alert layout with a 10s countdown and text-to-speech feedback allowing user cancellation if safe. | Alert broadcast completed. Live location tracking is active and help is dispatched. |
+
+### 🛡️ 3. Volunteer Network & First Responder Tools
+| Volunteer Dashboard | Medical ID Card | QR Code Access Panel |
+| :---: | :---: | :---: |
+| <img src="assets/volunteer_screen.png" width="250" alt="Volunteer Dashboard" /> | <img src="assets/medical_info.png" width="250" alt="Medical Info Card" /> | <img src="assets/medical_id_qrcode.png" width="250" alt="QR Medical Info" /> |
+| Stats tracking, active volunteer status toggle, collapsible guides, and incident history timeline. | Displays blood group, allergies, medical conditions, and contacts directly to first responders. | Vector-painted offline QR code linking directly to the victim's secure emergency record. |
 
 ---
 
