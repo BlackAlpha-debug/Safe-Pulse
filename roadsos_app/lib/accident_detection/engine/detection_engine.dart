@@ -189,6 +189,14 @@ class DetectionEngine {
     print('[Engine] Engine Reset');
   }
 
+  /// Simulates an event for testing and demonstrations
+  void simulateEvent(EngineEvent type, {double? magnitude}) {
+    if (type == EngineEvent.accidentDetected && magnitude != null) {
+      confidenceScore = magnitude;
+    }
+    _dispatcher.emit(type, magnitude: magnitude);
+  }
+
   void dispose() {
     _accelSub?.cancel();
     _gyroSub?.cancel();

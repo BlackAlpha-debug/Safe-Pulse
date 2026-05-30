@@ -1,138 +1,84 @@
-# 🚨 RoadSOS — Autonomous Accident Detection & Crowdsourced Rescue Network
+# 🚨 RoadSOS — Intelligent Accident Response System
 
-<div align="center">
-  <p align="center">
-    <strong>"Help reaches people even when they cannot ask for it."</strong>
-  </p>
-
-  <p align="center">
-    <img src="https://img.shields.io/badge/Platform-Flutter%20%7C%20Dart-02569B?style=for-the-badge&logo=flutter" alt="Flutter Badge" />
-    <img src="https://img.shields.io/badge/Backend-Flask%20%7C%20Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Flask Badge" />
-    <img src="https://img.shields.io/badge/Frontend-React.js-61DAFB?style=for-the-badge&logo=react" alt="React Badge" />
-    <img src="https://img.shields.io/badge/Realtime-Socket.io-010101?style=for-the-badge&logo=socketdotio" alt="SocketIO Badge" />
-    <img src="https://img.shields.io/badge/Database-Firestore-FFCA28?style=for-the-badge&logo=firebase" alt="Firebase Badge" />
-  </p>
-
-  <p align="center">
-    <a href="#-system-design">System Design</a> •
-    <a href="#-detection-pipeline">Detection Pipeline</a> •
-    <a href="#-real-time-communications">Real-Time Sockets</a> •
-    <a href="#-volunteer-geohash-cascade">Geohash Cascade</a> •
-    <a href="#-api-documentation">API Specs</a> •
-    <a href="#-installation--running">Quick Start</a>
-  </p>
-</div>
+### **National Road Safety Hackathon 2026**
+**Team Name**: Team Harrington  
+**Submission Date**: May 30, 2026  
+**GitHub Repository**: [roadsaftey_harrington_iitm](https://github.com/Dakshin10/roadsaftey_harrington_iitm.git)
 
 ---
 
-## 📌 Project Overview
+## 👥 Team Details & Roles
 
-RoadSOS is a production-grade, autonomous accident detection and emergency response system. It bridges the critical communication gap that occurs during the **Golden Hour** (the first 60 minutes after impact) when road traffic accident victims are frequently unconscious or physically unable to summon assistance.
-
-By shifting emergency coordination from manual SOS buttons to an autonomous on-device sensor fusion engine, RoadSOS instantly translates physical collisions into secure, real-time command center alerts and geolocated volunteer notifications.
-
----
-
-## 💔 The Problem & The Mission
-
-Every **4 minutes**, someone dies on a road in India. Globally, traffic accidents claim over **1.19 million lives** annually. 
-
-1. **Unconscious Victims**: Existing safety applications rely on manual "Hold to send SOS" features. If a rider is unconscious, these systems are useless.
-2. **The bystander Dilemma**: Passerby assistance is delayed, inconsistent, or hindered by the fear of legal liability.
-3. **Information Lag**: Emergency command centers receive delayed, inaccurate locations, losing critical minutes attempting to locate the crash site.
-
-**RoadSOS removes the human dependency from the emergency loop.** The moment an impact is confirmed, the system initiates a localized voice countdown. If the rider cannot cancel it, the platform takes immediate action: broadcasting GPS coordinates, calculating impact severity, alerting emergency contacts, and dispatching nearby registered volunteers.
+| # | Name | Role |
+| :--- | :--- | :--- |
+| **1** | **Dakshin Raj P** | Team Leader & Systems Architect |
+| **2** | **Nihilmukkesh S H** | Backend & Database Specialist |
+| **3** | **Shre Raam P J** | Embedded & Algorithm Engineer |
+| **4** | **Vibin Ragav S** | Flutter Mobile & UI/UX Developer |
 
 ---
 
-## 🏗️ System Architecture
+## 📝 Abstract
 
-```mermaid
-graph TB
-    subgraph Mobile Device [Flutter Rider App]
-        A[Raw Sensors: Accel / Gyro / GPS] --> B[Motion & Orientation Analyzers]
-        B --> C[Inactivity Detector]
-        C --> D[On-Device Detection Engine]
-        D -->|Validates Impact| E[15s Countdown Overlay]
-        E -->|No Cancellation| F[VoiceAlert Service]
-        E -->|WS Socket event| G[SocketService Client]
-        E -->|Internet Outage Fallback| H[Offline PlusCode SMS Engine]
-    end
+RoadSOS is an AI-powered autonomous accident detection and emergency response system designed to provide immediate assistance during road accidents, even when the victim is unconscious or unable to seek help.
 
-    subgraph Command Center Gateway [Flask API & Socket.IO Server]
-        G -->|Bi-directional WebSockets| I[App Gateway]
-        I -->|Database Transactions| J[Helper Service]
-        I -->|Database Transactions| K[Dispatch Service]
-        L[Firestore Snapshot Listener] -->|Broadcasts State Changes| I
-    end
+The system continuously monitors smartphone sensor data such as accelerometer readings, gyroscope movements, and device orientation to identify potential accidents. Once an accident is detected, RoadSOS automatically initiates an emergency protocol that shares the victim’s live location with emergency contacts and nearby helpers.
 
-    subgraph Cloud Storage [Google Firestore]
-        M[(incidents)]
-        N[(helpers)]
-        O[(missions)]
-    end
-
-    subgraph Command Center UI [React Dashboard]
-        I -->|WebSocket events| P[Live Incident Map]
-        I -->|WebSocket events| Q[Analytics KPI bar]
-        I -->|WebSocket events| R[Interactive Incident Panel]
-        I -->|WebSocket events| S[Simulation Control Panel]
-    end
-
-    J <-->|Geohash presence| N
-    J <-->|Active mission updates| O
-    K <-->|Incident status modifications| M
-    L <-->|Real-time document streams| M
-```
+The primary goal of the system is to reduce emergency response delays during the critical **golden hour** (the first 60 minutes after impact) and improve survival rates through intelligent, zero-interaction emergency assistance.
 
 ---
 
-## ⚙️ Core Technical Features
+## 💔 1. Problem Statement
 
-### 1. On-Device Sensor Fusion
-- **Three-Factor Correlation**: Integrates linear acceleration forces, rotational rates, and inactivity signatures to detect crash profiles.
-- **Offline Resiliency**: If mobile data is lost, the app encodes the victim's location using the **Google Open Location Code (Plus Code)** algorithm locally and sends it via SMS.
-- **VoiceAlert System**: Integrates low-latency Text-to-Speech (TTS) to guide the rider and reassure them when help is dispatched.
+Road accidents frequently leave victims unconscious or seriously injured, making it impossible for them to manually call for help.
 
-### 2. Geohash Volunteer Proximity Network
-- **Dynamic Presence Index**: Volunteers report their status (`ONLINE`/`OFFLINE`) to the server. Coordinates are translated into a Base32 Geohash string in Firestore.
-- **9-Grid Bounding Box Query**: Resolves grid-edge errors by querying the center geohash cell and its 8 neighboring cells.
-- **Mission Progression & Reputation**: Tracks active volunteer rescues. Completing rescues increments a helper's reputation score, while declining or abandoning assignments decrements it.
-- **Deep-Linked Map Handshake**: Upon accepting a mission, volunteers receive a direct button to launch turn-by-turn navigation in Google Maps or Apple Maps.
+Most existing emergency solutions depend on manual user interaction, such as:
+- Pressing an SOS button
+- Opening an emergency application
+- Making a phone call
 
-### 3. Reactive Command Center Dashboard
-- **Zero-Polling WebSockets**: Integrates Socket.IO to receive incident creations, updates, dispatches, and volunteer allocations instantly.
-- **Automatic fallbacks**: Renders a styled list card fallback if Google Map API tokens are not configured.
-- **Emergency Dispatch Timeline**: Displays a historical log for each incident (`ACTIVE` → `RESPONDING` → `RESOLVED`).
+These approaches fail during severe accidents where victims cannot interact with their devices. Therefore, there is a need for an automated system capable of detecting accidents and initiating emergency response without requiring any user intervention.
 
 ---
 
-## 📈 Sensor Fusion & Detection Pipeline
+## 💡 2. Proposed Solution
 
-To minimize false positives (such as dropping the phone, sudden braking, or riding over bumps), RoadSOS utilizes a multi-sensor fusion model:
+RoadSOS provides a fully automated emergency response mechanism that removes human dependency from the critical survival loop:
+- **Automatic Detection**: Actively monitors physical forces using on-device mobile sensors.
+- **Multi-Signal Verification**: Validates accident events through three-factor correlation before triggering alerts.
+- **Safety Countdown**: Launches a local countdown overlay with text-to-speech warnings to prevent false alarms.
+- **Failsafe Broadcast**: Automatically alerts registered emergency contacts and dispatches rescuers if the victim is unresponsive.
+- **Live Telemetry & Tracking**: Shares live locations and paths in real time with responders.
+- **Helper Crowdsourcing**: Notifies nearby volunteers dynamically using a geohash proximity network.
 
-```mermaid
-graph TD
-    A[Accelerometer X, Y, Z] --> B[Compute Magnitude A_mag]
-    C[Gyroscope X, Y, Z] --> D[Compute Rotation Rate Omega_mag]
-    E[GPS Speed] --> F[Log Pre-Impact Speed V_pre]
-    
-    B --> G{A_mag > 1.8G?}
-    G -->|Yes| H[Increment Consecutive Samples]
-    H --> I{Samples >= 2?}
-    I -->|Yes| J[Confirm Impact Spike]
-    
-    D --> K{Omega_mag > 5.0 rad/s?}
-    K -->|Yes| L[Start Sustained Orientation Timer]
-    L --> M{Sustained for 2s?}
-    M -->|Yes| N[Confirm Abnormal Orientation]
-    
-    J & N --> O[Calculate Severity Score S]
-    O --> P{S > 0.70?}
-    P -->|Yes| Q[Initiate Countdown & Inactivity Monitor]
-```
+---
 
-### The Severity & Confidence Math
+## 🏗️ 3. System Architecture & Main Components
+
+The overall data flow follows a pipeline:
+**Sensors** → **Detection Engine** → **Decision Engine** → **Alert System** → **Response Network**
+
+### 3.1 Main Components
+
+1. **Sensor Layer**: Continuously reads raw on-device metrics from the Accelerometer, Gyroscope, and GPS.
+2. **Detection Engine**: Handles real-time signal analysis, noise filtration, and threshold calibrations.
+3. **Emergency Decision Module**: Processes severity weights, coordinates the countdown, and handles cancellation events.
+4. **SMS and Location Alert System**: Implements offline backup SMS alerts and online location updates.
+5. **Nearby Helper Network**: Registers online volunteers, indexes location geohashes, and assigns nearby rescuers.
+6. **Optional AI Severity Analysis Layer**: Incorporates computer vision and object detection models (YOLO) for post-impact camera assessment.
+
+---
+
+## ⚙️ 4. Accident Detection Logic
+
+The system relies on multiple sensor signals. An emergency condition is triggered when:
+1. **Sudden Impact**: High G-force deceleration spikes (exceeding dynamic thresholds).
+2. **Abnormal Orientation**: Significant, sustained change in device orientation (indicating crash, roll, or slide).
+3. **Victim Inactivity**: Absolute lack of motion for a predefined duration post-impact.
+
+Using multiple correlated conditions reduces false positives and improves detection accuracy.
+
+### 4.1 The Severity & Confidence Math
 The severity of the impact is modeled using weighted sigmoid functions:
 
 $$S_{\text{impact}} = \frac{1}{1 + e^{-1.5 \cdot (A_{\text{mag}} - 3.0)}}$$
@@ -154,9 +100,72 @@ $$\text{Score} = 0.40 \cdot S_{\text{impact}} + 0.25 \cdot S_{\text{orientation}
 
 ---
 
-## 📡 Real-Time Communications (Socket.IO Specs)
+## 🔄 5. Emergency Response Flow
 
-The entire real-time synchronization is built on WebSockets. Below is the event schema:
+1. **Accident Detected**: On-device sensor fusion flags a threshold breach.
+2. **10-Second Countdown**: A fullscreen, blood-red alert overlay is displayed while the VoiceAlert TTS plays: *"Emergency detected. An accident alert is being sent. Tap Cancel if you are okay."*
+3. **User Action**: The rider can tap **CANCEL EMERGENCY** within the 10-second window if it is a false alarm.
+4. **Automatic Escalation**: If the countdown expires without user response:
+   - SMS notifications are sent to emergency contacts.
+   - The incident is stored in Firestore and broadcasted to the command center via Socket.IO.
+   - A Geohash search is triggered to notify nearby online helpers.
+
+---
+
+## 🌟 6. Core Features
+
+### 6.1 Automatic Accident Detection
+Uses sensor fusion techniques (accelerometer and gyroscope data correlation) to identify accident events automatically.
+
+### 6.2 Emergency SMS Alerts
+Automatically informs emergency contacts with the victim's location, GPS coordinates, and a Google Maps link.
+
+### 6.3 Live Location Tracking
+Responders can track the victim’s location in real time via continuous WebSocket updates.
+
+### 6.4 Nearby Help Network
+Alerts nearby volunteer nodes within a predefined radius of the incident coordinates using geohash indexes.
+
+### 6.5 False Alarm Prevention
+Provides a cancellation countdown period before sending any emergency notifications.
+
+---
+
+## 💻 7. Technology Stack
+
+| Component | Technology Used |
+| :--- | :--- |
+| **Mobile Application** | Flutter (Dart) for Android and iOS targets |
+| **Backend Services** | Flask with Flask-SocketIO |
+| **Database** | Google Cloud Firestore |
+| **Maps & Navigation** | OpenStreetMap / Google Maps API |
+| **Artificial Intelligence** | YOLO (Future Scope for visual severity checks) |
+| **Location Services** | Geolocator APIs / Android Location Services |
+| **Messaging** | Twilio SMS API / Android SMS Manager APIs |
+
+---
+
+## 📦 8. Software Packages Used
+
+### 8.1 Android & Mobile (Flutter)
+- **firebase_core & cloud_firestore**: Cloud database synchronization.
+- **sensors_plus**: Live accelerometer and gyroscope access.
+- **geolocator**: High-precision GPS updates.
+- **flutter_tts**: Real-time VoiceAlert speech synthesis.
+- **socket_io_client**: Bi-directional event communication.
+- **url_launcher**: Deep linking maps for responder navigation.
+
+### 8.2 Backend
+- **Flask & Flask-SocketIO**: WebSocket event loops and APIs.
+- **NumPy**: Data parsing and math computations.
+- **OpenCV & Ultralytics YOLO**: Computer vision modeling (Future Scope).
+- **firebase-admin**: Secure Firestore transactions.
+
+---
+
+## 📡 9. Real-Time Communications (Socket.IO Specs)
+
+The real-time synchronization is built entirely on WebSockets. Below is the event schema:
 
 | Event Name | Direction | Sender | Payload Schema | Description |
 | :--- | :--- | :---: | :--- | :--- |
@@ -171,31 +180,9 @@ The entire real-time synchronization is built on WebSockets. Below is the event 
 
 ---
 
-## 🗺️ Helper Network (9-Grid Geohash Cascade)
+## 🗺️ 10. Helper Network (9-Grid Geohash Cascade)
 
 To maintain database efficiency, RoadSOS queries volunteers using **Geohashes** rather than scanning raw coordinates.
-
-```
-+-------------+-------------+-------------+
-|             |             |             |
-|   Neighbor  |   Neighbor  |   Neighbor  |
-|    North-W  |    North    |   North-E   |
-|   (Prefix)  |   (Prefix)  |   (Prefix)  |
-|             |             |             |
-+-------------+-------------+-------------+
-|             |   Incident  |             |
-|   Neighbor  |    Center   |   Neighbor  |
-|     West    |   (gbsuv7)  |     East    |
-|   (Prefix)  |   [Victim]  |   (Prefix)  |
-|             |             |             |
-+-------------+-------------+-------------+
-|             |             |             |
-|   Neighbor  |   Neighbor  |   Neighbor  |
-|   South-W   |    South    |   South-E   |
-|   (Prefix)  |   (Prefix)  |   (Prefix)  |
-|             |             |             |
-+-------------+-------------+-------------+
-```
 
 1. **Precision Toggling**: The search engine uses a 6-character Geohash prefix for search radii $\le 1.5\text{km}$ (covering a $1.2\text{km} \times 0.6\text{km}$ cell). For larger searches, it scales to a 5-character prefix ($4.9\text{km} \times 4.9\text{km}$ cell).
 2. **Jitter Offset Neighbor Generation**: The backend generates 8 coordinates shifted in each compass direction by the cell dimensions. It encodes these shifted coordinates into Geohashes to find the surrounding cells.
@@ -209,9 +196,9 @@ To maintain database efficiency, RoadSOS queries volunteers using **Geohashes** 
 
 ---
 
-## 🗄️ Database Design (Firestore)
+## 🗄️ 11. Database Design (Firestore)
 
-### 1. `incidents`
+### 11.1 `incidents`
 ```json
 {
   "latitude": 12.9716,
@@ -246,7 +233,7 @@ To maintain database efficiency, RoadSOS queries volunteers using **Geohashes** 
 }
 ```
 
-### 2. `helpers`
+### 11.2 `helpers`
 ```json
 {
   "uid": "helper_101",
@@ -263,7 +250,7 @@ To maintain database efficiency, RoadSOS queries volunteers using **Geohashes** 
 }
 ```
 
-### 3. `missions`
+### 11.3 `missions`
 ```json
 {
   "id": "mission_incident_100_helper_101",
@@ -279,9 +266,71 @@ To maintain database efficiency, RoadSOS queries volunteers using **Geohashes** 
 
 ---
 
-## 🚀 Installation & Running Locally
+## 📌 12. Assumptions
 
-### Backend Command Center (Flask)
+1. **Permissions**: Users grant high-accuracy GPS and location tracking permissions.
+2. **Setup**: Users configure valid emergency contact details prior to riding.
+3. **Sensors**: Device sensors (accelerometer, gyroscope) operate normally and are not damaged.
+4. **Failsafe**: The smartphone remains functional and connected to cellular networks (or SMS) post-impact.
+5. **Network Connectivity**: Network access is available for live tracking and Firestore syncing.
+
+---
+
+## 🔒 13. Privacy and Safety
+
+RoadSOS prioritizes user privacy:
+- **Minimal Tracking**: Live location is shared only after an active incident is confirmed.
+- **Opt-In Network**: Bystander alerts and volunteer notifications are entirely opt-in.
+- **Anonymity**: No personal identity details are publicly exposed to the volunteer network.
+- **Consented Capture**: Device camera capture is used only with explicit user consent.
+
+---
+
+## 🚀 14. Innovation and Differentiation
+
+- **Zero-Touch Response**: Works fully autonomously even if the rider is unconscious.
+- **Signal Correlation**: Mitigates false positives through triple-sensor verification.
+- **Community Cascading**: Crowd rescue geohash system alerts closest helpers within seconds.
+- **Adaptive Calibrator**: Calibrates on-device sensor baselines to adjust for varying motorcycle vibrations.
+
+---
+
+## ⚠️ 15. Limitations
+
+- **Calibration Requirements**: Sensor baseline thresholds vary across different device hardware.
+- **Rare False Positives**: Unique extreme drops or sports maneuvers could trigger warnings.
+- **Device Destruction**: Complete hardware destruction upon high-impact crashes prevents data transmission.
+- **Battery Demands**: Continuous sensor queries require optimized background thread processing.
+
+---
+
+## 🔮 16. Future Scope
+
+- **Hospital & Trauma Integration**: Share victim severity details with nearby hospital trauma teams.
+- **Police Command Integration**: Connect alerts directly to city police emergency dispatch desks.
+- **Government Safety Deployments**: Integrate with highway safety cameras and emergency vehicles.
+- **AI Severity Estimation**: Leverage YOLO models on the device to analyze crash aftermath via camera feeds.
+- **Offline Mesh Network**: Leverage offline mesh networking to bridge gaps in areas with poor cellular coverage.
+
+---
+
+## 📂 17. Repository Structure
+
+```
+roadsaftey_harrington_iitm/
+|-- app/                    # Flutter Mobile Client
+|-- backend/                # Flask WebSocket Server
+|-- models/                 # Deep Learning/Calibration Models
+|-- assets/                 # Graphics & Static Resources
+|-- README.md               # Main Documentation
+|-- requirements.txt        # Backend python dependencies
+```
+
+---
+
+## 🚀 18. Installation & Running Locally
+
+### 18.1 Backend Command Center (Flask)
 1. Navigate to the directory:
    ```bash
    cd backend_command_center
@@ -297,7 +346,7 @@ To maintain database efficiency, RoadSOS queries volunteers using **Geohashes** 
    ```
 *The Socket.IO server will start on `http://localhost:5000`.*
 
-### React Dashboard
+### 18.2 React Dashboard
 1. Navigate to the directory:
    ```bash
    cd frontend_dashboard
@@ -312,7 +361,7 @@ To maintain database efficiency, RoadSOS queries volunteers using **Geohashes** 
    ```
 *The dashboard will launch on `http://localhost:3000`.*
 
-### Flutter App
+### 18.3 Flutter App
 1. Navigate to the directory:
    ```bash
    cd roadsos_app
@@ -328,24 +377,11 @@ To maintain database efficiency, RoadSOS queries volunteers using **Geohashes** 
 
 ---
 
-## 🔒 Security Hardening Policies
+## 📄 19. Conclusion
 
-- **Location Privacy**: Victim location sharing is active only during an active incident. Once marked `RESOLVED`, location updates cease, and volunteer read access to the coordinates is revoked.
-- **Firestore Access Rules**: Implements strict security filters:
-  - Users can read and write only their own records in `/helpers`.
-  - `/missions` and `/incidents` updates require authentication and role validations.
-- **SMS Flood Control**: Integrates token bucket rate limiters to prevent Twilio API abuse.
+RoadSOS is a life-saving intelligent emergency response platform designed to bridge the gap between accident occurrence and emergency assistance.
+
+By combining sensor-based accident detection, automated alerts, live location sharing, and community assistance, the system aims to significantly reduce emergency response times and improve survival outcomes during road accidents.
 
 ---
-
-## 🗺️ Future Roadmap
-
-- **Q3 2026**: Integrate with motorcycle Bluetooth helmet headsets to monitor helmet retention status.
-- **Q4 2026**: Implement offline mesh networking to bridge gaps in areas with poor cellular coverage.
-- **Q1 2027**: Integrate with regional emergency service dashboards.
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+*Thank You*

@@ -1,18 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:roadsos_app/ui/theme.dart';
+import 'package:roadsos_app/ui/screens/home_screen.dart';
+import 'package:roadsos_app/accident_detection/engine_builder.dart';
+import 'package:roadsos_app/accident_detection/engine/detection_engine.dart';
+import 'package:roadsos_app/emergency_handling/emergency_service.dart';
+import 'package:roadsos_app/services/socket_service.dart';
+
+// Global singletons for active sensor streams and command orchestration
+late final DetectionEngine globalDetectionEngine;
+late final EmergencyService globalEmergencyService;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Firebase — requires google-services.json (Android) or
-  // GoogleService-Info.plist (iOS) to be placed in the respective platform dirs.
-  // For development without a Firebase project, the app will still launch
-  // but Firebase-dependent features (Firestore, etc.) will not work.
+  // Initialize Firebase (for incident storage)
   try {
     await Firebase.initializeApp();
   } catch (e) {
     debugPrint('[Warning] Firebase initialization failed: $e');
   }
+
+  // Connect backend WebSocket server (for live tracker and dispatcher loops)
+  SocketService().connect();
+
+  // Initialize Detection Engine
+  globalDetectionEngine = EngineBuilder.build(
+    confidenceThreshold: 0.7,
+    eventCorrelationWindow: const Duration(seconds: 90),
+  );
+
+  // Initialize Emergency Orchestrator Service
+  globalEmergencyService = EmergencyService(
+    detectionEngine: globalDetectionEngine,
+    emergencyContacts: ['+919876543210', '+918765432109'],
+  );
+
+  // Mount listeners to receive crash events
+  globalEmergencyService.listen();
 
   runApp(const RoadSoSApp());
 }
@@ -25,91 +50,8 @@ class RoadSoSApp extends StatelessWidget {
     return MaterialApp(
       title: 'RoadSoS',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFE53935), // Emergency red
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
-      home: const RoadSoSHomePage(),
-    );
-  }
-}
-
-class RoadSoSHomePage extends StatelessWidget {
-  const RoadSoSHomePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF121212),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text(
-          'RoadSoS',
-          style: TextStyle(
-            color: Color(0xFFE53935),
-            fontWeight: FontWeight.bold,
-            fontSize: 24,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.emergency,
-              color: Color(0xFFE53935),
-              size: 80,
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Road Safety System',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Accident Detection Engine Active',
-              style: TextStyle(
-                color: Colors.grey[400],
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 48),
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE53935),
-                foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              icon: const Icon(Icons.play_arrow),
-              label: const Text(
-                'Start Monitoring',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Detection Engine Starting...'),
-                    backgroundColor: Color(0xFFE53935),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
+      theme: RoadSoSTheme.dark,
+      home: const HomeScreen(),
     );
   }
 }
