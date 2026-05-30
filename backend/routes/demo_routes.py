@@ -11,14 +11,13 @@ logger = logging.getLogger('RoadSoS.Demo')
 demo_bp = Blueprint('demo_bp', __name__)
 _fs = FirestoreService()
 
-# Realistic Indian city coordinates for demo incidents
+# Realistic Chennai coordinates for demo incidents to align with police dispatcher dashboard
 DEMO_LOCATIONS = [
-    {'city': 'Bengaluru', 'lat': 12.9716, 'lng': 77.5946},
-    {'city': 'Mumbai', 'lat': 19.0760, 'lng': 72.8777},
-    {'city': 'Delhi', 'lat': 28.6139, 'lng': 77.2090},
-    {'city': 'Chennai', 'lat': 13.0827, 'lng': 80.2707},
-    {'city': 'Hyderabad', 'lat': 17.3850, 'lng': 78.4867},
-    {'city': 'Pune', 'lat': 18.5204, 'lng': 73.8567},
+    {'city': 'NH48, Koyambedu, Chennai, Tamil Nadu 600107', 'lat': 13.0681, 'lng': 80.2148},
+    {'city': 'GST Road, Tambaram, Chennai, Tamil Nadu 600045', 'lat': 12.9249, 'lng': 80.1000},
+    {'city': 'OMR, Sholinganallur, Chennai, Tamil Nadu 600119', 'lat': 12.9011, 'lng': 80.2269},
+    {'city': 'Anna Salai, Teynampet, Chennai, Tamil Nadu 600018', 'lat': 13.0381, 'lng': 80.2443},
+    {'city': 'Poonamallee High Road, Chennai, Tamil Nadu 600084', 'lat': 13.0473, 'lng': 80.0945},
 ]
 
 SEVERITY_PARAMS = {
@@ -88,10 +87,10 @@ def simulate_incident():
         if severity_key not in ('minor', 'major', 'critical'):
             return jsonify({'success': False, 'error': 'severityType must be minor, major, or critical'}), 400
 
-        # Pick a random demo location and jitter slightly
+        # Pick a random Chennai demo location and jitter slightly (approx 500m)
         loc = random.choice(DEMO_LOCATIONS)
-        lat = loc['lat'] + random.uniform(-0.05, 0.05)
-        lng = loc['lng'] + random.uniform(-0.05, 0.05)
+        lat = loc['lat'] + random.uniform(-0.005, 0.005)
+        lng = loc['lng'] + random.uniform(-0.005, 0.005)
 
         # Compute severity
         params = _build_severity_params(severity_key)

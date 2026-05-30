@@ -9,9 +9,11 @@
 
 ## 📝 Abstract
 
-RoadSOS is an AI-powered autonomous accident detection and emergency response system designed to provide immediate assistance during road accidents, even when the victim is unconscious or unable to seek help.
+RoadSOS is a comprehensive, dual-portal AI-powered autonomous accident detection and emergency response system. It consists of:
+1. **The Mobile Application**: Carried by everyday riders and commuters, which utilizes on-device sensor fusion (accelerometer, gyroscope) to automatically detect collisions and transmit immediate distress coordinates.
+2. **The Command Center Dashboard**: Monitored by police departments, medical response coordinators, and dedicated law enforcement teams to dispatch help, track active responders, and audit golden-hour response metrics.
 
-The system continuously monitors smartphone sensor data such as accelerometer readings, gyroscope movements, and device orientation to identify potential accidents. Once an accident is detected, RoadSOS automatically initiates an emergency protocol that shares the victim’s live location with emergency contacts and nearby helpers.
+Once an accident is detected by the user's mobile application, RoadSOS automatically triggers a failsafe alert that shares the victim’s live location and medical parameters with emergency contacts, nearby registered volunteers, and the police dispatch command center via WebSockets.
 
 The primary goal of the system is to reduce emergency response delays during the critical **golden hour** (the first 60 minutes after impact) and improve survival rates through intelligent, zero-interaction emergency assistance.
 
@@ -120,27 +122,55 @@ Provides a cancellation countdown period before sending any emergency notificati
 
 ---
 
-## 📱 Application Interface & Previews
+## 📱 User Interfaces & Previews
 
-Here are some previews of the redesigned **RoadSOS** mobile application, showing the modern Material 3 user experience optimized for high trust, rapid readability, and emergency responsiveness:
+RoadSOS incorporates two primary interfaces: the mobile application for riders and nearby volunteers, and the desktop web dashboard for the emergency command center police teams.
 
-### 🚴 1. Rider Experience & Telemetry
+### 🚴 1. RoadSOS Mobile Application (For Commuters & Volunteers)
+The mobile application is designed for everyday citizens, riders, and registered volunteers to automatically detect collisions and coordinate on-site helper response.
+
+#### 1.1 Rider Experience & Telemetry
 | Rider Mode (System Idle) | Rider Mode (Active Telemetry) | Settings & Preferences |
 | :---: | :---: | :---: |
 | <img src="assets/home_screen.png" width="250" alt="Rider Mode Idle" /> | <img src="assets/ride_mode.png" width="250" alt="Rider Mode Active" /> | <img src="assets/settings_screen.png" width="250" alt="Settings Screen" /> |
 | System status monitoring is inactive. User can tap the main button to start monitoring. | Active ride telemetry showing real-time speed, GPS tracking, and active crash sensor monitoring. | Configure emergency contacts, sirens, detection sensitivity, and notification preferences. |
 
-### 🚨 2. Emergency Trigger Flow
+#### 1.2 Emergency Trigger Flow
 | Accident Detected (10s Countdown) | Alert Sent (Help Dispatched) |
 | :---: | :---: |
 | <img src="assets/activating_sos_emergency_rider.png" width="250" alt="Accident Detected Countdown" /> | <img src="assets/Help_on_way_riders.png" width="250" alt="Emergency Alert Sent" /> |
 | Blood-red alert layout with a 10s countdown and text-to-speech feedback allowing user cancellation if safe. | Alert broadcast completed. Live location tracking is active and help is dispatched. |
 
-### 🛡️ 3. Volunteer Network & First Responder Tools
+#### 1.3 Volunteer Network & First Responder Tools
 | Volunteer Dashboard | Medical ID Card | QR Code Access Panel |
 | :---: | :---: | :---: |
 | <img src="assets/volunteer_screen.png" width="250" alt="Volunteer Dashboard" /> | <img src="assets/medical_info.png" width="250" alt="Medical Info Card" /> | <img src="assets/medical_id_qrcode.png" width="250" alt="QR Medical Info" /> |
 | Stats tracking, active volunteer status toggle, collapsible guides, and incident history timeline. | Displays blood group, allergies, medical conditions, and contacts directly to first responders. | Vector-painted offline QR code linking directly to the victim's secure emergency record. |
+
+---
+
+### 🖥️ 2. Police Command Center Dashboard (For Law Enforcement & Emergency Teams)
+The web command center dashboard is monitored by police departments, dispatchers, and ambulance fleet managers to respond to critical emergencies.
+
+#### 2.1 Live Incident Alerts Queue
+| Live Alerts Console | Operations Tactical Map |
+| :---: | :---: |
+| <img src="assets/dashboard_website/main_screen.png" width="450" alt="Live Alerts Console" /> | <img src="assets/dashboard_website/map_view_screen.png" width="450" alt="Tactical Map" /> |
+| Main dispatcher dashboard with real-time incident queue, live maps, and emergency command simulator. | Dedicated full-screen map highlighting accident locations, geohash coordinates, and volunteer locations. |
+
+#### 2.2 Dispatch Fleet & Analytics
+| Fleet & Responders Management | Analytics & SLA Auditor |
+| :---: | :---: |
+| <img src="assets/dashboard_website/nearby_units.png" width="450" alt="Fleet Management" /> | <img src="assets/dashboard_website/statistics_screen.png" width="450" alt="SLA Auditor" /> |
+| Real-time responder tracking showing coordinates, status (responding/idle), and distance metrics. | Interactive data analytics dashboard tracking response SLA speeds, weekly incident rates, and status ratios. |
+
+#### 2.3 Incident Logs & Configuration
+| Incident History Logs Ledger | Command Center Settings |
+| :---: | :---: |
+| <img src="assets/dashboard_website/major_accidents.png" width="450" alt="Incident Ledger" /> | <img src="assets/dashboard_website/settings_screen.png" width="450" alt="Settings Configuration" /> |
+| Incident history ledger tracking all resolved accidents with inline dispatcher logs and timelines. | System configuration panel for SLA targets, API gateway credentials, and dispatch triggers. |
+
+---
 
 ---
 
