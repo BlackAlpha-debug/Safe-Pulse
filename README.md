@@ -3,7 +3,8 @@
 ### **National Road Safety Hackathon 2026**
 **Team Name**: Team Harrington  
 **Submission Date**: May 30, 2026  
-**GitHub Repository**: [roadsaftey_harrington_iitm](https://github.com/Dakshin10/roadsaftey_harrington_iitm.git)
+**GitHub Repository**: [roadsaftey_harrington_iitm](https://github.com/Dakshin10/roadsaftey_harrington_iitm.git)  
+**Project Report**: [📄 View PDF Report](https://drive.google.com/file/d/1UZ5nKYkousN-IexGkGN3vsnsHu6UynHM/view?usp=drivesdk)
 
 ---
 
