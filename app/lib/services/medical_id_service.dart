@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'auth_service.dart';
 
 class EmergencyContact {
   String name;
@@ -78,6 +81,54 @@ class MedicalIDModel {
       contacts: contacts ?? this.contacts,
     );
   }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'fullName': fullName,
+      'age': age,
+      'gender': gender,
+      'bloodGroup': bloodGroup,
+      'conditions': conditions,
+      'allergies': allergies,
+      'medications': medications,
+      'address': address,
+      'preferredHospital': preferredHospital,
+      'contacts': contacts.map((c) => c.toMap()).toList(),
+    };
+  }
+
+  factory MedicalIDModel.fromMap(Map<String, dynamic> map) {
+    return MedicalIDModel(
+      fullName: map['fullName'] ?? '',
+      age: map['age'] ?? 0,
+      gender: map['gender'] ?? '',
+      bloodGroup: map['bloodGroup'] ?? '',
+      conditions: map['conditions'] ?? '',
+      allergies: map['allergies'] ?? '',
+      medications: map['medications'] ?? '',
+      address: map['address'] ?? '',
+      preferredHospital: map['preferredHospital'] ?? '',
+      contacts: (map['contacts'] as List<dynamic>?)
+              ?.map((c) => EmergencyContact.fromMap(Map<String, dynamic>.from(c)))
+              .toList() ??
+          [],
+    );
+  }
+
+  factory MedicalIDModel.empty() {
+    return MedicalIDModel(
+      fullName: '',
+      age: 0,
+      gender: '',
+      bloodGroup: '',
+      conditions: '',
+      allergies: '',
+      medications: '',
+      address: '',
+      preferredHospital: '',
+      contacts: [],
+    );
+  }
 }
 
 class MedicalIDService extends ChangeNotifier {
@@ -85,27 +136,62 @@ class MedicalIDService extends ChangeNotifier {
   factory MedicalIDService() => _instance;
   MedicalIDService._internal();
 
-  // Current Medical ID data instance (Default demo values)
-  MedicalIDModel _profile = MedicalIDModel(
-    fullName: 'Daksh Harrington',
-    age: 24,
-    gender: 'Male',
-    bloodGroup: 'O Positive (O+)',
-    conditions: 'Mild Exercise-Induced Asthma',
-    allergies: 'Penicillin, Tree Nuts',
-    medications: 'Albuterol Inhaler (PRN), Cetirizine 10mg',
-    address: 'Team Harrington HQ, IIT Madras, Chennai, Tamil Nadu',
-    preferredHospital: 'Fortis Malar Hospital, Adyar',
-    contacts: [
-      EmergencyContact(name: 'Arjun Kumar', relation: 'Father', phone: '+919876543210'),
-      EmergencyContact(name: 'Sita Kumar', relation: 'Mother', phone: '+918765432109'),
-    ],
-  );
+  MedicalIDModel _profile = MedicalIDModel.empty();
 
   MedicalIDModel get profile => _profile;
 
-  void updateProfile(MedicalIDModel newProfile) {
+  Future<void> loadProfile() async {
+    final uid = AuthService().uid;
+    if (uid == null) return;
+
+    try {
+      if (Firebase.apps.isEmpty) return;
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .get();
+
+      if (doc.exists && doc.data() != null) {
+        _profile = MedicalIDModel.fromMap(doc.data()!);
+      } else {
+        _profile = MedicalIDModel(
+          fullName: AuthService().currentUser?.displayName ?? '',
+          age: 0,
+          gender: '',
+          bloodGroup: '',
+          conditions: '',
+          allergies: '',
+          medications: '',
+          address: '',
+          preferredHospital: '',
+          contacts: [],
+        );
+        await _saveToFirestore();
+      }
+      notifyListeners();
+    } catch (e) {
+      debugPrint('[MedicalID] Failed to load profile: $e');
+    }
+  }
+
+  Future<void> updateProfile(MedicalIDModel newProfile) async {
     _profile = newProfile;
     notifyListeners();
+    await _saveToFirestore();
+  }
+
+  Future<void> _saveToFirestore() async {
+    final uid = AuthService().uid;
+    if (uid == null) return;
+
+    try {
+      if (Firebase.apps.isEmpty) return;
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .set(_profile.toMap(), SetOptions(merge: true));
+    } catch (e) {
+      debugPrint('[MedicalID] Failed to save profile: $e');
+    }
   }
 }

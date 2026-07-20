@@ -43,3 +43,14 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Environment variables
+.env
+
+# Android signing keys
+key.properties
+*.jks
+*.keystore
+
+# Firebase config (if applicable)
+google-services.json

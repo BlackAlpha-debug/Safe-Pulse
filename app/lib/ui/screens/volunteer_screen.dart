@@ -1,9 +1,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/helper_network/location_index_service.dart';
+import 'package:roadsos_app/services/auth_service.dart';
 
 
 class VolunteerScreen extends StatefulWidget {
@@ -24,11 +26,10 @@ class _VolunteerScreenState extends State<VolunteerScreen>
   bool _howItWorksExpanded = false;
   bool _historyExpanded = true;
 
-  // Simulated metrics
-  final double _rating = 4.98;
-  final int _livesAssisted = 12;
-  final int _nearbyHelpers = 4;
-  final int _totalDispatches = 37;
+  double _rating = 0.0;
+  int _livesAssisted = 0;
+  int _nearbyHelpers = 0;
+  int _totalDispatches = 0;
 
   late AnimationController _pulseController;
   late AnimationController _rippleController;
@@ -57,6 +58,28 @@ class _VolunteerScreenState extends State<VolunteerScreen>
       CurvedAnimation(parent: _fadeInController, curve: Curves.easeOut),
     );
     _fadeInController.forward();
+    _loadHelperMetrics();
+  }
+
+  Future<void> _loadHelperMetrics() async {
+    final uid = AuthService().uid;
+    if (uid == null) return;
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('helpers')
+          .doc(uid)
+          .get();
+      if (doc.exists && mounted) {
+        final data = doc.data()!;
+        setState(() {
+          _rating = (data['reputationScore'] as num?)?.toDouble() ?? 0.0;
+          _livesAssisted = (data['livesAssisted'] as num?)?.toInt() ?? 0;
+          _totalDispatches = (data['totalDispatches'] as num?)?.toInt() ?? 0;
+        });
+      }
+    } catch (e) {
+      debugPrint('[Volunteer] Failed to load metrics: $e');
+    }
   }
 
   @override
@@ -91,7 +114,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
     }
 
     await LocationIndexService().updatePresence(
-      'volunteer_user_global',
+      AuthService().uid ?? '',
       position.latitude,
       position.longitude,
       val ? 'ONLINE' : 'OFFLINE',
@@ -829,36 +852,52 @@ class _VolunteerScreenState extends State<VolunteerScreen>
   //  Incident History (collapsible)
   // ─────────────────────────────────────────────────────────
   Widget _buildRecentActivity() {
-    final incidents = [
-      _Incident(
-        title: 'Accident Detected - NH-48 Expressway',
-        time: 'May 28, 2026 • 18:42',
-        location: 'NH-48, Koyambedu, Chennai',
-        response: 'Ambulance + 2 Volunteers dispatched.',
-        severity: 'Critical Impact',
-        status: 'Resolved',
-        isCritical: true,
-      ),
-      _Incident(
-        title: 'Accident Nearby - IIT Madras Campus',
-        time: 'May 24, 2026 • 09:15',
-        location: 'IIT Madras Adyar Gate, Chennai',
-        response: 'You responded and provided CPR support.',
-        severity: 'High Severity',
-        status: 'Assisted & Resolved',
-        isCritical: false,
-      ),
-      _Incident(
-        title: 'Calibration Trigger - Test Event',
-        time: 'May 15, 2026 • 14:02',
-        location: 'Velachery Main Road, Chennai',
-        response: 'Auto-cancelled within 10s countdown.',
-        severity: 'Minor Impact',
-        status: 'Cancelled by User',
-        isCritical: false,
-      ),
-    ];
+    return StreamBuilder<QuerySnapshot>(
+      stream: AuthService().uid != null
+          ? FirebaseFirestore.instance
+              .collection('incidents')
+              .where('victimUid', isEqualTo: AuthService().uid)
+              .orderBy('timestamp', descending: true)
+              .limit(10)
+              .snapshots()
+          : const Stream.empty(),
+      builder: (context, snapshot) {
+        final docs = snapshot.data?.docs ?? [];
+        final incidents = docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final severity = data['severity'] as String? ?? 'LOW';
+          final status = data['status'] as String? ?? 'ACTIVE';
+          final lat = data['latitude'] as double? ?? 0.0;
+          final lng = data['longitude'] as double? ?? 0.0;
+          final timestamp = data['timestamp'] as Timestamp?;
+          final timeStr = timestamp != null
+              ? _formatTimestamp(timestamp.toDate())
+              : '';
+          return _Incident(
+            title: 'Accident Detected',
+            time: timeStr,
+            location: '${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}',
+            response: '$severity impact detected',
+            severity: severity,
+            status: status,
+            isCritical: severity == 'CRITICAL' || severity == 'HIGH',
+          );
+        }).toList();
 
+        return _buildRecentActivityContent(incidents);
+      },
+    );
+  }
+
+  String _formatTimestamp(DateTime dt) {
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
+    final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+    return '${months[dt.month - 1]} ${dt.day}, ${dt.year} • '
+        '${hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')} $ampm';
+  }
+
+  Widget _buildRecentActivityContent(List<_Incident> incidents) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),

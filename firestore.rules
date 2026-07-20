@@ -11,13 +11,16 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
+    // User Profiles
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
     // Incidents Collection
-    // - Any authenticated user can read or register an incident.
-    // - Updates are restricted to the victim themselves or an admin.
     match /incidents/{incidentId} {
       allow create, read: if isAuthenticated();
       allow update: if isAuthenticated() && (
-        resource.data.userId == request.auth.uid ||
+        resource.data.victimUid == request.auth.uid ||
         request.auth.token.role == 'ADMIN'
       );
 

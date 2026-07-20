@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../services/socket_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// This screen is shown when a helper receives a Firebase Cloud Messaging
-/// notification that an accident was detected nearby.
-///
-/// Usage: Pass incidentId, helperUid, and distanceMeters as route arguments.
 class HelperResponseScreen extends StatefulWidget {
   final String incidentId;
   final String helperUid;
@@ -29,38 +25,67 @@ class _HelperResponseScreenState extends State<HelperResponseScreen> {
   bool _accepted = false;
   String _message = '';
 
-  void _respond(bool accepted) {
-    setState(() {
-      _isLoading = true;
-    });
+  Future<void> _respond(bool accepted) async {
+    setState(() => _isLoading = true);
 
     try {
-      SocketService().emitHelperResponse(
-        widget.incidentId,
-        widget.helperUid,
-        accepted,
-        widget.distanceMeters,
-        (data) {
-          if (!mounted) return;
-          
-          final success = data is Map ? (data['success'] == true) : false;
-          final msg = data is Map ? data['message'] : null;
+      final firestore = FirebaseFirestore.instance;
 
-          setState(() {
-            _isLoading = false;
-            _responded = true;
-            _accepted = accepted && success;
-            _message = msg ?? (accepted ? 'You have been assigned.' : 'Response recorded.');
+      if (accepted) {
+        await firestore.runTransaction((transaction) async {
+          final incidentRef = firestore.collection('incidents').doc(widget.incidentId);
+          final incidentDoc = await transaction.get(incidentRef);
+
+          if (!incidentDoc.exists) throw Exception('Incident not found');
+
+          final data = incidentDoc.data()!;
+          final slots = (data['helperSlots'] as num?)?.toInt() ?? 0;
+          if (slots >= 3) throw Exception('All helper slots are filled');
+
+          transaction.update(incidentRef, {
+            'helperSlots': slots + 1,
+            'acceptedHelpers': FieldValue.arrayUnion([
+              {
+                'uid': widget.helperUid,
+                'distance': widget.distanceMeters,
+                'acceptedAt': DateTime.now().toIso8601String(),
+              }
+            ]),
           });
-        },
-      );
+
+          final missionRef = firestore.collection('missions').doc(
+            'mission_${widget.incidentId}_${widget.helperUid}',
+          );
+          transaction.set(missionRef, {
+            'incidentId': widget.incidentId,
+            'helperId': widget.helperUid,
+            'status': 'ASSIGNED',
+            'assignedAt': DateTime.now().toIso8601String(),
+          });
+        });
+
+        await firestore.collection('helpers').doc(widget.helperUid).update({
+          'status': 'BUSY',
+          'activeMissionId': widget.incidentId,
+        });
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _responded = true;
+        _accepted = accepted;
+        _message = accepted ? 'You have been assigned.' : 'Response recorded.';
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
         _responded = true;
         _accepted = false;
-        _message = 'Connection error. Please try again.';
+        _message = e.toString().contains('slots are filled')
+            ? 'All helper slots are already filled.'
+            : 'Failed to respond. Please try again.';
       });
     }
   }
@@ -75,27 +100,19 @@ class _HelperResponseScreenState extends State<HelperResponseScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Pulsing alert icon
               Container(
                 width: 120,
                 height: 120,
                 decoration: BoxDecoration(
                   color: const Color(0xFFE53935).withOpacity(0.15),
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFFE53935),
-                    width: 3,
-                  ),
+                  border: Border.all(color: const Color(0xFFE53935), width: 3),
                 ),
-                child: const Icon(
-                  Icons.emergency,
-                  color: Color(0xFFE53935),
-                  size: 64,
-                ),
+                child: const Icon(Icons.emergency, color: Color(0xFFE53935), size: 64),
               ),
               const SizedBox(height: 32),
               const Text(
-                '🚨 ACCIDENT NEARBY',
+                'ACCIDENT NEARBY',
                 style: TextStyle(
                   color: Color(0xFFE53935),
                   fontSize: 22,
@@ -106,7 +123,7 @@ class _HelperResponseScreenState extends State<HelperResponseScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Someone needs help ${(widget.distanceMeters).toStringAsFixed(0)}m away'
+                'Someone needs help ${widget.distanceMeters.toStringAsFixed(0)}m away'
                 '${widget.city != null ? ' in ${widget.city}' : ''}.',
                 style: const TextStyle(color: Colors.white70, fontSize: 16),
                 textAlign: TextAlign.center,
@@ -118,7 +135,6 @@ class _HelperResponseScreenState extends State<HelperResponseScreen> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 56),
-
               if (_responded) ...[
                 Icon(
                   _accepted ? Icons.check_circle_outline : Icons.cancel_outlined,

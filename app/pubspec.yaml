@@ -50,14 +50,13 @@ dependencies:
   # URL launcher for SMS via sms: URI scheme (cross-platform)
   url_launcher: ^6.3.1
 
-  # Real-time WebSocket communications
-  socket_io_client: ^2.0.3
+  # Firebase Authentication
+  firebase_auth: ^5.5.1
 
   # Text-to-speech for voice alerts
   flutter_tts: ^4.2.2
-
-  # HTTP client for live tracking API calls
-  http: ^1.2.1
+  flutter_map: ^8.3.1
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:

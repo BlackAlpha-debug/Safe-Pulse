@@ -4,6 +4,8 @@ import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/ui/screens/medical_id_screen.dart';
 import 'package:roadsos_app/ui/screens/incidents_screen.dart';
 import 'package:roadsos_app/ui/screens/simulated_lock_screen.dart';
+import 'package:roadsos_app/services/auth_service.dart';
+import 'package:roadsos_app/services/medical_id_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -104,8 +106,20 @@ class ProfileScreen extends StatelessWidget {
               Colors.grey,
               null,
             ),
+            _buildSectionHeader('Account'),
+            const SizedBox(height: 10),
+            _buildSettingsItem(
+              context,
+              'Sign Out',
+              'Log out of your RoadSOS account',
+              Icons.logout_rounded,
+              RoadSoSColors.critical,
+              () async {
+                await AuthService().signOut();
+              },
+            ),
             const SizedBox(height: 40),
-            
+
             // Version Info
             Center(
               child: Text(
@@ -154,9 +168,11 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Dakshin Harrington',
-                  style: TextStyle(
+                Text(
+                  MedicalIDService().profile.fullName.isNotEmpty
+                      ? MedicalIDService().profile.fullName
+                      : (AuthService().currentUser?.displayName ?? 'Rider'),
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w900,
                     color: Colors.white,

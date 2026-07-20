@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
-import 'package:roadsos_app/main.dart'; // globalDetectionEngine, globalEmergencyService
+import 'package:roadsos_app/main.dart';
 import 'package:roadsos_app/accident_detection/events/event_dispatcher.dart';
 import 'package:roadsos_app/services/plus_code_service.dart';
+import 'package:roadsos_app/services/auth_service.dart';
+import 'package:roadsos_app/services/medical_id_service.dart';
 import 'package:roadsos_app/ui/screens/medical_id_screen.dart';
 import 'package:roadsos_app/helper_network/location_index_service.dart';
 
@@ -163,8 +167,8 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
 
-    final success = await LocationIndexService().updatePresence(
-      'volunteer_user_global',
+    await LocationIndexService().updatePresence(
+      AuthService().uid ?? '',
       position.latitude,
       position.longitude,
       val ? 'ONLINE' : 'OFFLINE',
@@ -283,53 +287,121 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              // Pulser central SOS shield component
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+              // Map + SOS Shield overlay
+              SizedBox(
+                height: 280,
+                child: Stack(
                   children: [
-                    SosPulseShield(
-                      isListening: isMonitoring,
-                      onTap: _toggleMonitoring,
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: isMonitoring ? RoadSoSColors.success : Colors.white24,
-                            boxShadow: [
-                              if (isMonitoring)
-                                BoxShadow(
-                                  color: RoadSoSColors.success.withOpacity(0.6),
-                                  blurRadius: 8,
-                                  spreadRadius: 1,
+                    // OpenStreetMap layer
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: FlutterMap(
+                        options: MapOptions(
+                          initialCenter: LatLng(
+                            _currentPosition?.latitude ?? 31.5204,
+                            _currentPosition?.longitude ?? 74.3587,
+                          ),
+                          initialZoom: 15.0,
+                          interactionOptions: const InteractionOptions(
+                            flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                          ),
+                        ),
+                        children: [
+                          TileLayer(
+                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            userAgentPackageName: 'com.roadsos.app',
+                          ),
+                          MarkerLayer(
+                            markers: [
+                              if (_currentPosition != null)
+                                Marker(
+                                  point: LatLng(
+                                    _currentPosition!.latitude,
+                                    _currentPosition!.longitude,
+                                  ),
+                                  width: 28,
+                                  height: 28,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: RoadSoSColors.critical,
+                                      border: Border.all(color: Colors.white, width: 3),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: RoadSoSColors.critical.withOpacity(0.5),
+                                          blurRadius: 12,
+                                          spreadRadius: 2,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                             ],
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          isMonitoring ? 'System Active' : 'System Inactive',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
+                        ],
+                      ),
+                    ),
+                    // Gradient overlay for readability
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(24),
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              RoadSoSColors.bgDeepDark.withOpacity(0.7),
+                            ],
+                            stops: const [0.5, 1.0],
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      isMonitoring ? 'Monitoring for accidents' : 'Tap SOS to begin monitoring',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.white.withOpacity(0.4),
-                        fontWeight: FontWeight.w500,
+                    // SOS button overlay
+                    Positioned(
+                      bottom: 8,
+                      left: 0,
+                      right: 0,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SosPulseShield(
+                            isListening: isMonitoring,
+                            onTap: _toggleMonitoring,
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: isMonitoring ? RoadSoSColors.success : Colors.white24,
+                                  boxShadow: [
+                                    if (isMonitoring)
+                                      BoxShadow(
+                                        color: RoadSoSColors.success.withOpacity(0.6),
+                                        blurRadius: 8,
+                                        spreadRadius: 1,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                isMonitoring ? 'System Active' : 'System Inactive',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -380,7 +452,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Icons.people_alt_rounded,
                         iconColor: Colors.purpleAccent,
                         title: 'Contacts',
-                        subtitle: '3 emergency contacts',
+                        subtitle: '${MedicalIDService().profile.contacts.length} emergency contacts',
                         action: const Icon(Icons.chevron_right_rounded, color: Colors.white24, size: 20),
                         onTap: () {
                           Navigator.push(

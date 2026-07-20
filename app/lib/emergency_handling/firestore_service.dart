@@ -16,8 +16,6 @@ class FirestoreService {
 
   FirestoreService({this.maxRetries = 2});
 
-  /// Stores incident metadata in Firebase and returns the document ID.
-  /// Retries on transient failures with exponential backoff.
   Future<String?> storeIncident({
     required double latitude,
     required double longitude,
@@ -25,6 +23,7 @@ class FirestoreService {
     String? severity,
     double? severityScore,
     String? plusCode,
+    String? victimUid,
   }) async {
     final firestore = _firestore;
     if (firestore == null) {
@@ -50,6 +49,7 @@ class FirestoreService {
           if (severity != null) 'severity': severity,
           if (severityScore != null) 'severityScore': severityScore,
           if (plusCode != null) 'plusCode': plusCode,
+          if (victimUid != null) 'victimUid': victimUid,
         });
         print('[Firestore] Incident stored (ID: ${docRef.id})');
         return docRef.id;
@@ -85,6 +85,18 @@ class FirestoreService {
       });
     } catch (e) {
       print('[Error][Firestore] updateVictimLocation failed: $e');
+    }
+  }
+
+  Future<void> stopTracking({required String incidentId}) async {
+    final firestore = _firestore;
+    if (firestore == null) return;
+    try {
+      await firestore.collection('incidents').doc(incidentId).update({
+        'trackingActive': false,
+      });
+    } catch (e) {
+      print('[Error][Firestore] stopTracking failed: $e');
     }
   }
 }

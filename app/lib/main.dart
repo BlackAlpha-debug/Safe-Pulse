@@ -1,42 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/app_shell.dart';
+import 'package:roadsos_app/ui/screens/auth_screen.dart';
 import 'package:roadsos_app/accident_detection/engine_builder.dart';
 import 'package:roadsos_app/accident_detection/engine/detection_engine.dart';
 import 'package:roadsos_app/emergency_handling/emergency_service.dart';
-import 'package:roadsos_app/services/socket_service.dart';
+import 'package:roadsos_app/services/medical_id_service.dart';
 
-// Global singletons for active sensor streams and command orchestration
 late final DetectionEngine globalDetectionEngine;
 late final EmergencyService globalEmergencyService;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Firebase (for incident storage)
   try {
     await Firebase.initializeApp();
   } catch (e) {
     debugPrint('[Warning] Firebase initialization failed: $e');
   }
 
-  // Connect backend WebSocket server (for live tracker and dispatcher loops)
-  SocketService().connect();
-
-  // Initialize Detection Engine
   globalDetectionEngine = EngineBuilder.build(
     confidenceThreshold: 0.7,
     eventCorrelationWindow: const Duration(seconds: 90),
   );
 
-  // Initialize Emergency Orchestrator Service
   globalEmergencyService = EmergencyService(
     detectionEngine: globalDetectionEngine,
-    emergencyContacts: ['+919876543210', '+918765432109'],
   );
 
-  // Mount listeners to receive crash events
   globalEmergencyService.listen();
 
   runApp(const RoadSoSApp());
@@ -51,7 +44,26 @@ class RoadSoSApp extends StatelessWidget {
       title: 'RoadSoS',
       debugShowCheckedModeBanner: false,
       theme: RoadSoSTheme.dark,
-      home: const AppShell(),
+      home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              backgroundColor: RoadSoSColors.bgDeepDark,
+              body: Center(
+                child: CircularProgressIndicator(color: RoadSoSColors.critical),
+              ),
+            );
+          }
+
+          if (snapshot.hasData) {
+            MedicalIDService().loadProfile();
+            return const AppShell();
+          }
+
+          return const AuthScreen();
+        },
+      ),
     );
   }
 }
