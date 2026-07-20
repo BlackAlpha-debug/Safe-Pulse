@@ -50,9 +50,9 @@ class LifePulseApp extends StatelessWidget {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(
-              backgroundColor: LifePulseColors.bgDeepDark,
+              backgroundColor: LifePulseColors.background,
               body: Center(
-                child: CircularProgressIndicator(color: LifePulseColors.critical),
+                child: CircularProgressIndicator(color: LifePulseColors.secondaryContainer),
               ),
             );
           }
@@ -91,9 +91,9 @@ class _ProfileGateState extends State<_ProfileGate> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            backgroundColor: LifePulseColors.bgDeepDark,
+            backgroundColor: LifePulseColors.background,
             body: Center(
-              child: CircularProgressIndicator(color: LifePulseColors.critical),
+              child: CircularProgressIndicator(color: LifePulseColors.secondaryContainer),
             ),
           );
         }

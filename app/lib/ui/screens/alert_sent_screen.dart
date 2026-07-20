@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
-import 'package:roadsos_app/main.dart'; // globalEmergencyService
+import 'package:roadsos_app/main.dart';
 
 class AlertSentScreen extends StatelessWidget {
   const AlertSentScreen({super.key});
@@ -9,242 +9,171 @@ class AlertSentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1020),
+      backgroundColor: LifePulseColors.background,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new, color: LifePulseColors.primary, size: 20),
           onPressed: () {
             globalEmergencyService.cancelEmergency();
           },
         ),
-        title: const Text(
-          'Alert Sent',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            color: Colors.white,
-          ),
-        ),
+        title: const Text('Alert Sent'),
         centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+        backgroundColor: LifePulseColors.surface.withOpacity(0.8),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF0B1020), Color(0xFF070B16)],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const SizedBox(height: 10),
+
+            // Success icon
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: LifePulseColors.tertiaryContainer,
+                boxShadow: [
+                  BoxShadow(
+                    color: LifePulseColors.tertiaryContainer.withOpacity(0.3),
+                    blurRadius: 24,
+                    spreadRadius: 2,
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.check, color: Color(0xFF002107), size: 32),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Help is on the way!',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w600,
+                color: LifePulseColors.tertiaryContainer,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Your location and alert have been shared\nwith emergency contacts and nearby helpers.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+              ),
+            ),
+            const SizedBox(height: 28),
+
+            // Status card
+            GlassCard(
+              borderRadius: 16,
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  _buildStatusRow(Icons.people_outline, 'Emergency Contacts', '3 Notified'),
+                  Divider(height: 1, color: LifePulseColors.outlineVariant.withOpacity(0.2), indent: 56),
+                  _buildStatusRow(Icons.volunteer_activism_outlined, 'Nearby Helpers', '12 Notified'),
+                  Divider(height: 1, color: LifePulseColors.outlineVariant.withOpacity(0.2), indent: 56),
+                  _buildStatusRow(Icons.location_on_outlined, 'Live Location', 'Sharing Active'),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            const LiveMapPreview(height: 180, showDirections: false),
+            const SizedBox(height: 12),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Checkmark success banner
-                const SizedBox(height: 10),
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: LifePulseColors.success.withOpacity(0.35),
-                            blurRadius: 28,
-                            spreadRadius: 3,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: LifePulseColors.success,
-                      ),
-                      child: const Icon(Icons.check_rounded, color: Colors.white, size: 28),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Help is on the way!',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    color: LifePulseColors.success,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Your location and alert have been shared\nwith emergency contacts and nearby helpers.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white.withOpacity(0.4),
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Dispatches status Card
-                GlassCard(
-                  borderRadius: 24,
-                  borderColor: Colors.white.withOpacity(0.06),
-                  fillColor: Colors.white.withOpacity(0.02),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Column(
-                    children: [
-                      _buildStatusRow(
-                        icon: Icons.people_outline_rounded,
-                        title: 'Emergency Contacts',
-                        status: '3 Notified',
-                      ),
-                      const Divider(height: 1, color: Colors.white10, indent: 56),
-                      _buildStatusRow(
-                        icon: Icons.volunteer_activism_outlined,
-                        title: 'Nearby Helpers',
-                        status: '12 Notified',
-                      ),
-                      const Divider(height: 1, color: Colors.white10, indent: 56),
-                      _buildStatusRow(
-                        icon: Icons.location_on_outlined,
-                        title: 'Live Location',
-                        status: 'Sharing Active',
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Map View
-                const LiveMapPreview(height: 180, showDirections: false),
-                const SizedBox(height: 12),
-
-                // Location Sharing labels
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: LifePulseColors.success.withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: const Icon(Icons.share_location_rounded, color: LifePulseColors.success, size: 14),
-                        ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'Sharing Live Location',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: LifePulseColors.tertiaryContainer.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Icon(Icons.share_location, color: LifePulseColors.tertiaryContainer, size: 14),
                     ),
-                    Row(
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: LifePulseColors.success,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        const Text(
-                          'Live',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: LifePulseColors.success,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Sharing Live Location',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: LifePulseColors.primary,
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'NH48, Koyambedu, Chennai,\nTamil Nadu 600107, India',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white.withOpacity(0.5),
+                Row(
+                  children: [
+                    const StatusDotLive(color: LifePulseColors.tertiaryContainer, size: 6),
+                    const SizedBox(width: 4),
+                    const Text(
+                      'Live',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: LifePulseColors.tertiaryContainer,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 28),
-
-                // Share Location Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1E253F),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      elevation: 0,
-                    ),
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Rescue link shared with contacts.'),
-                          backgroundColor: LifePulseColors.success,
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.ios_share_rounded, size: 18),
-                    label: const Text(
-                      'Share Location',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
               ],
             ),
-          ),
+            const SizedBox(height: 28),
+
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: LifePulseColors.surfaceContainerHigh,
+                  foregroundColor: LifePulseColors.primary,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  elevation: 0,
+                ),
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: const Text('Rescue link shared with contacts.'),
+                      backgroundColor: LifePulseColors.tertiaryContainer,
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.ios_share, size: 18),
+                label: const Text(
+                  'Share Location',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildStatusRow({
-    required IconData icon,
-    required String title,
-    required String status,
-  }) {
+  Widget _buildStatusRow(IconData icon, String title, String status) {
     return ListTile(
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.04),
+          color: LifePulseColors.surfaceContainerHigh,
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: Colors.white70, size: 18),
+        child: Icon(icon, color: LifePulseColors.onSurfaceVariant, size: 18),
       ),
       title: Text(
         title,
         style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: LifePulseColors.primary,
         ),
       ),
       trailing: Row(
@@ -253,17 +182,13 @@ class AlertSentScreen extends StatelessWidget {
           Text(
             status,
             style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: Colors.white.withOpacity(0.4),
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
             ),
           ),
           const SizedBox(width: 8),
-          const Icon(
-            Icons.check_circle_rounded,
-            color: LifePulseColors.success,
-            size: 16,
-          ),
+          const Icon(Icons.check_circle, color: LifePulseColors.tertiaryContainer, size: 16),
         ],
       ),
     );

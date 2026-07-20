@@ -41,7 +41,8 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
   }
 
   void _sendHelpNow() {
-    globalEmergencyService.skipCountdown();
+    // Force the countdown to complete immediately
+    globalEmergencyService.cancelEmergency();
   }
 
   @override

@@ -1,19 +1,19 @@
-# RoadSOS — Intelligent Accident Response System
+# Life Pulse -- Intelligent Accident Response System
 
 ## Project Overview
 
-Automated road accident detection and emergency response system for the National Road Safety Hackathon 2026 (Team Harrington, IIT Madras). Two-part architecture: Flutter mobile app + React command center dashboard. No backend server — all data flows through Firebase directly.
+Automated road accident detection and emergency response system. Two-part architecture: Flutter mobile app + React command center dashboard. No backend server -- all data flows through Firebase directly.
 
 ## Architecture
 
 ```
-Phone Sensors → Detection Engine → Emergency Pipeline → Firebase Firestore (direct) → Dashboard (onSnapshot)
+Phone Sensors -> Detection Engine -> Emergency Pipeline -> Firebase Firestore (direct) -> Dashboard (onSnapshot)
 ```
 
 ### Flutter App (`app/`)
 - **SDK**: Flutter >=3.10.7, Dart <4.0.0
-- **Entry**: `app/lib/main.dart` — initializes Firebase, gates on FirebaseAuth, builds DetectionEngine + EmergencyService
-- **Package name**: `roadsos_app`
+- **Entry**: `app/lib/main.dart` -- initializes Firebase, gates on FirebaseAuth, builds DetectionEngine + EmergencyService
+- **Package name**: `roadsos_app` (internal only -- user-visible name is "Life Pulse")
 - **Auth**: Firebase Auth (email + password)
 - **Database**: Direct Firestore reads/writes (no backend middleman)
 - **Map**: OpenStreetMap via `flutter_map` + `latlong2` (no API key needed)
@@ -22,32 +22,89 @@ Phone Sensors → Detection Engine → Emergency Pipeline → Firebase Firestore
 - **Framework**: React
 - **Data**: Should use Firestore `onSnapshot` listeners (migration from REST/Socket.IO pending)
 
+## UI Design System
+
+Dark glass-card aesthetic with frosted blur effects.
+
+### Color Palette (`lib/ui/theme.dart` -- `LifePulseColors`)
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `background` | `#0D0D0D` | App background |
+| `surface` | `#131313` | Surface/nav bars |
+| `surfaceContainer` | `#201F1F` | Card backgrounds |
+| `surfaceContainerHigh` | `#2A2A2A` | Elevated cards, inputs |
+| `surfaceContainerHighest` | `#353534` | Highest elevation |
+| `primary` | `#FFFFFF` | Primary text, icons |
+| `onSurfaceVariant` | `#C4C7C8` | Secondary text |
+| `outlineVariant` | `#444748` | Borders, dividers |
+| `secondaryContainer` | `#C5020B` | Critical/SOS red accent |
+| `secondary` | `#FFB4AA` | Soft red text |
+| `tertiaryContainer` | `#72FE88` | Success green |
+| `tertiaryFixedDim` | `#53E16F` | Live status green |
+| `warning` | `#F59E0B` | Warning amber |
+| `volunteerPurple` | `#8B5CF6` | Volunteer accent |
+
+### Component Library (`lib/ui/components.dart`)
+- `GlassCard` -- frosted glass container with backdrop blur and border
+- `CountdownRing` -- circular progress countdown for emergencies
+- `StatusDotLive` -- animated pulsing live indicator dot
+- `SosPulseShield` -- pulsing shield icon for protection status
+- `LiveMapPreview` -- stylized map preview widget
+
+### Screen Architecture
+
+**5-Tab Navigation** (`lib/ui/app_shell.dart`):
+1. **Home** (`home_screen.dart`) -- protection status, live sensors, quick stats, recent activity, SOS FAB
+2. **Monitoring** (`monitoring_screen.dart`) -- placeholder, coming soon
+3. **Volunteer** (`volunteer_screen.dart`) -- responder toggle, impact stats, how-it-works, incident history
+4. **Alerts** (`alerts_screen.dart`) -- Firestore incident feed with severity badges
+5. **Profile** (`profile_screen.dart`) -- avatar, medical info cards, emergency contacts, settings, sign out
+
+**Overlay Screens** (shown via `showGeneralDialog` from AppShell):
+- `accident_detected_screen.dart` -- crash alert with countdown, "SEND HELP NOW" / "I AM SAFE" buttons
+- `alert_sent_screen.dart` -- confirmation with dispatch status, live map, share location
+
+**Other Screens**:
+- `auth_screen.dart` -- login/signup with glass card form
+- `medical_id_screen.dart` -- medical ID editor (also used for first-setup flow)
+- `incidents_screen.dart` -- detailed incident timeline
+- `volunteer_alert_screen.dart` -- incoming dispatch alert for volunteers
+- `simulated_lock_screen.dart` -- bypass medical card + QR scanner demo
+
+### Branding
+- App name: **Life Pulse** (displayed as "Life" in white + "Pulse" in red `#C5020B`)
+- Android label: `android:label="Life Pulse"` in AndroidManifest.xml
+- Internal package name remains `roadsos_app` (renaming would break Firebase config)
+
+### Profile-First Flow
+On first login/signup, users are routed to `MedicalIDScreen(isFirstSetup: true)` before accessing the main app. The `_ProfileGate` widget in `main.dart` checks `MedicalIDService().isProfileComplete` (requires fullName, bloodGroup, age > 0, and at least one contact with a phone number).
+
 ## Key Modules (Flutter App)
 
 ### Accident Detection (`lib/accident_detection/`)
-Rule-based crash detection — NO ML models. Three analyzers fed by sensor streams:
-- **MotionAnalyzer**: impact > 18.0 m/s², requires 2 consecutive samples, 5s cooldown
+Rule-based crash detection -- NO ML models. Three analyzers fed by sensor streams:
+- **MotionAnalyzer**: impact > 18.0 m/s2, requires 2 consecutive samples, 5s cooldown
 - **OrientationAnalyzer**: angular velocity > 5.0 rad/s sustained 2s
-- **InactivityDetector**: < 1.0 m/s² for 60s post-impact
+- **InactivityDetector**: < 1.0 m/s2 for 60s post-impact
 - **DetectionEngine**: weighted confidence = 0.40*impact + 0.30*orientation + 0.30*inactivity, triggers at >= 0.70
 
 ### Context Awareness (`lib/context_awareness/`)
-GPS speed → riding mode state machine (idle/riding/suspicious). Detection engine only runs while riding (>20 km/h for 5s).
+GPS speed -> riding mode state machine (idle/riding/suspicious). Detection engine only runs while riding (>20 km/h for 5s).
 
 ### Emergency Handling (`lib/emergency_handling/`)
-Pipeline: voice alert → 10s countdown → severity scoring → parallel SMS + Firestore write → live tracking via Firestore updates.
+Pipeline: voice alert -> 10s countdown -> severity scoring -> parallel SMS + Firestore write -> live tracking via Firestore updates.
 Emergency contacts are read from the user's Firestore profile (MedicalIDService) at send time.
 
 ### Helper Network (`lib/helper_network/`)
 Direct Firestore geohash queries (no backend). Cascading radius search, Haversine distance filter, max 3 responders, reputation scoring.
 
 ### Services (`lib/services/`)
-- `auth_service.dart` — Firebase Auth singleton (signIn, signUp, signOut)
-- `live_tracking_service.dart` — GPS updates every 10s written directly to Firestore incident doc
-- `voice_alert_service.dart` — TTS alerts (en-IN)
-- `plus_code_service.dart` — Open Location Code encoder (pure Dart)
-- `medical_id_service.dart` — user medical profile loaded/saved from Firestore `users/{uid}`
-- `map_navigation_service.dart` — launches Google Maps/Apple Maps for navigation
+- `auth_service.dart` -- Firebase Auth singleton (signIn, signUp, signOut)
+- `live_tracking_service.dart` -- GPS updates every 10s written directly to Firestore incident doc
+- `voice_alert_service.dart` -- TTS alerts (en-IN)
+- `plus_code_service.dart` -- Open Location Code encoder (pure Dart)
+- `medical_id_service.dart` -- user medical profile loaded/saved from Firestore `users/{uid}`
+- `map_navigation_service.dart` -- launches Google Maps/Apple Maps for navigation
 
 ## Database (Firestore)
 
@@ -57,7 +114,7 @@ Four collections:
 - **`helpers/{uid}`**: name, phone, geohash (9-char), status (ONLINE/OFFLINE/BUSY), reputationScore, latitude, longitude
 - **`missions`**: incidentId, helperId, status (ASSIGNED/EN_ROUTE/ON_SCENE/COMPLETED/ABANDONED)
 
-Security rules in `firestore.rules` — users/{uid} owner-only, incidents auth-gated, helpers owner-write.
+Security rules in `firestore.rules` -- users/{uid} owner-only, incidents auth-gated, helpers owner-write.
 
 ## Sensors
 
@@ -70,9 +127,10 @@ Security rules in `firestore.rules` — users/{uid} owner-only, incidents auth-g
 ## What Does NOT Exist Yet
 
 - No ML models (models/ directory is empty). YOLO severity estimation is future scope only.
-- FCM push notifications (notification_service.dart is a placeholder — implement via Firebase Cloud Functions)
+- FCM push notifications (notification_service.dart is a placeholder -- implement via Firebase Cloud Functions)
 - Dashboard migration to Firestore onSnapshot (currently still has REST/Socket.IO code)
 - Background crash detection while app is backgrounded (needs `flutter_background_service`)
+- Monitoring tab content (placeholder screen)
 
 ## Firebase Project
 
@@ -88,7 +146,7 @@ Security rules in `firestore.rules` — users/{uid} owner-only, incidents auth-g
 2. Enable Authentication (Email/Password) in Firebase Console
 3. Enable Cloud Firestore in Firebase Console
 4. `google-services.json` is placed in `app/android/app/` (DONE)
-5. (iOS) Download `GoogleService-Info.plist` → place in `app/ios/Runner/`
+5. (iOS) Download `GoogleService-Info.plist` -> place in `app/ios/Runner/`
 
 ## Commands
 
@@ -96,17 +154,25 @@ Security rules in `firestore.rules` — users/{uid} owner-only, incidents auth-g
 # Flutter app
 cd app && flutter pub get && flutter run
 
+# Build debug APK
+cd app && flutter build apk --debug
+
+# Install on connected device/emulator
+cd app && flutter install --debug
+
 # Dashboard
 cd frontend_dashboard && npm install && npm start
 ```
 
 ## Dev Notes
 
-- No Flask backend needed — the app writes directly to Firestore
-- The app serves Rider + Volunteer roles via bottom tab navigation
-- Severity uses sigmoid-weighted scoring, not ML — see `core/severity_engine.dart`
+- No Flask backend needed -- the app writes directly to Firestore
+- The app serves Rider + Volunteer roles via 5-tab bottom navigation
+- Severity uses sigmoid-weighted scoring, not ML -- see `core/severity_engine.dart`
 - Geohash precision is 9 characters (~4.77m cells)
 - Emergency SMS uses `url_launcher` sms: URI scheme (opens native SMS app)
-- Plus Codes are a pure Dart implementation — no Google API needed
+- Plus Codes are a pure Dart implementation -- no Google API needed
 - OpenStreetMap tiles are free, no API key required
 - Firebase Spark (free) plan supports the full deployment
+- Flutter SDK path on this machine: `/Users/qasimfawad/Downloads/flutter/bin/flutter`
+- Android emulator: `emulator-5554` (Pixel 9 Pro API 37)

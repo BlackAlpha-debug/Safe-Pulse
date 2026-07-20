@@ -39,6 +39,12 @@ class LifePulseColors {
   static const warning = Color(0xFFF59E0B);
   static const volunteerPurple = Color(0xFF8B5CF6);
 
+  // Dim container states
+  static const redDim = Color(0xFF381414);
+  static const amberDim = Color(0xFF3B2806);
+  static const tealDim = Color(0xFF0A331A);
+  static const purpleDim = Color(0xFF26103E);
+
   // Legacy mappings
   static const bgDeepDark = background;
   static const bgCardDark = surfaceContainer;
