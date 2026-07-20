@@ -88,13 +88,13 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: RoadSoSColors.bgDeepDark,
+      backgroundColor: LifePulseColors.bgDeepDark,
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [RoadSoSColors.bgDeepDark, Color(0xFF070B16)],
+            colors: [LifePulseColors.bgDeepDark, Color(0xFF070B16)],
           ),
         ),
         child: SafeArea(
@@ -113,7 +113,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       text: const TextSpan(
                         children: [
                           TextSpan(
-                            text: 'Road',
+                            text: 'Life ',
                             style: TextStyle(
                               fontFamily: 'Inter',
                               fontWeight: FontWeight.w900,
@@ -123,15 +123,15 @@ class _AuthScreenState extends State<AuthScreen> {
                             ),
                           ),
                           TextSpan(
-                            text: 'SOS',
+                            text: 'Pulse',
                             style: TextStyle(
                               fontFamily: 'Inter',
                               fontWeight: FontWeight.w900,
                               fontSize: 36,
-                              color: RoadSoSColors.critical,
+                              color: LifePulseColors.critical,
                               letterSpacing: -0.5,
                               shadows: [
-                                Shadow(color: RoadSoSColors.critical, blurRadius: 10),
+                                Shadow(color: LifePulseColors.critical, blurRadius: 10),
                               ],
                             ),
                           ),
@@ -140,7 +140,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Intelligent Accident Response System',
+                      'Your Safety Companion',
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.white.withOpacity(0.4),
@@ -170,7 +170,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           Text(
                             _isLogin
                                 ? 'Sign in to continue protecting your ride'
-                                : 'Join RoadSOS to start your safety network',
+                                : 'Join Life Pulse to start your safety network',
                             style: TextStyle(
                               fontSize: 13,
                               color: Colors.white.withOpacity(0.4),
@@ -214,21 +214,21 @@ class _AuthScreenState extends State<AuthScreen> {
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: RoadSoSColors.critical.withOpacity(0.1),
+                                color: LifePulseColors.critical.withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: RoadSoSColors.critical.withOpacity(0.3),
+                                  color: LifePulseColors.critical.withOpacity(0.3),
                                 ),
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.error_outline, color: RoadSoSColors.critical, size: 18),
+                                  const Icon(Icons.error_outline, color: LifePulseColors.critical, size: 18),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
                                       _error!,
                                       style: const TextStyle(
-                                        color: RoadSoSColors.critical,
+                                        color: LifePulseColors.critical,
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -246,7 +246,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             child: ElevatedButton(
                               onPressed: _loading ? null : _submit,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: RoadSoSColors.critical,
+                                backgroundColor: LifePulseColors.critical,
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
@@ -299,7 +299,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           child: Text(
                             _isLogin ? 'Sign Up' : 'Sign In',
                             style: const TextStyle(
-                              color: RoadSoSColors.critical,
+                              color: LifePulseColors.critical,
                               fontSize: 13,
                               fontWeight: FontWeight.w900,
                             ),
@@ -349,11 +349,11 @@ class _AuthScreenState extends State<AuthScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: RoadSoSColors.critical, width: 1.5),
+          borderSide: const BorderSide(color: LifePulseColors.critical, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: RoadSoSColors.critical.withOpacity(0.5)),
+          borderSide: BorderSide(color: LifePulseColors.critical.withOpacity(0.5)),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),

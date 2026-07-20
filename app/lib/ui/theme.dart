@@ -1,341 +1,158 @@
 import 'package:flutter/material.dart';
 
-// ─────────────────────────────────────────────
-//  RoadSoS Design Tokens — Material 3
-// ─────────────────────────────────────────────
+class LifePulseColors {
+  static const background = Color(0xFF0D0D0D);
+  static const surface = Color(0xFF131313);
+  static const surfaceDim = Color(0xFF131313);
+  static const surfaceContainer = Color(0xFF201F1F);
+  static const surfaceContainerLow = Color(0xFF1C1B1B);
+  static const surfaceContainerHigh = Color(0xFF2A2A2A);
+  static const surfaceContainerHighest = Color(0xFF353534);
+  static const surfaceBright = Color(0xFF3A3939);
 
-class RoadSoSColors {
-  // Core backgrounds (Dark)
-  static const bgDeepDark      = Color(0xFF0B1020);
-  static const bgCardDark      = Color(0xFF151A2D);
-  static const bgElevatedDark  = Color(0xFF1F263E);
-  static const bgSheetDark     = Color(0xFF2A3352);
+  static const primary = Color(0xFFFFFFFF);
+  static const onPrimary = Color(0xFF2F3131);
+  static const primaryContainer = Color(0xFFE2E2E2);
+  static const onPrimaryContainer = Color(0xFF636565);
 
-  // Core backgrounds (Light)
-  static const bgDeepLight     = Color(0xFFF4F6F9);
-  static const bgCardLight     = Color(0xFFFFFFFF);
-  static const bgElevatedLight = Color(0xFFE9EDF4);
-  static const bgSheetLight    = Color(0xFFDCE3F0);
+  static const secondary = Color(0xFFFFB4AA);
+  static const onSecondary = Color(0xFF690003);
+  static const secondaryContainer = Color(0xFFC5020B);
+  static const onSecondaryContainer = Color(0xFFFFD2CC);
 
-  // Semantic Alerts (Public-Safety)
-  static const critical        = Color(0xFFFF3B30); // Critical Accident Red
-  static const warning         = Color(0xFFF59E0B); // Warning/Calibrating Amber
-  static const success         = Color(0xFF22C55E); // Active/Connected Info Green
-  static const rescueTeal      = Color(0xFF22C55E); // Helper/Success Green
-  static const volunteerPurple = Color(0xFF8B5CF6); // Volunteer Mode Purple
+  static const tertiary = Color(0xFFFFFFFF);
+  static const tertiaryContainer = Color(0xFF72FE88);
+  static const tertiaryFixedDim = Color(0xFF53E16F);
+  static const onTertiaryContainer = Color(0xFF00752B);
 
-  // Dim / Container States
-  static const redDim          = Color(0xFF381414);
-  static const amberDim        = Color(0xFF3B2806);
-  static const tealDim         = Color(0xFF0A331A);
-  static const purpleDim       = Color(0xFF26103E);
+  static const error = Color(0xFFFFB4AB);
+  static const errorContainer = Color(0xFF93000A);
 
-  // Deprecated direct accesses fallback mappings
-  static const accentRed       = critical;
-  static const accentAmber     = warning;
-  static const accentTeal      = rescueTeal;
-  static const accentPurple    = volunteerPurple;
-  static const bgDeep          = bgDeepDark;
-  static const bgCard          = bgCardDark;
-  static const bgElevated      = bgElevatedDark;
+  static const onSurface = Color(0xFFE5E2E1);
+  static const onSurfaceVariant = Color(0xFFC4C7C8);
+  static const outline = Color(0xFF8E9192);
+  static const outlineVariant = Color(0xFF444748);
 
-  // Text Colors (Dark)
-  static const textPrimaryDark   = Color(0xFFEDF2FF);
-  static const textSecondaryDark = Color(0xFF7B8DB0);
-  static const textMutedDark     = Color(0xFF3D5080);
+  // Semantic aliases
+  static const critical = secondaryContainer;
+  static const success = tertiaryContainer;
+  static const warning = Color(0xFFF59E0B);
+  static const volunteerPurple = Color(0xFF8B5CF6);
 
-  // Text Colors (Light)
-  static const textPrimaryLight   = Color(0xFF0C1524);
-  static const textSecondaryLight = Color(0xFF5A6A85);
-  static const textMutedLight     = Color(0xFF8B9BB4);
-
-  // Fallbacks for direct usage in old screens
-  static const textPrimary       = textPrimaryDark;
-  static const textSecondary     = textSecondaryDark;
-  static const textMuted         = textMutedDark;
-
-  // Borders
-  static const borderDark        = Color(0xFF222B45);
-  static const borderLight       = Color(0xFFD5DFEE);
-  static const border            = borderDark;
+  // Legacy mappings
+  static const bgDeepDark = background;
+  static const bgCardDark = surfaceContainer;
+  static const bgElevatedDark = surfaceContainerHigh;
+  static const textPrimaryDark = onSurface;
+  static const textSecondaryDark = onSurfaceVariant;
+  static const textMutedDark = outline;
+  static const borderDark = outlineVariant;
+  static const rescueTeal = success;
 }
 
-class RoadSoSTheme {
-  // Common TextTheme Helper
-  static TextTheme _buildTextTheme(Color primaryColor, Color secondaryColor, Color mutedColor) {
-    return TextTheme(
-      // Display: Giant countdown numerals
-      displayLarge: TextStyle(
-        fontFamily: 'Inter',
-        fontWeight: FontWeight.w900,
-        color: primaryColor,
-        letterSpacing: -1.5,
-      ),
-      // Headings: Screen titles and state indicators
-      headlineLarge: TextStyle(
-        fontFamily: 'Inter',
-        fontWeight: FontWeight.w800,
-        color: primaryColor,
-        fontSize: 28,
-        letterSpacing: -0.5,
-      ),
-      headlineMedium: TextStyle(
-        fontFamily: 'Inter',
-        fontWeight: FontWeight.w800,
-        color: primaryColor,
-        fontSize: 22,
-        letterSpacing: -0.3,
-      ),
-      // Subheadings: Telemetry titles
-      titleLarge: TextStyle(
-        fontFamily: 'Inter',
-        fontWeight: FontWeight.w700,
-        color: primaryColor,
-        fontSize: 18,
-      ),
-      titleMedium: TextStyle(
-        fontFamily: 'Inter',
-        fontWeight: FontWeight.w700,
-        color: secondaryColor,
-        fontSize: 14,
-        letterSpacing: 0.5,
-      ),
-      titleSmall: TextStyle(
-        fontFamily: 'Inter',
-        fontWeight: FontWeight.w800,
-        color: mutedColor,
-        fontSize: 11,
-        letterSpacing: 1.0,
-      ),
-      // Body Text: Instructions and descriptions
-      bodyLarge: TextStyle(
-        fontFamily: 'Inter',
-        fontWeight: FontWeight.w500,
-        color: primaryColor,
-        fontSize: 15,
-        height: 1.4,
-      ),
-      bodyMedium: TextStyle(
-        fontFamily: 'Inter',
-        fontWeight: FontWeight.w500,
-        color: secondaryColor,
-        fontSize: 13,
-        height: 1.4,
-      ),
-      // Captions & Metadata
-      bodySmall: TextStyle(
-        fontFamily: 'Inter',
-        fontWeight: FontWeight.w500,
-        color: mutedColor,
-        fontSize: 11,
-      ),
-      labelLarge: TextStyle(
-        fontFamily: 'Inter',
-        fontWeight: FontWeight.w800,
-        fontSize: 13,
-        letterSpacing: 0.5,
-      ),
-    );
-  }
-
-  // Dark Theme Definition
+class LifePulseTheme {
   static ThemeData get dark {
-    final base = ColorScheme.fromSeed(
-      seedColor: RoadSoSColors.critical,
+    return ThemeData(
+      useMaterial3: true,
       brightness: Brightness.dark,
-    );
-
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: base.copyWith(
-        surface:          RoadSoSColors.bgCardDark,
-        onSurface:        RoadSoSColors.textPrimaryDark,
-        primary:          RoadSoSColors.critical,
-        onPrimary:        Colors.white,
-        secondary:        RoadSoSColors.rescueTeal,
-        onSecondary:      Colors.white,
-        tertiary:         RoadSoSColors.warning,
-        error:            RoadSoSColors.critical,
-        surfaceContainerHighest: RoadSoSColors.bgElevatedDark,
+      colorScheme: const ColorScheme.dark(
+        surface: LifePulseColors.surface,
+        onSurface: LifePulseColors.onSurface,
+        primary: LifePulseColors.primary,
+        onPrimary: LifePulseColors.onPrimary,
+        secondary: LifePulseColors.secondary,
+        onSecondary: LifePulseColors.onSecondary,
+        secondaryContainer: LifePulseColors.secondaryContainer,
+        tertiary: LifePulseColors.tertiary,
+        tertiaryContainer: LifePulseColors.tertiaryContainer,
+        error: LifePulseColors.error,
+        errorContainer: LifePulseColors.errorContainer,
+        outline: LifePulseColors.outline,
+        outlineVariant: LifePulseColors.outlineVariant,
+        surfaceContainerHighest: LifePulseColors.surfaceContainerHighest,
       ),
-      scaffoldBackgroundColor: RoadSoSColors.bgDeepDark,
+      scaffoldBackgroundColor: LifePulseColors.background,
       fontFamily: 'Inter',
       appBarTheme: const AppBarTheme(
-        backgroundColor: RoadSoSColors.bgCardDark,
-        foregroundColor: RoadSoSColors.textPrimaryDark,
+        backgroundColor: Colors.transparent,
+        foregroundColor: LifePulseColors.primary,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         titleTextStyle: TextStyle(
           fontFamily: 'Inter',
-          fontWeight: FontWeight.w900,
-          fontSize: 18,
-          color: RoadSoSColors.textPrimaryDark,
-          letterSpacing: 0.5,
+          fontWeight: FontWeight.w600,
+          fontSize: 20,
+          color: LifePulseColors.primary,
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: RoadSoSColors.bgCardDark,
-        indicatorColor: RoadSoSColors.redDim,
+        backgroundColor: LifePulseColors.surface.withOpacity(0.9),
+        indicatorColor: LifePulseColors.primaryContainer,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: RoadSoSColors.critical, size: 24);
+            return const IconThemeData(color: LifePulseColors.onPrimary, size: 24);
           }
-          return const IconThemeData(color: RoadSoSColors.textMutedDark, size: 24);
+          return IconThemeData(color: LifePulseColors.onSurfaceVariant.withOpacity(0.7), size: 24);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontSize: 11,
-            fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-            color: selected ? RoadSoSColors.critical : RoadSoSColors.textMutedDark,
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            color: selected ? LifePulseColors.onPrimary : LifePulseColors.onSurfaceVariant.withOpacity(0.7),
           );
         }),
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
       ),
       cardTheme: CardThemeData(
-        color: RoadSoSColors.bgElevatedDark,
+        color: LifePulseColors.surfaceContainer,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: RoadSoSColors.borderDark),
-        ),
-        margin: EdgeInsets.zero,
-      ),
-      dividerColor: RoadSoSColors.borderDark,
-      dividerTheme: const DividerThemeData(
-        color: RoadSoSColors.borderDark,
-        thickness: 1,
-        space: 0,
-      ),
-      textTheme: _buildTextTheme(
-        RoadSoSColors.textPrimaryDark,
-        RoadSoSColors.textSecondaryDark,
-        RoadSoSColors.textMutedDark,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: RoadSoSColors.bgElevatedDark,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: RoadSoSColors.borderDark),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: RoadSoSColors.borderDark),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: RoadSoSColors.critical),
-        ),
-        hintStyle: const TextStyle(color: RoadSoSColors.textMutedDark),
-        labelStyle: const TextStyle(color: RoadSoSColors.textSecondaryDark),
-      ),
-      snackBarTheme: const SnackBarThemeData(
-        backgroundColor: RoadSoSColors.bgElevatedDark,
-        contentTextStyle: TextStyle(color: RoadSoSColors.textPrimaryDark),
-      ),
-    );
-  }
-
-  // Light Theme Definition
-  static ThemeData get light {
-    final base = ColorScheme.fromSeed(
-      seedColor: RoadSoSColors.critical,
-      brightness: Brightness.light,
-    );
-
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: base.copyWith(
-        surface:          RoadSoSColors.bgCardLight,
-        onSurface:        RoadSoSColors.textPrimaryLight,
-        primary:          RoadSoSColors.critical,
-        onPrimary:        Colors.white,
-        secondary:        RoadSoSColors.rescueTeal,
-        onSecondary:      Colors.white,
-        tertiary:         RoadSoSColors.warning,
-        error:            RoadSoSColors.critical,
-        surfaceContainerHighest: RoadSoSColors.bgElevatedLight,
-      ),
-      scaffoldBackgroundColor: RoadSoSColors.bgDeepLight,
-      fontFamily: 'Inter',
-      appBarTheme: const AppBarTheme(
-        backgroundColor: RoadSoSColors.bgCardLight,
-        foregroundColor: RoadSoSColors.textPrimaryLight,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        titleTextStyle: TextStyle(
-          fontFamily: 'Inter',
-          fontWeight: FontWeight.w900,
-          fontSize: 18,
-          color: RoadSoSColors.textPrimaryLight,
-          letterSpacing: 0.5,
-        ),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: RoadSoSColors.bgCardLight,
-        indicatorColor: RoadSoSColors.critical.withOpacity(0.12),
-        iconTheme: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: RoadSoSColors.critical, size: 24);
-          }
-          return const IconThemeData(color: RoadSoSColors.textMutedLight, size: 24);
-        }),
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final selected = states.contains(WidgetState.selected);
-          return TextStyle(
-            fontSize: 11,
-            fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-            color: selected ? RoadSoSColors.critical : RoadSoSColors.textMutedLight,
-          );
-        }),
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-      ),
-      cardTheme: CardThemeData(
-        color: RoadSoSColors.bgCardLight,
-        surfaceTintColor: Colors.transparent,
-        elevation: 1,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: RoadSoSColors.borderLight),
+          side: BorderSide(color: LifePulseColors.outlineVariant.withOpacity(0.3)),
         ),
         margin: EdgeInsets.zero,
       ),
-      dividerColor: RoadSoSColors.borderLight,
-      dividerTheme: const DividerThemeData(
-        color: RoadSoSColors.borderLight,
+      dividerColor: LifePulseColors.outlineVariant.withOpacity(0.2),
+      dividerTheme: DividerThemeData(
+        color: LifePulseColors.outlineVariant.withOpacity(0.2),
         thickness: 1,
         space: 0,
       ),
-      textTheme: _buildTextTheme(
-        RoadSoSColors.textPrimaryLight,
-        RoadSoSColors.textSecondaryLight,
-        RoadSoSColors.textMutedLight,
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 48, color: LifePulseColors.primary, letterSpacing: -0.02 * 48),
+        headlineLarge: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 32, color: LifePulseColors.primary, letterSpacing: -0.01 * 32),
+        headlineMedium: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 28, color: LifePulseColors.primary),
+        titleLarge: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w500, fontSize: 20, color: LifePulseColors.onSurface),
+        titleMedium: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w500, fontSize: 16, color: LifePulseColors.onSurface),
+        bodyLarge: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w400, fontSize: 18, color: LifePulseColors.onSurface),
+        bodyMedium: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w400, fontSize: 16, color: LifePulseColors.onSurface),
+        labelLarge: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w500, fontSize: 14, color: LifePulseColors.onSurfaceVariant, letterSpacing: 0.05 * 14),
+        labelSmall: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 12, color: LifePulseColors.onSurfaceVariant),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: RoadSoSColors.bgElevatedLight,
+        fillColor: LifePulseColors.surfaceContainerHigh,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: RoadSoSColors.borderLight),
+          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withOpacity(0.3)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: RoadSoSColors.borderLight),
+          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withOpacity(0.3)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: RoadSoSColors.critical),
+          borderSide: const BorderSide(color: LifePulseColors.secondaryContainer),
         ),
-        hintStyle: const TextStyle(color: RoadSoSColors.textMutedLight),
-        labelStyle: const TextStyle(color: RoadSoSColors.textSecondaryLight),
+        hintStyle: TextStyle(color: LifePulseColors.onSurfaceVariant.withOpacity(0.5)),
+        labelStyle: const TextStyle(color: LifePulseColors.onSurfaceVariant),
       ),
       snackBarTheme: const SnackBarThemeData(
-        backgroundColor: RoadSoSColors.bgCardLight,
-        contentTextStyle: TextStyle(color: RoadSoSColors.textPrimaryLight),
+        backgroundColor: LifePulseColors.surfaceContainerHigh,
+        contentTextStyle: TextStyle(color: LifePulseColors.onSurface),
       ),
     );
   }

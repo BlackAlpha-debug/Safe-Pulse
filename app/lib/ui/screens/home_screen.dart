@@ -1,16 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/main.dart';
 import 'package:roadsos_app/accident_detection/events/event_dispatcher.dart';
-import 'package:roadsos_app/services/plus_code_service.dart';
 import 'package:roadsos_app/services/auth_service.dart';
 import 'package:roadsos_app/services/medical_id_service.dart';
-import 'package:roadsos_app/ui/screens/medical_id_screen.dart';
+import 'package:roadsos_app/services/plus_code_service.dart';
 import 'package:roadsos_app/helper_network/location_index_service.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -21,46 +18,26 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Streams/Subscriptions handlers
   StreamSubscription<Position>? _positionSub;
-  Timer? _rideTimer;
-
-  // Real-time telemetry data
-  int _rideElapsedSeconds = 0;
-  double _rideSimulatedSpeed = 0.0;
-  double _rideSimulatedDistance = 0.0;
-
-  // GPS/System Info
   Position? _currentPosition;
-  String _plusCode = 'Awaiting Location...';
-  LocationPermission _locationPermission = LocationPermission.denied;
-
-  // Volunteer status addition
-  bool _isVolunteerAvailable = false;
-  bool _updatingPresence = false;
+  String _plusCode = 'Awaiting...';
 
   @override
   void initState() {
     super.initState();
     _checkLocationPermissions();
-    if (globalDetectionEngine.isRunning && !globalDetectionEngine.isPaused) {
-      _startRideSimulation();
-    }
   }
 
   @override
   void dispose() {
     _positionSub?.cancel();
-    _rideTimer?.cancel();
     super.dispose();
   }
 
   Future<void> _checkLocationPermissions() async {
     final permission = await Geolocator.checkPermission();
-    setState(() {
-      _locationPermission = permission;
-    });
-    if (permission == LocationPermission.always || permission == LocationPermission.whileInUse) {
+    if (permission == LocationPermission.always ||
+        permission == LocationPermission.whileInUse) {
       _startLocationUpdates();
     }
   }
@@ -85,479 +62,560 @@ class _HomeScreenState extends State<HomeScreen> {
   void _toggleMonitoring() {
     if (globalDetectionEngine.isRunning && !globalDetectionEngine.isPaused) {
       globalDetectionEngine.pause();
-      _stopRideSimulation();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Guard Monitoring Paused. Crash sensors offline.'),
-          backgroundColor: RoadSoSColors.bgElevatedDark,
-        ),
-      );
     } else if (globalDetectionEngine.isPaused) {
       globalDetectionEngine.resume();
-      _startRideSimulation();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Guard Monitoring Active. Analyzing motion vectors...'),
-          backgroundColor: RoadSoSColors.critical,
-        ),
-      );
     } else {
       globalDetectionEngine.start();
-      _startRideSimulation();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Guard Monitoring Active. Crash sensors initialized.'),
-          backgroundColor: RoadSoSColors.critical,
-        ),
-      );
     }
     setState(() {});
   }
 
-  void _startRideSimulation() {
-    _rideTimer?.cancel();
-    _rideElapsedSeconds = 0;
-    _rideSimulatedSpeed = 48.0;
-    _rideSimulatedDistance = 0.0;
-
-    _rideTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted && !globalDetectionEngine.isPaused) {
-        setState(() {
-          _rideElapsedSeconds++;
-          final double drift = (DateTime.now().millisecond % 5) - 2.0;
-          _rideSimulatedSpeed = (_rideSimulatedSpeed + drift).clamp(35.0, 75.0);
-          _rideSimulatedDistance += _rideSimulatedSpeed / 3600.0;
-        });
-      }
-    });
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
   }
 
-  void _stopRideSimulation() {
-    _rideTimer?.cancel();
-    _rideTimer = null;
-    setState(() {
-      _rideSimulatedSpeed = 0.0;
-    });
-  }
-
-  Future<void> _toggleVolunteerAvailability(bool val) async {
-    setState(() {
-      _updatingPresence = true;
-    });
-
-    Position? position = _currentPosition;
-    if (position == null) {
-      try {
-        position = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
-        );
-      } catch (_) {
-        position = Position(
-          latitude: 13.0722,
-          longitude: 80.1901,
-          timestamp: DateTime.now(),
-          accuracy: 10,
-          altitude: 0,
-          altitudeAccuracy: 0,
-          heading: 0,
-          headingAccuracy: 0,
-          speed: 0,
-          speedAccuracy: 0,
-        );
-      }
-    }
-
-    await LocationIndexService().updatePresence(
-      AuthService().uid ?? '',
-      position.latitude,
-      position.longitude,
-      val ? 'ONLINE' : 'OFFLINE',
-    );
-
-    if (mounted) {
-      setState(() {
-        _isVolunteerAvailable = val;
-        _updatingPresence = false;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_isVolunteerAvailable
-              ? 'Volunteer Status Active. Ready to assist nearby riders.'
-              : 'Volunteer Status Offline.'),
-          backgroundColor: _isVolunteerAvailable ? RoadSoSColors.success : RoadSoSColors.bgElevatedDark,
-        ),
-      );
-    }
+  String _getUserName() {
+    final name = MedicalIDService().profile.fullName;
+    if (name.isNotEmpty) return name.split(' ').first;
+    return AuthService().currentUser?.displayName?.split(' ').first ?? 'User';
   }
 
   @override
   Widget build(BuildContext context) {
-    final isMonitoring = globalDetectionEngine.isRunning && !globalDetectionEngine.isPaused;
+    final isMonitoring =
+        globalDetectionEngine.isRunning && !globalDetectionEngine.isPaused;
 
     return Scaffold(
-      backgroundColor: RoadSoSColors.bgDeepDark,
-      // Screen 1 Header elements
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.menu, color: Colors.white),
-          onPressed: () {},
-        ),
-        title: Column(
-          children: [
-            RichText(
-              text: const TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'Road',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontWeight: FontWeight.w900,
-                      fontSize: 24,
-                      color: Colors.white,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  TextSpan(
-                    text: 'SOS',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontWeight: FontWeight.w900,
-                      fontSize: 24,
-                      color: RoadSoSColors.critical,
-                      letterSpacing: -0.5,
-                      shadows: [
-                        Shadow(
-                          color: RoadSoSColors.critical,
-                          blurRadius: 10,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              'Intelligent Accident Response System',
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 9,
-                color: Colors.white.withOpacity(0.4),
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: Stack(
-              children: [
-                const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 24),
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  child: Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: RoadSoSColors.critical,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            onPressed: () {},
-          ),
-        ],
-      ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [RoadSoSColors.bgDeepDark, Color(0xFF070B16)],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              // Map + SOS Shield overlay
-              SizedBox(
-                height: 280,
-                child: Stack(
+      backgroundColor: LifePulseColors.background,
+      body: Stack(
+        children: [
+          CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              // App bar
+              SliverAppBar(
+                floating: true,
+                backgroundColor: LifePulseColors.surface.withOpacity(0.8),
+                surfaceTintColor: Colors.transparent,
+                title: Row(
                   children: [
-                    // OpenStreetMap layer
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: FlutterMap(
-                        options: MapOptions(
-                          initialCenter: LatLng(
-                            _currentPosition?.latitude ?? 31.5204,
-                            _currentPosition?.longitude ?? 74.3587,
-                          ),
-                          initialZoom: 15.0,
-                          interactionOptions: const InteractionOptions(
-                            flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                          ),
-                        ),
+                    const Icon(Icons.security, color: LifePulseColors.primary, size: 28),
+                    const SizedBox(width: 8),
+                    RichText(
+                      text: const TextSpan(
                         children: [
-                          TileLayer(
-                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName: 'com.roadsos.app',
+                          TextSpan(
+                            text: 'Life',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontWeight: FontWeight.w700,
+                              fontSize: 22,
+                              color: LifePulseColors.primary,
+                            ),
                           ),
-                          MarkerLayer(
-                            markers: [
-                              if (_currentPosition != null)
-                                Marker(
-                                  point: LatLng(
-                                    _currentPosition!.latitude,
-                                    _currentPosition!.longitude,
-                                  ),
-                                  width: 28,
-                                  height: 28,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: RoadSoSColors.critical,
-                                      border: Border.all(color: Colors.white, width: 3),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: RoadSoSColors.critical.withOpacity(0.5),
-                                          blurRadius: 12,
-                                          spreadRadius: 2,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    // Gradient overlay for readability
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(24),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              RoadSoSColors.bgDeepDark.withOpacity(0.7),
-                            ],
-                            stops: const [0.5, 1.0],
-                          ),
-                        ),
-                      ),
-                    ),
-                    // SOS button overlay
-                    Positioned(
-                      bottom: 8,
-                      left: 0,
-                      right: 0,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SosPulseShield(
-                            isListening: isMonitoring,
-                            onTap: _toggleMonitoring,
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: isMonitoring ? RoadSoSColors.success : Colors.white24,
-                                  boxShadow: [
-                                    if (isMonitoring)
-                                      BoxShadow(
-                                        color: RoadSoSColors.success.withOpacity(0.6),
-                                        blurRadius: 8,
-                                        spreadRadius: 1,
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                isMonitoring ? 'System Active' : 'System Inactive',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
+                          TextSpan(
+                            text: 'Pulse',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontWeight: FontWeight.w700,
+                              fontSize: 22,
+                              color: LifePulseColors.secondaryContainer,
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ],
                 ),
-              ),
-
-              // Modules List Card
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: GlassCard(
-                  borderRadius: 24,
-                  borderColor: Colors.white.withOpacity(0.06),
-                  fillColor: Colors.white.withOpacity(0.02),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Sensors Row
-                      _buildModuleRow(
-                        icon: Icons.monitor_heart_rounded,
-                        iconColor: RoadSoSColors.success,
-                        title: 'Sensors',
-                        subtitle: isMonitoring ? 'All systems normal' : 'Sensors dormant',
-                        action: Icon(
-                          Icons.check_circle_rounded,
-                          color: isMonitoring ? RoadSoSColors.success : Colors.white24,
-                          size: 18,
-                        ),
-                      ),
-                      const Divider(height: 1, color: Colors.white10, indent: 56),
-
-                      // Location Row
-                      _buildModuleRow(
-                        icon: Icons.location_on_rounded,
-                        iconColor: Colors.blue,
-                        title: 'Location',
-                        subtitle: _currentPosition != null ? 'Tracking active' : 'GPS Offline',
-                        action: Icon(
-                          Icons.check_circle_rounded,
-                          color: _currentPosition != null ? RoadSoSColors.success : Colors.white24,
-                          size: 18,
-                        ),
-                      ),
-                      const Divider(height: 1, color: Colors.white10, indent: 56),
-
-                      // Contacts Row
-                      _buildModuleRow(
-                        icon: Icons.people_alt_rounded,
-                        iconColor: Colors.purpleAccent,
-                        title: 'Contacts',
-                        subtitle: '${MedicalIDService().profile.contacts.length} emergency contacts',
-                        action: const Icon(Icons.chevron_right_rounded, color: Colors.white24, size: 20),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => const MedicalIDScreen(isReadOnly: false)),
-                          );
-                        },
-                      ),
-                      const Divider(height: 1, color: Colors.white10, indent: 56),
-
-                      // Volunteer Mode Row (New addition)
-                      _buildModuleRow(
-                        icon: Icons.volunteer_activism_rounded,
-                        iconColor: Colors.tealAccent,
-                        title: 'Volunteer Mode',
-                        subtitle: 'Available to help nearby',
-                        action: Switch.adaptive(
-                          value: _isVolunteerAvailable,
-                          activeColor: RoadSoSColors.success,
-                          activeTrackColor: RoadSoSColors.success.withOpacity(0.2),
-                          onChanged: _updatingPresence ? null : _toggleVolunteerAvailability,
-                        ),
-                      ),
-                    ],
+                actions: [
+                  IconButton(
+                    onPressed: () {
+                      globalDetectionEngine.simulateEvent(
+                        EngineEvent.accidentDetected,
+                        magnitude: 0.95,
+                      );
+                    },
+                    icon: const Icon(Icons.sos, color: LifePulseColors.secondary, size: 24),
                   ),
-                ),
+                ],
               ),
 
-              // Test SOS (Demo) Button
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: GestureDetector(
-                  onTap: () {
-                    // Force trigger warning / simulation mode
-                    globalDetectionEngine.simulateEvent(
-                      EngineEvent.accidentDetected,
-                      magnitude: 0.95,
-                    );
-                  },
-                  child: GlassCard(
-                    borderRadius: 16,
-                    borderColor: RoadSoSColors.critical.withOpacity(0.2),
-                    fillColor: RoadSoSColors.critical.withOpacity(0.04),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.phone_in_talk_rounded, color: RoadSoSColors.critical, size: 16),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Test SOS (Demo)',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                            color: RoadSoSColors.critical,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ],
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    const SizedBox(height: 16),
+
+                    // Greeting
+                    Text(
+                      'SYSTEM ONLINE',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                        letterSpacing: 2,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${_getGreeting()}, ${_getUserName()}',
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w600,
+                        color: LifePulseColors.primary,
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Protection Active Card
+                    _buildProtectionCard(isMonitoring),
+
+                    const SizedBox(height: 24),
+
+                    // Live Sensors
+                    _buildSensorSection(isMonitoring),
+
+                    const SizedBox(height: 24),
+
+                    // Quick Stats
+                    _buildQuickStats(),
+
+                    const SizedBox(height: 24),
+
+                    // Recent Activity
+                    _buildRecentActivity(),
+
+                    const SizedBox(height: 100),
+                  ]),
                 ),
               ),
             ],
           ),
-        ),
+
+          // SOS FAB
+          Positioned(
+            bottom: 16,
+            right: 20,
+            child: GestureDetector(
+              onTap: () {
+                globalDetectionEngine.simulateEvent(
+                  EngineEvent.accidentDetected,
+                  magnitude: 0.95,
+                );
+              },
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: LifePulseColors.secondaryContainer,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: LifePulseColors.secondaryContainer.withOpacity(0.4),
+                      blurRadius: 20,
+                    ),
+                  ],
+                ),
+                child: const Center(
+                  child: Icon(Icons.sos, color: Colors.white, size: 28),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildModuleRow({
+  Widget _buildProtectionCard(bool isMonitoring) {
+    return GlassCard(
+      borderRadius: 20,
+      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
+      child: Column(
+        children: [
+          GestureDetector(
+            onTap: _toggleMonitoring,
+            child: SosPulseShield(isListening: isMonitoring, onTap: _toggleMonitoring),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            isMonitoring ? 'PROTECTION ACTIVE' : 'PROTECTION INACTIVE',
+            style: const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w600,
+              color: LifePulseColors.primary,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (isMonitoring) ...[
+                const StatusDotLive(color: LifePulseColors.tertiaryFixedDim),
+                const SizedBox(width: 8),
+                Text(
+                  'SURVEILLANCE LIVE',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: LifePulseColors.tertiaryFixedDim,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ] else ...[
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: LifePulseColors.onSurfaceVariant.withOpacity(0.4),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'TAP SHIELD TO ACTIVATE',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSensorSection(bool isMonitoring) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Live Sensors',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
+                color: LifePulseColors.onSurface,
+              ),
+            ),
+            Text(
+              isMonitoring ? 'Refreshing 60Hz' : 'Inactive',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _buildSensorTile(
+                icon: Icons.speed,
+                label: 'Accelerometer',
+                value: isMonitoring ? '0.98 G' : '--',
+                isLive: isMonitoring,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildSensorTile(
+                icon: Icons.explore,
+                label: 'Gyroscope',
+                value: isMonitoring ? '0.02 d/s' : '--',
+                isLive: isMonitoring,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _buildSensorTile(
+                icon: Icons.compass_calibration,
+                label: 'Magnetometer',
+                value: isMonitoring ? '48.2 uT' : '--',
+                isLive: isMonitoring,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildSensorTile(
+                icon: Icons.location_on,
+                label: 'GPS Strength',
+                value: _currentPosition != null ? 'Precise' : 'Offline',
+                isLive: _currentPosition != null,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSensorTile({
     required IconData icon,
+    required String label,
+    required String value,
+    required bool isLive,
+  }) {
+    return GlassCard(
+      borderRadius: 16,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Icon(icon, color: LifePulseColors.onSurfaceVariant, size: 22),
+              if (isLive)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: LifePulseColors.tertiaryContainer.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'LIVE',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: LifePulseColors.tertiaryContainer,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w500,
+              color: LifePulseColors.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickStats() {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildStatCard(
+            icon: Icons.notifications_active,
+            value: '${MedicalIDService().profile.contacts.length}',
+            label: 'Emergency Contacts',
+            iconBgColor: LifePulseColors.secondaryContainer.withOpacity(0.1),
+            iconColor: LifePulseColors.secondary,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildStatCard(
+            icon: Icons.history,
+            value: 'None',
+            label: 'Last Incident',
+            iconBgColor: LifePulseColors.surfaceContainerHighest,
+            iconColor: LifePulseColors.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatCard({
+    required IconData icon,
+    required String value,
+    required String label,
+    required Color iconBgColor,
+    required Color iconColor,
+  }) {
+    return GlassCard(
+      borderRadius: 16,
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: iconBgColor,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: iconColor, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w500,
+                    color: LifePulseColors.primary,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecentActivity() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Recent Activity',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
+                color: LifePulseColors.onSurface,
+              ),
+            ),
+            Text(
+              'View All',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        GlassCard(
+          borderRadius: 16,
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              _buildActivityItem(
+                icon: Icons.shield,
+                iconBg: LifePulseColors.surfaceContainerHighest,
+                iconColor: LifePulseColors.onSurfaceVariant,
+                title: 'Protection Started',
+                subtitle: 'Today -- System initialized',
+                showDivider: true,
+              ),
+              _buildActivityItem(
+                icon: Icons.person,
+                iconBg: LifePulseColors.surfaceContainerHighest,
+                iconColor: LifePulseColors.onSurfaceVariant,
+                title: 'Profile Updated',
+                subtitle: 'Medical ID configured',
+                showDivider: false,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActivityItem({
+    required IconData icon,
+    required Color iconBg,
     required Color iconColor,
     required String title,
     required String subtitle,
-    required Widget action,
-    VoidCallback? onTap,
+    required bool showDivider,
   }) {
-    return ListTile(
-      onTap: onTap,
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: iconColor.withOpacity(0.12),
-          shape: BoxShape.circle,
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: iconColor, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: LifePulseColors.primary,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                color: LifePulseColors.onSurfaceVariant.withOpacity(0.4),
+                size: 20,
+              ),
+            ],
+          ),
         ),
-        child: Icon(icon, color: iconColor, size: 18),
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w900,
-          color: Colors.white,
-        ),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w500,
-          color: Colors.white.withOpacity(0.4),
-        ),
-      ),
-      trailing: action,
+        if (showDivider)
+          Divider(
+            height: 1,
+            color: LifePulseColors.outlineVariant.withOpacity(0.2),
+            indent: 70,
+          ),
+      ],
     );
   }
 }

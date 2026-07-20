@@ -47,8 +47,8 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: GlassCard(
             borderRadius: 28,
-            borderColor: RoadSoSColors.critical.withOpacity(0.3),
-            fillColor: RoadSoSColors.bgDeepDark.withOpacity(0.95),
+            borderColor: LifePulseColors.critical.withOpacity(0.3),
+            fillColor: LifePulseColors.bgDeepDark.withOpacity(0.95),
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -64,7 +64,7 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: RoadSoSColors.critical.withOpacity(0.4),
+                            color: LifePulseColors.critical.withOpacity(0.4),
                             blurRadius: 24,
                             spreadRadius: 4,
                           ),
@@ -76,7 +76,7 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                       height: 44,
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        color: RoadSoSColors.critical,
+                        color: LifePulseColors.critical,
                       ),
                       child: const Icon(Icons.emergency_rounded, color: Colors.white, size: 24),
                     ),
@@ -109,11 +109,11 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                 Row(
                   children: [
                     Expanded(
-                      child: _buildDetailsItem('DISTANCE', '120m away', Icons.directions_run_rounded, RoadSoSColors.critical),
+                      child: _buildDetailsItem('DISTANCE', '120m away', Icons.directions_run_rounded, LifePulseColors.critical),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _buildDetailsItem('EST. ARRIVAL', '2 mins', Icons.timer_rounded, RoadSoSColors.warning),
+                      child: _buildDetailsItem('EST. ARRIVAL', '2 mins', Icons.timer_rounded, LifePulseColors.warning),
                     ),
                   ],
                 ),
@@ -133,14 +133,14 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.medical_information_rounded, size: 16, color: RoadSoSColors.success),
+                          const Icon(Icons.medical_information_rounded, size: 16, color: LifePulseColors.success),
                           const SizedBox(width: 8),
                           Text(
                             'VICTIM MEDICAL ID',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w900,
-                              color: RoadSoSColors.success,
+                              color: LifePulseColors.success,
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -153,7 +153,7 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                           const Text('Blood Group', style: TextStyle(fontSize: 12, color: Colors.white70)),
                           Text(
                             'O- (Negative)',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: RoadSoSColors.critical),
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: LifePulseColors.critical),
                           ),
                         ],
                       ),
@@ -175,7 +175,7 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                           Text('Allergies', style: TextStyle(fontSize: 12, color: Colors.white70)),
                           Text(
                             'Penicillin Allergy',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: RoadSoSColors.warning),
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: LifePulseColors.warning),
                           ),
                         ],
                       ),
@@ -205,7 +205,7 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                     Expanded(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: RoadSoSColors.critical,
+                          backgroundColor: LifePulseColors.critical,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           padding: const EdgeInsets.symmetric(vertical: 14),

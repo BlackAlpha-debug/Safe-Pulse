@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
-import 'package:roadsos_app/main.dart'; // globalEmergencyService, globalDetectionEngine
+import 'package:roadsos_app/main.dart';
 import 'package:roadsos_app/emergency_handling/countdown_manager.dart';
 
 class AccidentDetectedScreen extends StatefulWidget {
@@ -20,7 +20,6 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
   @override
   void initState() {
     super.initState();
-    // Listen to ticks from the global emergency service
     _countdownSub = globalEmergencyService.countdownTicks.listen((tick) {
       if (mounted) {
         setState(() {
@@ -41,141 +40,312 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
     globalEmergencyService.cancelEmergency();
   }
 
+  void _sendHelpNow() {
+    globalEmergencyService.skipCountdown();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1020),
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-          onPressed: _onImSafe,
-        ),
-        title: const Text(
-          'Accident Detected',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            color: Colors.white,
+      backgroundColor: LifePulseColors.background,
+      body: Stack(
+        children: [
+          // Emergency overlay background
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    LifePulseColors.secondaryContainer.withOpacity(0.15),
+                    LifePulseColors.background,
+                    LifePulseColors.background,
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF0B1020), Color(0xFF070B16)],
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                // Warning Exclamation Icon & Labels
-                Column(
-                  mainAxisSize: MainAxisSize.min,
+
+          // Header
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Stack(
-                      alignment: Alignment.center,
+                    Row(
                       children: [
-                        // Soft glow under the icon
-                        Container(
-                          width: 80,
-                          height: 80,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: RoadSoSColors.critical.withOpacity(0.35),
-                                blurRadius: 40,
-                                spreadRadius: 5,
-                              ),
-                            ],
+                        Icon(Icons.security, color: LifePulseColors.secondaryContainer, size: 22),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'LifePulse',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w500,
+                            color: LifePulseColors.primary,
                           ),
-                        ),
-                        // Custom Triangle Painter or Icon
-                        const Icon(
-                          Icons.warning_amber_rounded,
-                          color: RoadSoSColors.critical,
-                          size: 96,
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Accident Detected',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: RoadSoSColors.critical,
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: LifePulseColors.secondaryContainer.withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: LifePulseColors.secondaryContainer),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Are you safe?',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: LifePulseColors.secondary,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'LIVE MONITORING',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: LifePulseColors.secondary,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
+              ),
+            ),
+          ),
 
-                // Countdown Timer Ring
-                CountdownRing(
-                  remainingSeconds: _secondsRemaining,
-                  progress: _progress,
-                  color: RoadSoSColors.critical,
-                ),
+          // Main content
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                children: [
+                  const SizedBox(height: 72),
 
-                // Bottom Description text & Dismiss CTA
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'If you are safe, please cancel\nthe alert',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white.withOpacity(0.4),
+                  // SOS pulsing icon
+                  Container(
+                    width: 128,
+                    height: 128,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: LifePulseColors.secondaryContainer,
+                        width: 4,
+                      ),
+                      color: LifePulseColors.secondaryContainer.withOpacity(0.1),
+                    ),
+                    child: const Icon(
+                      Icons.sos,
+                      size: 56,
+                      color: LifePulseColors.secondaryContainer,
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Alert text
+                  const Text(
+                    'CRASH DETECTED',
+                    style: TextStyle(
+                      fontSize: 42,
+                      fontWeight: FontWeight.w700,
+                      color: LifePulseColors.secondaryContainer,
+                      letterSpacing: -1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: LifePulseColors.secondaryContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.warning, color: Colors.white, size: 14),
+                        SizedBox(width: 6),
+                        Text(
+                          'SEVERITY: SEVERE IMPACT',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 32),
+
+                  // Countdown
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: LifePulseColors.errorContainer.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: LifePulseColors.secondary.withOpacity(0.2),
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: RoadSoSColors.critical,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                          elevation: 0,
-                        ),
-                        onPressed: _onImSafe,
-                        child: const Text(
-                          "I'm Safe, Cancel Alert",
+                    child: Column(
+                      children: [
+                        Text(
+                          'NOTIFYING EMERGENCY CONTACTS IN',
                           style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.2,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: LifePulseColors.onSurfaceVariant,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '$_secondsRemaining',
+                          style: const TextStyle(
+                            fontSize: 80,
+                            fontWeight: FontWeight.w800,
+                            color: LifePulseColors.primary,
+                            height: 1.0,
+                            letterSpacing: -3,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Move or tap to cancel',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontStyle: FontStyle.italic,
+                            color: LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: 1.0 - _progress,
+                            minHeight: 4,
+                            backgroundColor: Colors.transparent,
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              LifePulseColors.secondaryContainer,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const Spacer(),
+
+                  // Action buttons
+                  SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: LifePulseColors.secondaryContainer,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                        elevation: 0,
+                      ),
+                      onPressed: _sendHelpNow,
+                      icon: const Icon(Icons.emergency_share, size: 22),
+                      label: const Text(
+                        'SEND HELP NOW',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 56,
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: LifePulseColors.onSurface,
+                              side: BorderSide(
+                                color: LifePulseColors.outlineVariant.withOpacity(0.5),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(28),
+                              ),
+                              backgroundColor: LifePulseColors.surfaceContainerHighest,
+                            ),
+                            onPressed: _onImSafe,
+                            icon: const Icon(Icons.check_circle, size: 20),
+                            label: const Text(
+                              'I AM SAFE',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
                         ),
                       ),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 64,
+                        height: 56,
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: LifePulseColors.onSurface,
+                            side: BorderSide(
+                              color: LifePulseColors.outlineVariant.withOpacity(0.5),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                            backgroundColor: LifePulseColors.surfaceContainerHighest,
+                            padding: EdgeInsets.zero,
+                          ),
+                          onPressed: () {},
+                          child: const Icon(Icons.call, size: 22),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    'LifePulse v1.0.0 Critical Response Engine',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: LifePulseColors.onSurfaceVariant.withOpacity(0.4),
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

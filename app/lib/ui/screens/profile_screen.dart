@@ -3,204 +3,471 @@ import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/ui/screens/medical_id_screen.dart';
 import 'package:roadsos_app/ui/screens/incidents_screen.dart';
-import 'package:roadsos_app/ui/screens/simulated_lock_screen.dart';
 import 'package:roadsos_app/services/auth_service.dart';
 import 'package:roadsos_app/services/medical_id_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: RoadSoSColors.bgDeepDark,
-      appBar: AppBar(
-        title: const Text('Profile Settings'),
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [RoadSoSColors.bgDeepDark, Color(0xFF070B16)],
-          ),
-        ),
-        child: ListView(
-          padding: const EdgeInsets.all(20.0),
-          children: [
-            // User Profile Header
-            _buildProfileHeader(),
-            const SizedBox(height: 24),
-
-            // Profile Sections
-            _buildSectionHeader('Medical & Emergency'),
-            const SizedBox(height: 10),
-            _buildSettingsItem(
-              context,
-              'Emergency Medical ID',
-              'Blood group, allergies, medications',
-              Icons.medical_services_rounded,
-              RoadSoSColors.critical,
-              () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const MedicalIDScreen(isReadOnly: false)),
-              ),
-            ),
-            _buildSettingsItem(
-              context,
-              'Emergency Contacts',
-              'Manage 2 active rescue notification phones',
-              Icons.contacts_rounded,
-              RoadSoSColors.warning,
-              () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const MedicalIDScreen(isReadOnly: false)),
-              ),
-            ),
-            _buildSettingsItem(
-              context,
-              'Simulated Lock Screen',
-              'Verify bypass medical card & QR scanner',
-              Icons.lock_person_rounded,
-              Colors.blue,
-              () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SimulatedLockScreen()),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            _buildSectionHeader('History & Logs'),
-            const SizedBox(height: 10),
-            _buildSettingsItem(
-              context,
-              'Incident History',
-              'Timeline of past crashes & rescue assists',
-              Icons.history_rounded,
-              RoadSoSColors.success,
-              () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const IncidentsScreen()),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            _buildSectionHeader('Device & System'),
-            const SizedBox(height: 10),
-            _buildSettingsItem(
-              context,
-              'Calibrate Sensors',
-              'Accelerometer & Gyroscope thresholds',
-              Icons.tune_rounded,
-              Colors.purple,
-              null,
-            ),
-            _buildSettingsItem(
-              context,
-              'App Permissions',
-              'System overlay, GPS, notifications',
-              Icons.settings_applications_rounded,
-              Colors.grey,
-              null,
-            ),
-            _buildSectionHeader('Account'),
-            const SizedBox(height: 10),
-            _buildSettingsItem(
-              context,
-              'Sign Out',
-              'Log out of your RoadSOS account',
-              Icons.logout_rounded,
-              RoadSoSColors.critical,
-              () async {
-                await AuthService().signOut();
-              },
-            ),
-            const SizedBox(height: 40),
-
-            // Version Info
-            Center(
-              child: Text(
-                'RoadSOS Consumer App v2.4.0',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Colors.white.withOpacity(0.3),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: Text(
-                'Intelligent Rider Guard Protection Active',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: RoadSoSColors.success.withOpacity(0.5),
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
-            const SizedBox(height: 30),
-          ],
-        ),
-      ),
-    );
+  String _getUserName() {
+    final name = MedicalIDService().profile.fullName;
+    if (name.isNotEmpty) return name;
+    return AuthService().currentUser?.displayName ?? 'User';
   }
 
-  Widget _buildProfileHeader() {
-    return GlassCard(
-      borderRadius: 24,
-      borderColor: Colors.white.withOpacity(0.05),
-      fillColor: Colors.white.withOpacity(0.01),
-      padding: const EdgeInsets.all(20),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 36,
-            backgroundColor: RoadSoSColors.bgElevatedDark,
-            child: const Icon(Icons.person_rounded, size: 40, color: Colors.white60),
-          ),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+  String _getInitials() {
+    final name = _getUserName();
+    final parts = name.split(' ');
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    }
+    return name.isNotEmpty ? name[0].toUpperCase() : 'U';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = MedicalIDService().profile;
+
+    return Scaffold(
+      backgroundColor: LifePulseColors.background,
+      body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          // App bar
+          SliverAppBar(
+            floating: true,
+            backgroundColor: LifePulseColors.surface.withOpacity(0.8),
+            surfaceTintColor: Colors.transparent,
+            title: Row(
               children: [
-                Text(
-                  MedicalIDService().profile.fullName.isNotEmpty
-                      ? MedicalIDService().profile.fullName
-                      : (AuthService().currentUser?.displayName ?? 'Rider'),
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                  ),
+                const Icon(Icons.security, color: LifePulseColors.primary, size: 24),
+                const SizedBox(width: 8),
+                RichText(
+                  text: const TextSpan(children: [
+                    TextSpan(
+                      text: 'Life',
+                      style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 22, color: LifePulseColors.primary),
+                    ),
+                    TextSpan(
+                      text: 'Pulse',
+                      style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 22, color: LifePulseColors.secondaryContainer),
+                    ),
+                  ]),
                 ),
-                const SizedBox(height: 4),
-                Row(
+              ],
+            ),
+            actions: [
+              Container(
+                margin: const EdgeInsets.only(right: 16),
+                decoration: BoxDecoration(
+                  color: LifePulseColors.secondaryContainer,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: IconButton(
+                  onPressed: () {},
+                  icon: const Icon(Icons.sos, color: Colors.white, size: 20),
+                  padding: const EdgeInsets.all(8),
+                  constraints: const BoxConstraints(),
+                ),
+              ),
+            ],
+          ),
+
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                const SizedBox(height: 24),
+
+                // Profile header
+                Column(
                   children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: RoadSoSColors.success,
+                    Stack(
+                      children: [
+                        Container(
+                          width: 128,
+                          height: 128,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: LifePulseColors.primary, width: 2),
+                            color: LifePulseColors.surfaceContainerHigh,
+                          ),
+                          child: Center(
+                            child: Text(
+                              _getInitials(),
+                              style: const TextStyle(
+                                fontSize: 40,
+                                fontWeight: FontWeight.w700,
+                                color: LifePulseColors.primary,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          bottom: 4,
+                          right: 4,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: LifePulseColors.tertiaryContainer,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: LifePulseColors.background, width: 4),
+                            ),
+                            child: const Icon(Icons.verified, color: Color(0xFF00752B), size: 18),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      _getUserName(),
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w600,
+                        color: LifePulseColors.primary,
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(height: 4),
                     Text(
-                      'Rider Protection Enabled',
+                      'ADVANCED PROTECTION ENABLED',
                       style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white.withOpacity(0.5),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: LifePulseColors.onSurfaceVariant,
+                        letterSpacing: 1,
                       ),
                     ),
                   ],
                 ),
-              ],
+
+                const SizedBox(height: 32),
+
+                // Emergency Medical Info
+                _buildSectionHeader(
+                  context,
+                  icon: Icons.medical_services,
+                  title: 'Emergency Medical Info',
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: LifePulseColors.secondaryContainer.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text(
+                      'Critical Access',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: LifePulseColors.secondary,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Blood type card
+                GlassCard(
+                  borderRadius: 16,
+                  padding: const EdgeInsets.all(16),
+                  borderColor: LifePulseColors.secondaryContainer.withOpacity(0.3),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'BLOOD TYPE',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: LifePulseColors.onSurfaceVariant,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            profile.bloodGroup.isNotEmpty ? profile.bloodGroup : 'Not Set',
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w600,
+                              color: LifePulseColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Icon(Icons.bloodtype, color: LifePulseColors.secondaryContainer, size: 40),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Allergies + Conditions
+                Row(
+                  children: [
+                    Expanded(
+                      child: GlassCard(
+                        borderRadius: 16,
+                        padding: const EdgeInsets.all(16),
+                        borderColor: LifePulseColors.secondaryContainer.withOpacity(0.3),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'ALLERGIES',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: LifePulseColors.onSurfaceVariant,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              profile.allergies.isNotEmpty ? profile.allergies : 'None',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: LifePulseColors.primary,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: GlassCard(
+                        borderRadius: 16,
+                        padding: const EdgeInsets.all(16),
+                        borderColor: LifePulseColors.secondaryContainer.withOpacity(0.3),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'CONDITIONS',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: LifePulseColors.onSurfaceVariant,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              profile.conditions.isNotEmpty ? profile.conditions : 'None',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: LifePulseColors.primary,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 32),
+
+                // Emergency Contacts
+                _buildSectionHeader(
+                  context,
+                  icon: Icons.contacts,
+                  title: 'Emergency Contacts',
+                  trailing: IconButton(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const MedicalIDScreen(isReadOnly: false)),
+                    ),
+                    icon: const Icon(Icons.add, color: LifePulseColors.primary),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                ...profile.contacts.map((contact) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: GlassCard(
+                    borderRadius: 16,
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: LifePulseColors.surfaceContainerHighest,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Text(
+                              contact.name.isNotEmpty
+                                  ? contact.name.split(' ').map((w) => w.isNotEmpty ? w[0] : '').take(2).join().toUpperCase()
+                                  : '?',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: LifePulseColors.primary,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                contact.name,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: LifePulseColors.primary,
+                                ),
+                              ),
+                              Text(
+                                '${contact.relation} -- ${contact.phone}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () {},
+                          icon: const Icon(Icons.call, color: LifePulseColors.onSurfaceVariant, size: 22),
+                        ),
+                      ],
+                    ),
+                  ),
+                )),
+
+                if (profile.contacts.isEmpty)
+                  GlassCard(
+                    borderRadius: 16,
+                    padding: const EdgeInsets.all(24),
+                    child: Center(
+                      child: Column(
+                        children: [
+                          Icon(Icons.person_add, color: LifePulseColors.onSurfaceVariant.withOpacity(0.4), size: 32),
+                          const SizedBox(height: 8),
+                          Text(
+                            'No emergency contacts added',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                const SizedBox(height: 32),
+
+                // Settings
+                _buildSectionHeader(
+                  context,
+                  icon: Icons.settings,
+                  title: 'App Settings',
+                ),
+                const SizedBox(height: 12),
+                GlassCard(
+                  borderRadius: 16,
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      _buildSettingsRow(
+                        icon: Icons.medical_services,
+                        label: 'Edit Medical ID',
+                        showDivider: true,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const MedicalIDScreen(isReadOnly: false)),
+                        ),
+                      ),
+                      _buildSettingsRow(
+                        icon: Icons.history,
+                        label: 'Incident History',
+                        showDivider: true,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const IncidentsScreen()),
+                        ),
+                      ),
+                      _buildSettingsRow(
+                        icon: Icons.notifications_active,
+                        label: 'Critical Notifications',
+                        showDivider: true,
+                      ),
+                      _buildSettingsRow(
+                        icon: Icons.battery_charging_full,
+                        label: 'Battery Optimization',
+                        trailing: Text(
+                          'Optimized',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: LifePulseColors.tertiaryFixedDim,
+                          ),
+                        ),
+                        showDivider: false,
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 32),
+
+                // Sign out
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: LifePulseColors.secondary,
+                      side: BorderSide(
+                        color: LifePulseColors.secondaryContainer.withOpacity(0.5),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    onPressed: () async {
+                      await AuthService().signOut();
+                    },
+                    icon: const Icon(Icons.logout, size: 20),
+                    label: const Text(
+                      'Sign Out from LifePulse',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: Text(
+                    'App Version 1.0.0',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: LifePulseColors.onSurfaceVariant.withOpacity(0.4),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 100),
+              ]),
             ),
           ),
         ],
@@ -208,64 +475,76 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: Text(
-        title.toUpperCase(),
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w900,
-          color: Colors.white38,
-          letterSpacing: 1.0,
+  Widget _buildSectionHeader(BuildContext context, {
+    required IconData icon,
+    required String title,
+    Widget? trailing,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, color: LifePulseColors.onSurfaceVariant, size: 22),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
+            color: LifePulseColors.primary,
+          ),
         ),
-      ),
+        const Spacer(),
+        if (trailing != null) trailing,
+      ],
     );
   }
 
-  Widget _buildSettingsItem(
-    BuildContext context,
-    String title,
-    String subtitle,
-    IconData icon,
-    Color color,
+  Widget _buildSettingsRow({
+    required IconData icon,
+    required String label,
+    required bool showDivider,
+    Widget? trailing,
     VoidCallback? onTap,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10.0),
-      child: GlassCard(
-        borderRadius: 16,
-        borderColor: Colors.white.withOpacity(0.05),
-        fillColor: Colors.white.withOpacity(0.01),
-        padding: EdgeInsets.zero,
-        child: ListTile(
-          onTap: onTap ?? () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Sensor calibration module is automated and running in the background.'),
-                backgroundColor: RoadSoSColors.bgElevatedDark,
-              ),
-            );
-          },
-          leading: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(10),
+  }) {
+    return Column(
+      children: [
+        InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Icon(icon, color: LifePulseColors.onSurfaceVariant, size: 22),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w400,
+                      color: LifePulseColors.onSurface,
+                    ),
+                  ),
+                ),
+                if (trailing != null) ...[
+                  trailing,
+                  const SizedBox(width: 8),
+                ],
+                Icon(
+                  Icons.chevron_right,
+                  color: LifePulseColors.outlineVariant,
+                  size: 20,
+                ),
+              ],
             ),
-            child: Icon(icon, color: color, size: 20),
           ),
-          title: Text(
-            title,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
-          ),
-          subtitle: Text(
-            subtitle,
-            style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(0.4)),
-          ),
-          trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white24),
         ),
-      ),
+        if (showDivider)
+          Divider(
+            height: 1,
+            color: LifePulseColors.outlineVariant.withOpacity(0.2),
+            indent: 52,
+          ),
+      ],
     );
   }
 }

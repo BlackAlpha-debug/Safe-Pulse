@@ -55,7 +55,7 @@ class AlertSentScreen extends StatelessWidget {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: RoadSoSColors.success.withOpacity(0.35),
+                            color: LifePulseColors.success.withOpacity(0.35),
                             blurRadius: 28,
                             spreadRadius: 3,
                           ),
@@ -67,7 +67,7 @@ class AlertSentScreen extends StatelessWidget {
                       height: 44,
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        color: RoadSoSColors.success,
+                        color: LifePulseColors.success,
                       ),
                       child: const Icon(Icons.check_rounded, color: Colors.white, size: 28),
                     ),
@@ -79,7 +79,7 @@ class AlertSentScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
-                    color: RoadSoSColors.success,
+                    color: LifePulseColors.success,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -137,10 +137,10 @@ class AlertSentScreen extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: RoadSoSColors.success.withOpacity(0.12),
+                            color: LifePulseColors.success.withOpacity(0.12),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Icon(Icons.share_location_rounded, color: RoadSoSColors.success, size: 14),
+                          child: const Icon(Icons.share_location_rounded, color: LifePulseColors.success, size: 14),
                         ),
                         const SizedBox(width: 8),
                         const Text(
@@ -160,7 +160,7 @@ class AlertSentScreen extends StatelessWidget {
                           height: 6,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            color: RoadSoSColors.success,
+                            color: LifePulseColors.success,
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -169,7 +169,7 @@ class AlertSentScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: RoadSoSColors.success,
+                            color: LifePulseColors.success,
                           ),
                         ),
                       ],
@@ -205,7 +205,7 @@ class AlertSentScreen extends StatelessWidget {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('Rescue link shared with contacts.'),
-                          backgroundColor: RoadSoSColors.success,
+                          backgroundColor: LifePulseColors.success,
                         ),
                       );
                     },
@@ -261,7 +261,7 @@ class AlertSentScreen extends StatelessWidget {
           const SizedBox(width: 8),
           const Icon(
             Icons.check_circle_rounded,
-            color: RoadSoSColors.success,
+            color: LifePulseColors.success,
             size: 16,
           ),
         ],

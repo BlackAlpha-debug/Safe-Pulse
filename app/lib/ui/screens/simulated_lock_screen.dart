@@ -61,8 +61,8 @@ class SimulatedLockScreen extends StatelessWidget {
                     child: const Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: RoadSoSColors.redDim,
-                          child: Icon(Icons.emergency_rounded, color: RoadSoSColors.critical, size: 18),
+                          backgroundColor: LifePulseColors.redDim,
+                          child: Icon(Icons.emergency_rounded, color: LifePulseColors.critical, size: 18),
                         ),
                         SizedBox(width: 14),
                         Expanded(
@@ -70,7 +70,7 @@ class SimulatedLockScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'RoadSOS Sentinel Active',
+                                'Life Pulse Sentinel Active',
                                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white),
                               ),
                               SizedBox(height: 2),
@@ -110,7 +110,7 @@ class SimulatedLockScreen extends StatelessWidget {
                             side: const BorderSide(color: Colors.white24),
                           ),
                         ),
-                        icon: const Icon(Icons.medical_services_rounded, color: RoadSoSColors.critical, size: 18),
+                        icon: const Icon(Icons.medical_services_rounded, color: LifePulseColors.critical, size: 18),
                         label: const Text(
                           'EMERGENCY',
                           style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.8),

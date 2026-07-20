@@ -142,8 +142,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               ? '🟢  Volunteer Network Active. Monitoring nearby crash triggers.'
               : '⚫  Volunteer Mode Off Duty.'),
           backgroundColor: _isAvailable
-              ? RoadSoSColors.success.withValues(alpha: 0.85)
-              : RoadSoSColors.bgElevatedDark,
+              ? LifePulseColors.success.withValues(alpha: 0.85)
+              : LifePulseColors.bgElevatedDark,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -233,7 +233,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
   //  Hero Status Card
   // ─────────────────────────────────────────────────────────
   Widget _buildHeroStatusCard() {
-    final color = _isAvailable ? RoadSoSColors.success : const Color(0xFF4A5568);
+    final color = _isAvailable ? LifePulseColors.success : const Color(0xFF4A5568);
 
     return Container(
       decoration: BoxDecoration(
@@ -258,7 +258,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
         boxShadow: _isAvailable
             ? [
                 BoxShadow(
-                  color: RoadSoSColors.success.withValues(alpha: 0.12),
+                  color: LifePulseColors.success.withValues(alpha: 0.12),
                   blurRadius: 32,
                   spreadRadius: 0,
                   offset: const Offset(0, 8),
@@ -292,7 +292,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: RoadSoSColors.success,
+                                    color: LifePulseColors.success,
                                     width: 1.5,
                                   ),
                                 ),
@@ -311,7 +311,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                               child: Container(
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: RoadSoSColors.success.withValues(alpha: 0.15),
+                                  color: LifePulseColors.success.withValues(alpha: 0.15),
                                 ),
                               ),
                             ),
@@ -326,8 +326,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                           gradient: RadialGradient(
                             colors: _isAvailable
                                 ? [
-                                    RoadSoSColors.success.withValues(alpha: 0.3),
-                                    RoadSoSColors.success.withValues(alpha: 0.1),
+                                    LifePulseColors.success.withValues(alpha: 0.3),
+                                    LifePulseColors.success.withValues(alpha: 0.1),
                                   ]
                                 : [
                                     Colors.white.withValues(alpha: 0.08),
@@ -373,7 +373,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                                 shape: BoxShape.circle,
                                 color: color,
                                 boxShadow: _isAvailable
-                                    ? [BoxShadow(color: RoadSoSColors.success, blurRadius: 4)]
+                                    ? [BoxShadow(color: LifePulseColors.success, blurRadius: 4)]
                                     : null,
                               ),
                             ),
@@ -404,7 +404,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                       Text(
                         _isAvailable
                             ? 'Actively monitoring for nearby crash alerts'
-                            : 'Enable to join the RoadSoS responder loop',
+                            : 'Enable to join the Life Pulse responder network',
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.white.withValues(alpha: 0.45),
@@ -471,11 +471,11 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(15),
                             color: _isAvailable
-                                ? RoadSoSColors.success
+                                ? LifePulseColors.success
                                 : Colors.white.withValues(alpha: 0.12),
                             border: Border.all(
                               color: _isAvailable
-                                  ? RoadSoSColors.success
+                                  ? LifePulseColors.success
                                   : Colors.white.withValues(alpha: 0.2),
                             ),
                           ),
@@ -539,7 +539,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                 label: 'Lives\nAssisted',
                 value: '$_livesAssisted',
                 icon: Icons.favorite_rounded,
-                color: RoadSoSColors.critical,
+                color: LifePulseColors.critical,
                 glow: true,
               ),
             ),
@@ -550,7 +550,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                 value: '$_rating',
                 suffix: '★',
                 icon: Icons.star_rounded,
-                color: RoadSoSColors.warning,
+                color: LifePulseColors.warning,
                 glow: false,
               ),
             ),
@@ -560,7 +560,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                 label: 'Total\nDispatches',
                 value: '$_totalDispatches',
                 icon: Icons.bolt_rounded,
-                color: RoadSoSColors.volunteerPurple,
+                color: LifePulseColors.volunteerPurple,
                 glow: false,
               ),
             ),
@@ -576,11 +576,11 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
               colors: [
-                RoadSoSColors.success.withValues(alpha: 0.12),
-                RoadSoSColors.success.withValues(alpha: 0.04),
+                LifePulseColors.success.withValues(alpha: 0.12),
+                LifePulseColors.success.withValues(alpha: 0.04),
               ],
             ),
-            border: Border.all(color: RoadSoSColors.success.withValues(alpha: 0.2)),
+            border: Border.all(color: LifePulseColors.success.withValues(alpha: 0.2)),
           ),
           child: Row(
             children: [
@@ -588,9 +588,9 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: RoadSoSColors.success.withValues(alpha: 0.15),
+                  color: LifePulseColors.success.withValues(alpha: 0.15),
                 ),
-                child: const Icon(Icons.people_alt_rounded, color: RoadSoSColors.success, size: 20),
+                child: const Icon(Icons.people_alt_rounded, color: LifePulseColors.success, size: 20),
               ),
               const SizedBox(width: 14),
               Column(
@@ -601,7 +601,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w900,
-                      color: RoadSoSColors.success.withValues(alpha: 0.7),
+                      color: LifePulseColors.success.withValues(alpha: 0.7),
                       letterSpacing: 1.0,
                     ),
                   ),
@@ -620,7 +620,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: RoadSoSColors.success.withValues(alpha: 0.15),
+                  color: LifePulseColors.success.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -628,7 +628,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
-                    color: RoadSoSColors.success,
+                    color: LifePulseColors.success,
                   ),
                 ),
               ),
@@ -930,7 +930,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
-                      color: RoadSoSColors.critical.withValues(alpha: 0.15),
+                      color: LifePulseColors.critical.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -938,7 +938,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                       style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
-                        color: RoadSoSColors.critical,
+                        color: LifePulseColors.critical,
                       ),
                     ),
                   ),
@@ -965,9 +965,9 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     final i = entry.key;
                     final inc = entry.value;
                     final isResolved = inc.status == 'Resolved' || inc.status == 'Assisted & Resolved';
-                    final dotColor = inc.isCritical ? RoadSoSColors.critical : RoadSoSColors.warning;
-                    final statusColor = isResolved ? RoadSoSColors.success : Colors.grey;
-                    final severityColor = inc.isCritical ? RoadSoSColors.critical : RoadSoSColors.warning;
+                    final dotColor = inc.isCritical ? LifePulseColors.critical : LifePulseColors.warning;
+                    final statusColor = isResolved ? LifePulseColors.success : Colors.grey;
+                    final severityColor = inc.isCritical ? LifePulseColors.critical : LifePulseColors.warning;
 
                     return IntrinsicHeight(
                       child: Row(
@@ -1144,18 +1144,18 @@ class _VolunteerScreenState extends State<VolunteerScreen>
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: RoadSoSColors.critical.withValues(alpha: 0.4)),
+        border: Border.all(color: LifePulseColors.critical.withValues(alpha: 0.4)),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            RoadSoSColors.critical.withValues(alpha: 0.08),
+            LifePulseColors.critical.withValues(alpha: 0.08),
             const Color(0xFF0D1120),
           ],
         ),
         boxShadow: [
           BoxShadow(
-            color: RoadSoSColors.critical.withValues(alpha: 0.15),
+            color: LifePulseColors.critical.withValues(alpha: 0.15),
             blurRadius: 24,
           ),
         ],
@@ -1167,14 +1167,14 @@ class _VolunteerScreenState extends State<VolunteerScreen>
           children: [
             Row(
               children: [
-                const _BlinkingDot(color: RoadSoSColors.critical),
+                const _BlinkingDot(color: LifePulseColors.critical),
                 const SizedBox(width: 8),
                 Text(
                   'ACTIVE DISPATCH  ·  $_missionStatus',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w900,
-                    color: RoadSoSColors.critical,
+                    color: LifePulseColors.critical,
                     letterSpacing: 0.8,
                   ),
                 ),
@@ -1200,9 +1200,9 @@ class _VolunteerScreenState extends State<VolunteerScreen>
             const SizedBox(height: 14),
             Row(
               children: [
-                _missionChip(Icons.timer_outlined, 'ETA: 2 mins', RoadSoSColors.warning),
+                _missionChip(Icons.timer_outlined, 'ETA: 2 mins', LifePulseColors.warning),
                 const SizedBox(width: 8),
-                _missionChip(Icons.place_outlined, '120 m away', RoadSoSColors.volunteerPurple),
+                _missionChip(Icons.place_outlined, '120 m away', LifePulseColors.volunteerPurple),
               ],
             ),
             const SizedBox(height: 14),
@@ -1224,7 +1224,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                 Expanded(
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: RoadSoSColors.success,
+                      backgroundColor: LifePulseColors.success,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -1235,7 +1235,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('Mission completed. Thank you for saving a life! 💚'),
-                          backgroundColor: RoadSoSColors.success,
+                          backgroundColor: LifePulseColors.success,
                         ),
                       );
                     },
@@ -1291,12 +1291,12 @@ class _OnlineBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: isOnline
-            ? RoadSoSColors.success.withValues(alpha: 0.12)
+            ? LifePulseColors.success.withValues(alpha: 0.12)
             : Colors.white.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isOnline
-              ? RoadSoSColors.success.withValues(alpha: 0.3)
+              ? LifePulseColors.success.withValues(alpha: 0.3)
               : Colors.white.withValues(alpha: 0.1),
         ),
       ),
@@ -1305,7 +1305,7 @@ class _OnlineBadge extends StatelessWidget {
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w900,
-          color: isOnline ? RoadSoSColors.success : Colors.white38,
+          color: isOnline ? LifePulseColors.success : Colors.white38,
           letterSpacing: 1.2,
         ),
       ),
