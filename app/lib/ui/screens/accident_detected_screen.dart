@@ -135,9 +135,10 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
+              child: SingleChildScrollView(
+                child: Column(
                 children: [
-                  const SizedBox(height: 72),
+                  const SizedBox(height: 48),
 
                   // SOS pulsing icon
                   Container(
@@ -255,7 +256,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                     ),
                   ),
 
-                  const Spacer(),
+                  const SizedBox(height: 24),
 
                   // Action buttons
                   SizedBox(
@@ -343,6 +344,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
+              ),
               ),
             ),
           ),

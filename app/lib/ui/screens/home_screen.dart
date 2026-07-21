@@ -31,7 +31,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _initLocationAndSensors();
+    if (globalDetectionEngine.isRunning && !globalDetectionEngine.isPaused) {
+      _initLocationAndSensors();
+    }
   }
 
   @override
@@ -112,12 +114,30 @@ class _HomeScreenState extends State<HomeScreen> {
   void _toggleMonitoring() {
     if (globalDetectionEngine.isRunning && !globalDetectionEngine.isPaused) {
       globalDetectionEngine.pause();
+      _stopSensors();
     } else if (globalDetectionEngine.isPaused) {
       globalDetectionEngine.resume();
+      _initLocationAndSensors();
     } else {
       globalDetectionEngine.start();
+      _initLocationAndSensors();
     }
     setState(() {});
+  }
+
+  void _stopSensors() {
+    _accelSub?.cancel();
+    _accelSub = null;
+    _gyroSub?.cancel();
+    _gyroSub = null;
+    _positionSub?.cancel();
+    _positionSub = null;
+    setState(() {
+      _accelMagnitude = 0;
+      _gyroMagnitude = 0;
+      _currentPosition = null;
+      _plusCode = 'Awaiting...';
+    });
   }
 
   String _getGreeting() {
@@ -364,7 +384,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             Text(
-              hasAccel ? 'Live' : 'Starting...',
+              isMonitoring ? (hasAccel ? 'Live' : 'Starting...') : 'Inactive',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -413,7 +433,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: _buildSensorTile(
                 icon: Icons.location_on,
                 label: 'GPS',
-                value: hasGps ? 'Precise' : 'Acquiring...',
+                value: hasGps ? 'Precise' : (isMonitoring ? 'Acquiring...' : 'Offline'),
                 isLive: hasGps,
               ),
             ),

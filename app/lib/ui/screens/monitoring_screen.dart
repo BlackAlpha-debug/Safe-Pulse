@@ -8,6 +8,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/main.dart';
+import 'package:roadsos_app/accident_detection/events/event_dispatcher.dart';
 import 'package:roadsos_app/services/plus_code_service.dart';
 
 class MonitoringScreen extends StatefulWidget {
@@ -36,6 +37,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
 
   // Safety score
   int _safetyScore = 94;
+  bool _sosTriggered = false;
 
   // Map
   final MapController _mapController = MapController();
@@ -73,6 +75,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     _gaugeController.dispose();
     _scanlineController.dispose();
     _updateTimer?.cancel();
+    _locationRefreshTimer?.cancel();
     super.dispose();
   }
 
@@ -103,17 +106,48 @@ class _MonitoringScreenState extends State<MonitoringScreen>
   }
 
   void _startLocation() async {
-    final permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.always ||
-        permission == LocationPermission.whileInUse) {
-      _positionSub = Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          distanceFilter: 5,
-        ),
-      ).listen((position) {
-        if (mounted) setState(() => _currentPosition = position);
-      });
+    if (!await Geolocator.isLocationServiceEnabled()) return;
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.deniedForever) return;
+
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+      );
+      _updatePosition(position);
+    } catch (_) {}
+
+    _positionSub = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 0,
+      ),
+    ).listen((position) {
+      _updatePosition(position);
+    });
+
+    _locationRefreshTimer = Timer.periodic(const Duration(minutes: 2), (_) async {
+      try {
+        final position = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+        );
+        _updatePosition(position);
+      } catch (_) {}
+    });
+  }
+
+  void _updatePosition(Position position) {
+    if (!mounted) return;
+    setState(() => _currentPosition = position);
+    if (position.latitude.isFinite && position.longitude.isFinite) {
+      _mapController.move(
+        ll.LatLng(position.latitude, position.longitude),
+        _mapController.camera.zoom,
+      );
     }
   }
 
@@ -140,6 +174,16 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     else if (_gyroMagnitude > 1) score -= 8;
     if (_currentPosition == null) score -= 10;
     _safetyScore = score.clamp(0, 100);
+
+    if (_safetyScore < 30 && !_sosTriggered) {
+      _sosTriggered = true;
+      globalDetectionEngine.simulateEvent(
+        EngineEvent.accidentDetected,
+        magnitude: 0.95,
+      );
+    } else if (_safetyScore >= 30) {
+      _sosTriggered = false;
+    }
   }
 
   String _getScoreLabel() {
@@ -651,6 +695,9 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     final lng = _currentPosition?.longitude;
     final hasValidCoords = lat != null && lng != null && lat.isFinite && lng.isFinite;
     final plusCode = hasValidCoords ? PlusCodeService.encode(lat, lng) : null;
+    final center = hasValidCoords
+        ? ll.LatLng(lat, lng)
+        : const ll.LatLng(0, 0);
 
     return GlassCard(
       borderRadius: 16,
@@ -658,31 +705,71 @@ class _MonitoringScreenState extends State<MonitoringScreen>
       child: Column(
         children: [
           SizedBox(
-            height: 160,
-            child: Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                  child: SizedBox.expand(
-                    child: CustomPaint(
-                      painter: _MapPainter(hasPosition: _currentPosition != null),
-                    ),
-                  ),
-                ),
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        LifePulseColors.background.withOpacity(0.7),
+            height: 200,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              child: hasValidCoords
+                  ? FlutterMap(
+                      mapController: _mapController,
+                      options: MapOptions(
+                        initialCenter: center,
+                        initialZoom: 16,
+                        interactionOptions: const InteractionOptions(
+                          flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
+                        ),
+                      ),
+                      children: [
+                        TileLayer(
+                          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          userAgentPackageName: 'com.example.roadsos_app',
+                        ),
+                        MarkerLayer(
+                          markers: [
+                            Marker(
+                              point: center,
+                              width: 40,
+                              height: 40,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: LifePulseColors.secondaryContainer.withOpacity(0.3),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Center(
+                                  child: Container(
+                                    width: 14,
+                                    height: 14,
+                                    decoration: BoxDecoration(
+                                      color: LifePulseColors.secondaryContainer,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: Colors.white, width: 2),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
+                    )
+                  : Container(
+                      color: const Color(0xFF1A1A1A),
+                      child: const Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.location_searching, color: LifePulseColors.onSurfaceVariant, size: 32),
+                            SizedBox(height: 8),
+                            Text(
+                              'Acquiring GPS...',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: LifePulseColors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ],
             ),
           ),
           Padding(
@@ -715,7 +802,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                     ],
                   ),
                 ),
-                if (lat != null && lng != null)
+                if (hasValidCoords)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
@@ -724,7 +811,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                       border: Border.all(color: LifePulseColors.outlineVariant.withOpacity(0.3)),
                     ),
                     child: Text(
-                      '${lat.toStringAsFixed(4)}N, ${lng.toStringAsFixed(4)}W',
+                      '${lat.toStringAsFixed(4)}°${lat >= 0 ? 'N' : 'S'}, ${lng.toStringAsFixed(4)}°${lng >= 0 ? 'E' : 'W'}',
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -846,39 +933,3 @@ class _BarChartPainter extends CustomPainter {
   bool shouldRepaint(_BarChartPainter old) => true;
 }
 
-class _MapPainter extends CustomPainter {
-  final bool hasPosition;
-  _MapPainter({required this.hasPosition});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF1A1A1A));
-
-    final gridPaint = Paint()
-      ..color = const Color(0x0AFFFFFF)
-      ..strokeWidth = 1.0;
-    for (double i = 0; i < size.width; i += 30) {
-      canvas.drawLine(Offset(i, 0), Offset(i, size.height), gridPaint);
-    }
-    for (double i = 0; i < size.height; i += 30) {
-      canvas.drawLine(Offset(0, i), Offset(size.width, i), gridPaint);
-    }
-
-    final roadPaint = Paint()
-      ..color = const Color(0xFF2A2A2A)
-      ..strokeWidth = 8
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(0, size.height * 0.5), Offset(size.width, size.height * 0.5), roadPaint);
-    canvas.drawLine(Offset(size.width * 0.4, 0), Offset(size.width * 0.4, size.height), roadPaint);
-
-    if (hasPosition) {
-      final point = Offset(size.width * 0.4, size.height * 0.5);
-      canvas.drawCircle(point, 12, Paint()..color = const Color(0x30FFFFFF));
-      canvas.drawCircle(point, 6, Paint()..color = LifePulseColors.primary);
-      canvas.drawCircle(point, 3, Paint()..color = LifePulseColors.secondaryContainer);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}

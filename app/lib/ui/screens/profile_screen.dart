@@ -331,6 +331,7 @@ class ProfileScreen extends StatelessWidget {
                                   fontWeight: FontWeight.w600,
                                   color: LifePulseColors.primary,
                                 ),
+                                overflow: TextOverflow.ellipsis,
                               ),
                               Text(
                                 '${contact.relation} -- ${contact.phone}',
@@ -338,6 +339,7 @@ class ProfileScreen extends StatelessWidget {
                                   fontSize: 12,
                                   color: LifePulseColors.onSurfaceVariant.withOpacity(0.7),
                                 ),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
@@ -484,15 +486,18 @@ class ProfileScreen extends StatelessWidget {
       children: [
         Icon(icon, color: LifePulseColors.onSurfaceVariant, size: 22),
         const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w500,
-            color: LifePulseColors.primary,
+        Flexible(
+          child: Text(
+            title,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w500,
+              color: LifePulseColors.primary,
+            ),
           ),
         ),
-        const Spacer(),
+        const SizedBox(width: 8),
         if (trailing != null) trailing,
       ],
     );
