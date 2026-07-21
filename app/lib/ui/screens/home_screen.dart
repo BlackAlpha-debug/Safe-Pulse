@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/main.dart';
@@ -19,27 +21,75 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   StreamSubscription<Position>? _positionSub;
+  StreamSubscription<UserAccelerometerEvent>? _accelSub;
+  StreamSubscription<GyroscopeEvent>? _gyroSub;
   Position? _currentPosition;
   String _plusCode = 'Awaiting...';
+  double _accelMagnitude = 0;
+  double _gyroMagnitude = 0;
 
   @override
   void initState() {
     super.initState();
-    _checkLocationPermissions();
+    _initLocationAndSensors();
   }
 
   @override
   void dispose() {
     _positionSub?.cancel();
+    _accelSub?.cancel();
+    _gyroSub?.cancel();
     super.dispose();
   }
 
-  Future<void> _checkLocationPermissions() async {
-    final permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.always ||
-        permission == LocationPermission.whileInUse) {
-      _startLocationUpdates();
+  Future<void> _initLocationAndSensors() async {
+    _startSensorStreams();
+    await _initLocation();
+  }
+
+  Future<void> _initLocation() async {
+    if (!await Geolocator.isLocationServiceEnabled()) return;
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
     }
+    if (permission == LocationPermission.deniedForever) return;
+
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+      );
+      if (mounted) {
+        setState(() {
+          _currentPosition = position;
+          _plusCode = PlusCodeService.encode(position.latitude, position.longitude);
+        });
+      }
+    } catch (_) {}
+
+    _startLocationUpdates();
+  }
+
+  void _startSensorStreams() {
+    _accelSub = userAccelerometerEventStream(
+      samplingPeriod: SensorInterval.uiInterval,
+    ).listen((event) {
+      if (mounted) {
+        setState(() {
+          _accelMagnitude = sqrt(event.x * event.x + event.y * event.y + event.z * event.z) / 9.81;
+        });
+      }
+    });
+    _gyroSub = gyroscopeEventStream(
+      samplingPeriod: SensorInterval.uiInterval,
+    ).listen((event) {
+      if (mounted) {
+        setState(() {
+          _gyroMagnitude = sqrt(event.x * event.x + event.y * event.y + event.z * event.z) * (180 / pi);
+        });
+      }
+    });
   }
 
   void _startLocationUpdates() {
@@ -47,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
-        distanceFilter: 5,
+        distanceFilter: 0,
       ),
     ).listen((position) {
       if (mounted) {
@@ -295,6 +345,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildSensorSection(bool isMonitoring) {
+    final hasAccel = _accelSub != null && _accelMagnitude > 0;
+    final hasGyro = _gyroSub != null;
+    final hasGps = _currentPosition != null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -310,7 +364,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             Text(
-              isMonitoring ? 'Refreshing 60Hz' : 'Inactive',
+              hasAccel ? 'Live' : 'Starting...',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -326,8 +380,8 @@ class _HomeScreenState extends State<HomeScreen> {
               child: _buildSensorTile(
                 icon: Icons.speed,
                 label: 'Accelerometer',
-                value: isMonitoring ? '0.98 G' : '--',
-                isLive: isMonitoring,
+                value: hasAccel ? '${_accelMagnitude.toStringAsFixed(2)} G' : '--',
+                isLive: hasAccel,
               ),
             ),
             const SizedBox(width: 12),
@@ -335,8 +389,8 @@ class _HomeScreenState extends State<HomeScreen> {
               child: _buildSensorTile(
                 icon: Icons.explore,
                 label: 'Gyroscope',
-                value: isMonitoring ? '0.02 d/s' : '--',
-                isLive: isMonitoring,
+                value: hasGyro ? '${_gyroMagnitude.toStringAsFixed(2)} d/s' : '--',
+                isLive: hasGyro,
               ),
             ),
           ],
@@ -346,19 +400,21 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Expanded(
               child: _buildSensorTile(
-                icon: Icons.compass_calibration,
-                label: 'Magnetometer',
-                value: isMonitoring ? '48.2 uT' : '--',
-                isLive: isMonitoring,
+                icon: Icons.speed_outlined,
+                label: 'Speed',
+                value: hasGps
+                    ? '${(_currentPosition!.speed * 3.6).toStringAsFixed(1)} km/h'
+                    : '--',
+                isLive: hasGps,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _buildSensorTile(
                 icon: Icons.location_on,
-                label: 'GPS Strength',
-                value: _currentPosition != null ? 'Precise' : 'Offline',
-                isLive: _currentPosition != null,
+                label: 'GPS',
+                value: hasGps ? 'Precise' : 'Acquiring...',
+                isLive: hasGps,
               ),
             ),
           ],
