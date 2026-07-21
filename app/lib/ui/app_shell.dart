@@ -54,7 +54,7 @@ class _AppShellState extends State<AppShell> {
       showGeneralDialog(
         context: context,
         barrierDismissible: false,
-        barrierColor: Colors.black.withOpacity(0.85),
+        barrierColor: Colors.black.withValues(alpha: 0.85),
         transitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (context, anim1, anim2) => const AccidentDetectedScreen(),
       );
@@ -63,7 +63,7 @@ class _AppShellState extends State<AppShell> {
       showGeneralDialog(
         context: context,
         barrierDismissible: false,
-        barrierColor: Colors.black.withOpacity(0.85),
+        barrierColor: Colors.black.withValues(alpha: 0.85),
         transitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (context, anim1, anim2) => const AlertSentScreen(),
       );
@@ -84,10 +84,10 @@ class _AppShellState extends State<AppShell> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: LifePulseColors.surface.withOpacity(0.9),
+          color: LifePulseColors.surface.withValues(alpha: 0.9),
           border: Border(
             top: BorderSide(
-              color: LifePulseColors.outlineVariant.withOpacity(0.2),
+              color: LifePulseColors.outlineVariant.withValues(alpha: 0.2),
               width: 1,
             ),
           ),
@@ -141,7 +141,7 @@ class _AppShellState extends State<AppShell> {
               isSelected ? activeIcon : icon,
               color: isSelected
                   ? LifePulseColors.onPrimary
-                  : LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+                  : LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
               size: 24,
             ),
             const SizedBox(height: 2),
@@ -152,7 +152,7 @@ class _AppShellState extends State<AppShell> {
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 color: isSelected
                     ? LifePulseColors.onPrimary
-                    : LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+                    : LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
               ),
             ),
           ],

@@ -143,7 +143,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     'Your Safety Companion',
                     style: TextStyle(
                       fontSize: 14,
-                      color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                      color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -171,7 +171,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               : 'Join SafePulse to start your safety network',
                           style: TextStyle(
                             fontSize: 14,
-                            color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                            color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
                           ),
                         ),
                         const SizedBox(height: 24),
@@ -212,10 +212,10 @@ class _AuthScreenState extends State<AuthScreen> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: LifePulseColors.secondaryContainer.withOpacity(0.1),
+                              color: LifePulseColors.secondaryContainer.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: LifePulseColors.secondaryContainer.withOpacity(0.3),
+                                color: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
                               ),
                             ),
                             child: Row(
@@ -281,7 +281,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       Text(
                         _isLogin ? "Don't have an account? " : 'Already have an account? ',
                         style: TextStyle(
-                          color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                          color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
                           fontSize: 14,
                         ),
                       ),
@@ -330,17 +330,17 @@ class _AuthScreenState extends State<AuthScreen> {
       style: const TextStyle(color: LifePulseColors.primary, fontSize: 15),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: LifePulseColors.onSurfaceVariant.withOpacity(0.6), fontSize: 14),
-        prefixIcon: Icon(icon, color: LifePulseColors.onSurfaceVariant.withOpacity(0.4), size: 20),
+        labelStyle: TextStyle(color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6), fontSize: 14),
+        prefixIcon: Icon(icon, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.4), size: 20),
         filled: true,
         fillColor: LifePulseColors.surfaceContainerHigh,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withOpacity(0.3)),
+          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withOpacity(0.2)),
+          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withValues(alpha: 0.2)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -348,7 +348,7 @@ class _AuthScreenState extends State<AuthScreen> {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: LifePulseColors.secondaryContainer.withOpacity(0.5)),
+          borderSide: BorderSide(color: LifePulseColors.secondaryContainer.withValues(alpha: 0.5)),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),

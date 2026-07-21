@@ -57,7 +57,7 @@ class SimulatedLockScreen extends StatelessWidget {
                   GlassCard(
                     padding: const EdgeInsets.all(16),
                     borderColor: Colors.white10,
-                    fillColor: Colors.white.withOpacity(0.04),
+                    fillColor: Colors.white.withValues(alpha: 0.04),
                     child: const Row(
                       children: [
                         CircleAvatar(
@@ -101,7 +101,7 @@ class SimulatedLockScreen extends StatelessWidget {
                       // Emergency Dialer / Medical ID Trigger
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white.withOpacity(0.08),
+                          backgroundColor: Colors.white.withValues(alpha: 0.08),
                           foregroundColor: Colors.white,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -129,7 +129,7 @@ class SimulatedLockScreen extends StatelessWidget {
                       // Lock status action
                       IconButton(
                         style: IconButton.styleFrom(
-                          backgroundColor: Colors.white.withOpacity(0.08),
+                          backgroundColor: Colors.white.withValues(alpha: 0.08),
                           padding: const EdgeInsets.all(14),
                         ),
                         icon: const Icon(Icons.camera_alt_rounded, color: Colors.white70),

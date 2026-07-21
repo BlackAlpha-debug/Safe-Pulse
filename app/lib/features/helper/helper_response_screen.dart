@@ -104,7 +104,7 @@ class _HelperResponseScreenState extends State<HelperResponseScreen> {
                 width: 120,
                 height: 120,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE53935).withOpacity(0.15),
+                  color: const Color(0xFFE53935).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                   border: Border.all(color: const Color(0xFFE53935), width: 3),
                 ),

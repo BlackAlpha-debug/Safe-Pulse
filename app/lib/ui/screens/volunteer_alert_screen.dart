@@ -47,8 +47,8 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: GlassCard(
             borderRadius: 28,
-            borderColor: LifePulseColors.critical.withOpacity(0.3),
-            fillColor: LifePulseColors.bgDeepDark.withOpacity(0.95),
+            borderColor: LifePulseColors.critical.withValues(alpha: 0.3),
+            fillColor: LifePulseColors.bgDeepDark.withValues(alpha: 0.95),
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -64,7 +64,7 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: LifePulseColors.critical.withOpacity(0.4),
+                            color: LifePulseColors.critical.withValues(alpha: 0.4),
                             blurRadius: 24,
                             spreadRadius: 4,
                           ),
@@ -100,7 +100,7 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -124,9 +124,9 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                   width: double.infinity,
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.02),
+                    color: Colors.white.withValues(alpha: 0.02),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withOpacity(0.06)),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,9 +232,9 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.01),
+        color: Colors.white.withValues(alpha: 0.01),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.04)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
       ),
       child: Row(
         children: [
@@ -245,7 +245,7 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
             children: [
               Text(
                 label,
-                style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.white.withOpacity(0.3)),
+                style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.3)),
               ),
               const SizedBox(height: 2),
               Text(

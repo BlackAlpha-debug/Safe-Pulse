@@ -19,7 +19,7 @@ class AlertSentScreen extends StatelessWidget {
         ),
         title: const Text('Alert Sent'),
         centerTitle: true,
-        backgroundColor: LifePulseColors.surface.withOpacity(0.8),
+        backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -37,7 +37,7 @@ class AlertSentScreen extends StatelessWidget {
                 color: LifePulseColors.tertiaryContainer,
                 boxShadow: [
                   BoxShadow(
-                    color: LifePulseColors.tertiaryContainer.withOpacity(0.3),
+                    color: LifePulseColors.tertiaryContainer.withValues(alpha: 0.3),
                     blurRadius: 24,
                     spreadRadius: 2,
                   ),
@@ -60,7 +60,7 @@ class AlertSentScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
-                color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
               ),
             ),
             const SizedBox(height: 28),
@@ -72,9 +72,9 @@ class AlertSentScreen extends StatelessWidget {
               child: Column(
                 children: [
                   _buildStatusRow(Icons.people_outline, 'Emergency Contacts', '3 Notified'),
-                  Divider(height: 1, color: LifePulseColors.outlineVariant.withOpacity(0.2), indent: 56),
+                  Divider(height: 1, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2), indent: 56),
                   _buildStatusRow(Icons.volunteer_activism_outlined, 'Nearby Helpers', '12 Notified'),
-                  Divider(height: 1, color: LifePulseColors.outlineVariant.withOpacity(0.2), indent: 56),
+                  Divider(height: 1, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2), indent: 56),
                   _buildStatusRow(Icons.location_on_outlined, 'Live Location', 'Sharing Active'),
                 ],
               ),
@@ -92,7 +92,7 @@ class AlertSentScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: LifePulseColors.tertiaryContainer.withOpacity(0.12),
+                        color: LifePulseColors.tertiaryContainer.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Icon(Icons.share_location, color: LifePulseColors.tertiaryContainer, size: 14),
@@ -184,7 +184,7 @@ class AlertSentScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
             ),
           ),
           const SizedBox(width: 8),

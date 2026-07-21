@@ -25,7 +25,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
 
   double _rating = 0.0;
   int _livesAssisted = 0;
-  int _nearbyHelpers = 0;
+  final int _nearbyHelpers = 0;
   int _totalDispatches = 0;
 
   late AnimationController _pulseController;
@@ -116,7 +116,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               ? 'Volunteer Network Active'
               : 'Volunteer Mode Off Duty'),
           backgroundColor: _isAvailable
-              ? LifePulseColors.tertiaryContainer.withOpacity(0.85)
+              ? LifePulseColors.tertiaryContainer.withValues(alpha: 0.85)
               : LifePulseColors.surfaceContainerHigh,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -134,7 +134,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
         slivers: [
           SliverAppBar(
             pinned: true,
-            backgroundColor: LifePulseColors.surface.withOpacity(0.8),
+            backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
             surfaceTintColor: Colors.transparent,
             title: const Text(
               'Volunteer Network',
@@ -188,7 +188,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
 
     return GlassCard(
       borderRadius: 20,
-      borderColor: color.withOpacity(_isAvailable ? 0.3 : 0.1),
+      borderColor: color.withValues(alpha: _isAvailable ? 0.3 : 0.1),
       padding: const EdgeInsets.all(22),
       child: Column(
         children: [
@@ -203,7 +203,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     if (_isAvailable)
                       AnimatedBuilder(
                         animation: _pulseController,
-                        builder: (_, __) => Opacity(
+                        builder: (_, _) => Opacity(
                           opacity: (1.0 - _pulseController.value) * 0.4,
                           child: Transform.scale(
                             scale: 1.0 + _pulseController.value * 0.5,
@@ -223,8 +223,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                       height: 48,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: color.withOpacity(0.15),
-                        border: Border.all(color: color.withOpacity(0.4)),
+                        color: color.withValues(alpha: 0.15),
+                        border: Border.all(color: color.withValues(alpha: 0.4)),
                       ),
                       child: Icon(
                         _isAvailable ? Icons.verified_user : Icons.shield_outlined,
@@ -243,9 +243,9 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: color.withOpacity(0.15),
+                        color: color.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: color.withOpacity(0.3)),
+                        border: Border.all(color: color.withValues(alpha: 0.3)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -283,7 +283,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                           : 'Enable to join the SafePulse responder network',
                       style: TextStyle(
                         fontSize: 13,
-                        color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                        color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
                       ),
                     ),
                   ],
@@ -292,7 +292,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
             ],
           ),
           const SizedBox(height: 20),
-          Divider(height: 1, color: Colors.white.withOpacity(0.07)),
+          Divider(height: 1, color: Colors.white.withValues(alpha: 0.07)),
           const SizedBox(height: 18),
           Row(
             children: [
@@ -315,7 +315,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                           : 'Toggle to start accepting dispatches',
                       style: TextStyle(
                         fontSize: 12,
-                        color: LifePulseColors.onSurfaceVariant.withOpacity(0.5),
+                        color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
                       ),
                     ),
                   ],
@@ -329,7 +329,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                   : Switch.adaptive(
                       value: _isAvailable,
                       activeColor: LifePulseColors.tertiaryContainer,
-                      activeTrackColor: LifePulseColors.tertiaryContainer.withOpacity(0.3),
+                      activeTrackColor: LifePulseColors.tertiaryContainer.withValues(alpha: 0.3),
                       onChanged: (val) => _toggleAvailability(val),
                     ),
             ],
@@ -350,7 +350,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: LifePulseColors.onSurfaceVariant.withOpacity(0.5),
+              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
               letterSpacing: 1.5,
             ),
           ),
@@ -367,7 +367,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
         const SizedBox(height: 10),
         GlassCard(
           borderRadius: 16,
-          borderColor: LifePulseColors.tertiaryContainer.withOpacity(0.2),
+          borderColor: LifePulseColors.tertiaryContainer.withValues(alpha: 0.2),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Row(
             children: [
@@ -375,7 +375,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: LifePulseColors.tertiaryContainer.withOpacity(0.15),
+                  color: LifePulseColors.tertiaryContainer.withValues(alpha: 0.15),
                 ),
                 child: const Icon(Icons.people_alt, color: LifePulseColors.tertiaryContainer, size: 20),
               ),
@@ -389,7 +389,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: LifePulseColors.tertiaryContainer.withOpacity(0.7),
+                        color: LifePulseColors.tertiaryContainer.withValues(alpha: 0.7),
                         letterSpacing: 1.0,
                       ),
                     ),
@@ -408,7 +408,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: LifePulseColors.tertiaryContainer.withOpacity(0.15),
+                  color: LifePulseColors.tertiaryContainer.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -430,7 +430,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
   Widget _buildStatCard(String label, String value, IconData icon, Color color) {
     return GlassCard(
       borderRadius: 16,
-      borderColor: color.withOpacity(0.15),
+      borderColor: color.withValues(alpha: 0.15),
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -438,7 +438,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
           Container(
             padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.15),
+              color: color.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: color, size: 16),
@@ -459,7 +459,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
-              color: LifePulseColors.onSurfaceVariant.withOpacity(0.5),
+              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
               height: 1.3,
             ),
           ),
@@ -487,14 +487,14 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, size: 16, color: LifePulseColors.onSurfaceVariant.withOpacity(0.5)),
+                  Icon(Icons.info_outline, size: 16, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5)),
                   const SizedBox(width: 8),
                   Text(
                     'HOW IT WORKS',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: LifePulseColors.onSurfaceVariant.withOpacity(0.5),
+                      color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
                       letterSpacing: 1.5,
                     ),
                   ),
@@ -502,7 +502,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                   AnimatedRotation(
                     turns: _howItWorksExpanded ? 0.5 : 0.0,
                     duration: const Duration(milliseconds: 250),
-                    child: Icon(Icons.keyboard_arrow_down, color: LifePulseColors.onSurfaceVariant.withOpacity(0.5), size: 20),
+                    child: Icon(Icons.keyboard_arrow_down, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5), size: 20),
                   ),
                 ],
               ),
@@ -514,7 +514,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
               child: Column(
                 children: [
-                  Divider(height: 1, color: LifePulseColors.outlineVariant.withOpacity(0.2)),
+                  Divider(height: 1, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2)),
                   const SizedBox(height: 14),
                   ...steps.asMap().entries.map((entry) {
                     final i = entry.key;
@@ -527,8 +527,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                               width: 40, height: 40,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: color.withOpacity(0.12),
-                                border: Border.all(color: color.withOpacity(0.3)),
+                                color: color.withValues(alpha: 0.12),
+                                border: Border.all(color: color.withValues(alpha: 0.3)),
                               ),
                               child: Icon(icon, color: color, size: 18),
                             ),
@@ -538,13 +538,13 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: LifePulseColors.primary)),
-                                  Text(subtitle, style: TextStyle(fontSize: 12, color: LifePulseColors.onSurfaceVariant.withOpacity(0.5))),
+                                  Text(subtitle, style: TextStyle(fontSize: 12, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5))),
                                 ],
                               ),
                             ),
                             Container(
                               width: 22, height: 22,
-                              decoration: BoxDecoration(shape: BoxShape.circle, color: color.withOpacity(0.15)),
+                              decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.15)),
                               child: Center(
                                 child: Text('${i + 1}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
                               ),
@@ -554,7 +554,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                         if (i < steps.length - 1)
                           Padding(
                             padding: const EdgeInsets.only(left: 20, top: 6, bottom: 6),
-                            child: Container(width: 1, height: 16, color: LifePulseColors.outlineVariant.withOpacity(0.2)),
+                            child: Container(width: 1, height: 16, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2)),
                           ),
                       ],
                     );
@@ -594,14 +594,14 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                   child: Row(
                     children: [
-                      Icon(Icons.history, size: 16, color: LifePulseColors.onSurfaceVariant.withOpacity(0.5)),
+                      Icon(Icons.history, size: 16, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5)),
                       const SizedBox(width: 8),
                       Text(
                         'INCIDENT HISTORY',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: LifePulseColors.onSurfaceVariant.withOpacity(0.5),
+                          color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
                           letterSpacing: 1.5,
                         ),
                       ),
@@ -609,7 +609,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          color: LifePulseColors.secondaryContainer.withOpacity(0.15),
+                          color: LifePulseColors.secondaryContainer.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
@@ -621,7 +621,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                       AnimatedRotation(
                         turns: _historyExpanded ? 0.5 : 0.0,
                         duration: const Duration(milliseconds: 250),
-                        child: Icon(Icons.keyboard_arrow_down, color: LifePulseColors.onSurfaceVariant.withOpacity(0.5), size: 20),
+                        child: Icon(Icons.keyboard_arrow_down, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5), size: 20),
                       ),
                     ],
                   ),
@@ -633,7 +633,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: Column(
                     children: [
-                      Divider(height: 1, color: LifePulseColors.outlineVariant.withOpacity(0.2)),
+                      Divider(height: 1, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2)),
                       const SizedBox(height: 12),
                       if (docs.isEmpty)
                         Padding(
@@ -642,7 +642,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                             'No incidents recorded',
                             style: TextStyle(
                               fontSize: 14,
-                              color: LifePulseColors.onSurfaceVariant.withOpacity(0.5),
+                              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
                             ),
                           ),
                         )
@@ -661,7 +661,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(14),
                                 color: LifePulseColors.surfaceContainer,
-                                border: Border.all(color: dotColor.withOpacity(0.15)),
+                                border: Border.all(color: dotColor.withValues(alpha: 0.15)),
                               ),
                               child: Row(
                                 children: [
@@ -670,7 +670,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: dotColor,
-                                      boxShadow: [BoxShadow(color: dotColor.withOpacity(0.5), blurRadius: 6)],
+                                      boxShadow: [BoxShadow(color: dotColor.withValues(alpha: 0.5), blurRadius: 6)],
                                     ),
                                   ),
                                   const SizedBox(width: 12),
@@ -680,14 +680,14 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                                       children: [
                                         const Text('Accident Detected', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: LifePulseColors.primary)),
                                         const SizedBox(height: 2),
-                                        Text('$severity impact', style: TextStyle(fontSize: 12, color: LifePulseColors.onSurfaceVariant.withOpacity(0.5))),
+                                        Text('$severity impact', style: TextStyle(fontSize: 12, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5))),
                                       ],
                                     ),
                                   ),
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: dotColor.withOpacity(0.12),
+                                      color: dotColor.withValues(alpha: 0.12),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -716,7 +716,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
   Widget _buildActiveMission() {
     return GlassCard(
       borderRadius: 20,
-      borderColor: LifePulseColors.secondaryContainer.withOpacity(0.4),
+      borderColor: LifePulseColors.secondaryContainer.withValues(alpha: 0.4),
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -740,10 +740,10 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.06),
+                    color: Colors.white.withValues(alpha: 0.06),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.close, color: LifePulseColors.onSurfaceVariant.withOpacity(0.5), size: 14),
+                  child: Icon(Icons.close, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5), size: 14),
                 ),
               ),
             ],
@@ -757,7 +757,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: LifePulseColors.onSurface,
-                    side: BorderSide(color: LifePulseColors.outlineVariant.withOpacity(0.5)),
+                    side: BorderSide(color: LifePulseColors.outlineVariant.withValues(alpha: 0.5)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
@@ -805,9 +805,9 @@ class _StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         isOnline ? 'LIVE' : 'OFF',

@@ -330,11 +330,11 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            LifePulseColors.critical.withOpacity(0.18),
-            LifePulseColors.redDim.withOpacity(0.4),
+            LifePulseColors.critical.withValues(alpha: 0.18),
+            LifePulseColors.redDim.withValues(alpha: 0.4),
           ],
         ),
-        border: Border.all(color: LifePulseColors.critical.withOpacity(0.25), width: 1.2),
+        border: Border.all(color: LifePulseColors.critical.withValues(alpha: 0.25), width: 1.2),
       ),
       child: Row(
         children: [
@@ -344,8 +344,8 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
             height: 64,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: LifePulseColors.critical.withOpacity(0.15),
-              border: Border.all(color: LifePulseColors.critical.withOpacity(0.5), width: 2),
+              color: LifePulseColors.critical.withValues(alpha: 0.15),
+              border: Border.all(color: LifePulseColors.critical.withValues(alpha: 0.5), width: 2),
             ),
             child: const Icon(
               Icons.medical_services_rounded,
@@ -373,16 +373,16 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                   ),
                 ),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: LifePulseColors.critical.withOpacity(0.18),
+                    color: LifePulseColors.critical.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: LifePulseColors.critical.withOpacity(0.35)),
+                    border: Border.all(color: LifePulseColors.critical.withValues(alpha: 0.35)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -428,7 +428,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF111828),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.06), width: 1),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06), width: 1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -436,7 +436,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: accentColor.withOpacity(0.12),
+              color: accentColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: accentColor, size: 18),
@@ -451,7 +451,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
-                    color: Colors.white.withOpacity(0.35),
+                    color: Colors.white.withValues(alpha: 0.35),
                     letterSpacing: 1.0,
                   ),
                 ),
@@ -479,7 +479,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF111828),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.06)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
         children: List.generate(profile.contacts.length, (index) {
@@ -494,8 +494,8 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                   height: 44,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: LifePulseColors.rescueTeal.withOpacity(0.12),
-                    border: Border.all(color: LifePulseColors.rescueTeal.withOpacity(0.3)),
+                    color: LifePulseColors.rescueTeal.withValues(alpha: 0.12),
+                    border: Border.all(color: LifePulseColors.rescueTeal.withValues(alpha: 0.3)),
                   ),
                   child: const Icon(
                     Icons.person_rounded,
@@ -515,7 +515,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                   '${contact.relation}  ·  ${contact.phone}',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.white.withOpacity(0.45),
+                    color: Colors.white.withValues(alpha: 0.45),
                   ),
                 ),
                 trailing: Container(
@@ -523,7 +523,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                   height: 36,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: LifePulseColors.rescueTeal.withOpacity(0.12),
+                    color: LifePulseColors.rescueTeal.withValues(alpha: 0.12),
                   ),
                   child: const Icon(
                     Icons.call_rounded,
@@ -535,7 +535,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
               if (!isLast)
                 Divider(
                   height: 1,
-                  color: Colors.white.withOpacity(0.06),
+                  color: Colors.white.withValues(alpha: 0.06),
                   indent: 72,
                   endIndent: 16,
                 ),
@@ -553,7 +553,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF111828),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.06)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
         children: [
@@ -563,7 +563,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: LifePulseColors.volunteerPurple.withOpacity(0.12),
+                  color: LifePulseColors.volunteerPurple.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
@@ -602,10 +602,10 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: LifePulseColors.volunteerPurple.withOpacity(0.12),
+                    color: LifePulseColors.volunteerPurple.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                        color: LifePulseColors.volunteerPurple.withOpacity(0.3)),
+                        color: LifePulseColors.volunteerPurple.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -651,7 +651,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: LifePulseColors.volunteerPurple.withOpacity(0.2),
+                          color: LifePulseColors.volunteerPurple.withValues(alpha: 0.2),
                           blurRadius: 24,
                           spreadRadius: 2,
                         ),
@@ -672,7 +672,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                     Icon(
                       Icons.info_outline_rounded,
                       size: 12,
-                      color: Colors.white.withOpacity(0.35),
+                      color: Colors.white.withValues(alpha: 0.35),
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -680,7 +680,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 10,
-                        color: Colors.white.withOpacity(0.35),
+                        color: Colors.white.withValues(alpha: 0.35),
                         height: 1.5,
                       ),
                     ),
@@ -717,9 +717,9 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.25)),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Text(
         text,
@@ -749,7 +749,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w800,
-            color: Colors.white.withOpacity(0.4),
+            color: Colors.white.withValues(alpha: 0.4),
             letterSpacing: 1.2,
           ),
         ),
@@ -887,7 +887,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
         labelStyle: const TextStyle(color: Color(0xFF7B8DB0), fontSize: 13),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.white.withOpacity(0.06)),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -918,7 +918,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
       decoration: BoxDecoration(
         color: const Color(0xFF111828),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.06)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -928,7 +928,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha: 0.5),
             ),
           ),
           const SizedBox(height: 10),

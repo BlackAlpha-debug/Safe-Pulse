@@ -92,7 +92,7 @@ class LifePulseTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: LifePulseColors.surface.withOpacity(0.9),
+        backgroundColor: LifePulseColors.surface.withValues(alpha: 0.9),
         indicatorColor: LifePulseColors.primaryContainer,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -100,14 +100,14 @@ class LifePulseTheme {
           if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: LifePulseColors.onPrimary, size: 24);
           }
-          return IconThemeData(color: LifePulseColors.onSurfaceVariant.withOpacity(0.7), size: 24);
+          return IconThemeData(color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7), size: 24);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? LifePulseColors.onPrimary : LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+            color: selected ? LifePulseColors.onPrimary : LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
           );
         }),
       ),
@@ -117,13 +117,13 @@ class LifePulseTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: LifePulseColors.outlineVariant.withOpacity(0.3)),
+          side: BorderSide(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
         ),
         margin: EdgeInsets.zero,
       ),
-      dividerColor: LifePulseColors.outlineVariant.withOpacity(0.2),
+      dividerColor: LifePulseColors.outlineVariant.withValues(alpha: 0.2),
       dividerTheme: DividerThemeData(
-        color: LifePulseColors.outlineVariant.withOpacity(0.2),
+        color: LifePulseColors.outlineVariant.withValues(alpha: 0.2),
         thickness: 1,
         space: 0,
       ),
@@ -143,17 +143,17 @@ class LifePulseTheme {
         fillColor: LifePulseColors.surfaceContainerHigh,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withOpacity(0.3)),
+          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withOpacity(0.3)),
+          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: LifePulseColors.secondaryContainer),
         ),
-        hintStyle: TextStyle(color: LifePulseColors.onSurfaceVariant.withOpacity(0.5)),
+        hintStyle: TextStyle(color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5)),
         labelStyle: const TextStyle(color: LifePulseColors.onSurfaceVariant),
       ),
       snackBarTheme: const SnackBarThemeData(

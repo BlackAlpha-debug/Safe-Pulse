@@ -168,7 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
               // App bar
               SliverAppBar(
                 floating: true,
-                backgroundColor: LifePulseColors.surface.withOpacity(0.8),
+                backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
                 surfaceTintColor: Colors.transparent,
                 title: Row(
                   children: [
@@ -225,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                        color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
                         letterSpacing: 2,
                       ),
                     ),
@@ -285,7 +285,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: LifePulseColors.secondaryContainer.withOpacity(0.4),
+                      color: LifePulseColors.secondaryContainer.withValues(alpha: 0.4),
                       blurRadius: 20,
                     ),
                   ],
@@ -343,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 8,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: LifePulseColors.onSurfaceVariant.withOpacity(0.4),
+                    color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.4),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -352,7 +352,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                    color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
                     letterSpacing: 0.7,
                   ),
                 ),
@@ -388,7 +388,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
               ),
             ),
           ],
@@ -463,7 +463,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: LifePulseColors.tertiaryContainer.withOpacity(0.1),
+                    color: LifePulseColors.tertiaryContainer.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
@@ -483,7 +483,7 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
             ),
           ),
           const SizedBox(height: 2),
@@ -508,7 +508,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.notifications_active,
             value: '${MedicalIDService().profile.contacts.length}',
             label: 'Emergency Contacts',
-            iconBgColor: LifePulseColors.secondaryContainer.withOpacity(0.1),
+            iconBgColor: LifePulseColors.secondaryContainer.withValues(alpha: 0.1),
             iconColor: LifePulseColors.secondary,
           ),
         ),
@@ -565,7 +565,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                    color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
                   ),
                 ),
               ],
@@ -596,7 +596,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
               ),
             ),
           ],
@@ -671,7 +671,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                        color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
                       ),
                     ),
                   ],
@@ -679,7 +679,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Icon(
                 Icons.chevron_right,
-                color: LifePulseColors.onSurfaceVariant.withOpacity(0.4),
+                color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.4),
                 size: 20,
               ),
             ],
@@ -688,7 +688,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (showDivider)
           Divider(
             height: 1,
-            color: LifePulseColors.outlineVariant.withOpacity(0.2),
+            color: LifePulseColors.outlineVariant.withValues(alpha: 0.2),
             indent: 70,
           ),
       ],

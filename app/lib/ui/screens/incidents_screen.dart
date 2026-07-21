@@ -50,7 +50,7 @@ class IncidentsScreen extends StatelessWidget {
                     return Center(
                       child: Text(
                         'Error loading incidents',
-                        style: TextStyle(color: Colors.white.withOpacity(0.5)),
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
                       ),
                     );
                   }
@@ -63,14 +63,14 @@ class IncidentsScreen extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.shield_rounded,
-                              size: 64, color: Colors.white.withOpacity(0.15)),
+                              size: 64, color: Colors.white.withValues(alpha: 0.15)),
                           const SizedBox(height: 16),
                           Text(
                             'No incidents recorded',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white.withOpacity(0.4),
+                              color: Colors.white.withValues(alpha: 0.4),
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -78,7 +78,7 @@ class IncidentsScreen extends StatelessWidget {
                             'Your ride history will appear here',
                             style: TextStyle(
                               fontSize: 13,
-                              color: Colors.white.withOpacity(0.25),
+                              color: Colors.white.withValues(alpha: 0.25),
                             ),
                           ),
                         ],
@@ -135,8 +135,8 @@ class IncidentsScreen extends StatelessWidget {
                                   child: GlassCard(
                                     borderRadius: 20,
                                     padding: const EdgeInsets.all(16),
-                                    borderColor: Colors.white.withOpacity(0.06),
-                                    fillColor: Colors.white.withOpacity(0.02),
+                                    borderColor: Colors.white.withValues(alpha: 0.06),
+                                    fillColor: Colors.white.withValues(alpha: 0.02),
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
@@ -157,7 +157,7 @@ class IncidentsScreen extends StatelessWidget {
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                               decoration: BoxDecoration(
-                                                color: statusColor.withOpacity(0.1),
+                                                color: statusColor.withValues(alpha: 0.1),
                                                 borderRadius: BorderRadius.circular(8),
                                               ),
                                               child: Text(
@@ -177,7 +177,7 @@ class IncidentsScreen extends StatelessWidget {
                                           timeStr,
                                           style: TextStyle(
                                             fontSize: 11,
-                                            color: Colors.white.withOpacity(0.4),
+                                            color: Colors.white.withValues(alpha: 0.4),
                                             fontWeight: FontWeight.w500,
                                           ),
                                         ),
@@ -205,7 +205,7 @@ class IncidentsScreen extends StatelessWidget {
                                               'Confidence: ${(confidence * 100).toStringAsFixed(0)}%',
                                               style: TextStyle(
                                                 fontSize: 12,
-                                                color: Colors.white.withOpacity(0.6),
+                                                color: Colors.white.withValues(alpha: 0.6),
                                               ),
                                             ),
                                           ],

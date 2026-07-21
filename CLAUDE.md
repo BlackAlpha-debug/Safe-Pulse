@@ -26,7 +26,7 @@ Phone Sensors -> Detection Engine -> Emergency Pipeline -> Firebase Firestore (d
 
 Dark glass-card aesthetic with frosted blur effects.
 
-### Color Palette (`lib/ui/theme.dart` -- `SafePulseColors`)
+### Color Palette (`lib/ui/theme.dart` -- `LifePulseColors`)
 | Token | Hex | Usage |
 |-------|-----|-------|
 | `background` | `#0D0D0D` | App background |

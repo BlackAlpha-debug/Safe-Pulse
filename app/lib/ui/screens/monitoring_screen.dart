@@ -168,10 +168,12 @@ class _MonitoringScreenState extends State<MonitoringScreen>
       return;
     }
     int score = 100;
-    if (_accelMagnitude > 5) score -= 30;
-    else if (_accelMagnitude > 2) score -= 10;
-    if (_gyroMagnitude > 3) score -= 25;
-    else if (_gyroMagnitude > 1) score -= 8;
+    if (_accelMagnitude > 5) {
+      score -= 30;
+    } else if (_accelMagnitude > 2) score -= 10;
+    if (_gyroMagnitude > 3) {
+      score -= 25;
+    } else if (_gyroMagnitude > 1) score -= 8;
     if (_currentPosition == null) score -= 10;
     _safetyScore = score.clamp(0, 100);
 
@@ -210,7 +212,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
         slivers: [
           SliverAppBar(
             floating: true,
-            backgroundColor: LifePulseColors.surface.withOpacity(0.8),
+            backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
             surfaceTintColor: Colors.transparent,
             title: Row(
               children: [
@@ -360,7 +362,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: _getScoreColor().withOpacity(0.08),
+                      color: _getScoreColor().withValues(alpha: 0.08),
                       blurRadius: 60,
                       spreadRadius: 20,
                     ),
@@ -375,7 +377,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
               child: CustomPaint(
                 painter: _GaugePainter(
                   progress: isMonitoring ? _safetyScore / 100.0 : 0.0,
-                  trackColor: LifePulseColors.outlineVariant.withOpacity(0.3),
+                  trackColor: LifePulseColors.outlineVariant.withValues(alpha: 0.3),
                   progressColor: _getScoreColor(),
                 ),
               ),
@@ -390,14 +392,14 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+                    color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
                     letterSpacing: 2,
                   ),
                 ),
                 const SizedBox(height: 4),
                 AnimatedBuilder(
                   animation: _gaugeController,
-                  builder: (_, __) => Text(
+                  builder: (_, _) => Text(
                     isMonitoring ? '$_safetyScore' : '--',
                     style: const TextStyle(
                       fontSize: 56,
@@ -441,7 +443,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+                    color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -481,7 +483,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                       borderRadius: BorderRadius.circular(12),
                       child: AnimatedBuilder(
                         animation: _scanlineController,
-                        builder: (_, __) => Align(
+                        builder: (_, _) => Align(
                           alignment: Alignment(0, -1 + 2 * _scanlineController.value),
                           child: Container(
                             height: 2,
@@ -489,7 +491,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                               gradient: LinearGradient(
                                 colors: [
                                   Colors.transparent,
-                                  Colors.white.withOpacity(0.08),
+                                  Colors.white.withValues(alpha: 0.08),
                                   Colors.transparent,
                                 ],
                               ),
@@ -507,7 +509,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+                        color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -564,7 +566,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+                  color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -623,7 +625,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+                  color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -653,7 +655,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: LifePulseColors.onSurfaceVariant.withOpacity(0.5),
+            color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
           ),
         ),
         const SizedBox(height: 4),
@@ -672,7 +674,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w500,
-            color: LifePulseColors.onSurfaceVariant.withOpacity(0.5),
+            color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
           ),
         ),
       ],
@@ -685,7 +687,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
       style: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w500,
-        color: LifePulseColors.onSurfaceVariant.withOpacity(0.5),
+        color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
       ),
     );
   }
@@ -731,7 +733,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                               height: 40,
                               child: Container(
                                 decoration: BoxDecoration(
-                                  color: LifePulseColors.secondaryContainer.withOpacity(0.3),
+                                  color: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Center(
@@ -786,7 +788,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                          color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -808,7 +810,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                     decoration: BoxDecoration(
                       color: LifePulseColors.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: LifePulseColors.outlineVariant.withOpacity(0.3)),
+                      border: Border.all(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
                     ),
                     child: Text(
                       '${lat.toStringAsFixed(4)}°${lat >= 0 ? 'N' : 'S'}, ${lng.toStringAsFixed(4)}°${lng >= 0 ? 'E' : 'W'}',
@@ -925,7 +927,7 @@ class _BarChartPainter extends CustomPainter {
         Rect.fromLTWH(x, y, barWidth, barHeight),
         const Radius.circular(2),
       );
-      canvas.drawRRect(rect, Paint()..color = color.withOpacity(opacity));
+      canvas.drawRRect(rect, Paint()..color = color.withValues(alpha: opacity));
     }
   }
 

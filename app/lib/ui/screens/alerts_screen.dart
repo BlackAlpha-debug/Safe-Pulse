@@ -14,7 +14,7 @@ class AlertsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Alerts'),
         centerTitle: true,
-        backgroundColor: LifePulseColors.surface.withOpacity(0.8),
+        backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
       ),
       body: _buildAlertsList(),
     );
@@ -50,7 +50,7 @@ class AlertsScreen extends StatelessWidget {
         return ListView.separated(
           padding: const EdgeInsets.all(20),
           itemCount: docs.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final data = docs[index].data() as Map<String, dynamic>;
             return _buildAlertCard(data);
@@ -68,7 +68,7 @@ class AlertsScreen extends StatelessWidget {
           Icon(
             Icons.notifications_none,
             size: 64,
-            color: LifePulseColors.onSurfaceVariant.withOpacity(0.3),
+            color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.3),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -84,7 +84,7 @@ class AlertsScreen extends StatelessWidget {
             'When incidents are detected, they will appear here',
             style: TextStyle(
               fontSize: 14,
-              color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
             ),
           ),
         ],
@@ -112,7 +112,7 @@ class AlertsScreen extends StatelessWidget {
 
     return GlassCard(
       borderRadius: 16,
-      borderColor: dotColor.withOpacity(0.2),
+      borderColor: dotColor.withValues(alpha: 0.2),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,7 +123,7 @@ class AlertsScreen extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: dotColor.withOpacity(0.15),
+                  color: dotColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -150,7 +150,7 @@ class AlertsScreen extends StatelessWidget {
                         timeStr,
                         style: TextStyle(
                           fontSize: 12,
-                          color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),
+                          color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
                         ),
                       ),
                   ],
@@ -159,7 +159,7 @@ class AlertsScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: dotColor.withOpacity(0.12),
+                  color: dotColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -175,24 +175,24 @@ class AlertsScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Divider(height: 1, color: LifePulseColors.outlineVariant.withOpacity(0.2)),
+          Divider(height: 1, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2)),
           const SizedBox(height: 12),
           Row(
             children: [
-              Icon(Icons.location_on_outlined, size: 14, color: LifePulseColors.onSurfaceVariant.withOpacity(0.5)),
+              Icon(Icons.location_on_outlined, size: 14, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5)),
               const SizedBox(width: 6),
               Text(
                 '${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}',
                 style: TextStyle(
                   fontSize: 13,
-                  color: LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+                  color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
                 ),
               ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: dotColor.withOpacity(0.1),
+                  color: dotColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(

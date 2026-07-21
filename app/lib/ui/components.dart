@@ -67,7 +67,7 @@ class CountdownRing extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(0.3),
+                color: color.withValues(alpha: 0.3),
                 blurRadius: 28,
                 spreadRadius: 2,
               )
@@ -81,7 +81,7 @@ class CountdownRing extends StatelessWidget {
             value: 1.0 - progress,
             strokeWidth: 8,
             valueColor: AlwaysStoppedAnimation<Color>(color),
-            backgroundColor: Colors.white.withOpacity(0.08),
+            backgroundColor: Colors.white.withValues(alpha: 0.08),
             strokeCap: StrokeCap.round,
           ),
         ),
@@ -157,7 +157,7 @@ class _StatusDotLiveState extends State<StatusDotLive>
         children: [
           AnimatedBuilder(
             animation: _ctrl,
-            builder: (_, __) => Opacity(
+            builder: (_, _) => Opacity(
               opacity: (1.0 - _ctrl.value) * 0.6,
               child: Transform.scale(
                 scale: 1.0 + _ctrl.value,
@@ -244,7 +244,7 @@ class _SosPulseShieldState extends State<SosPulseShield>
             if (widget.isListening)
               AnimatedBuilder(
                 animation: _pulseController,
-                builder: (_, __) => Opacity(
+                builder: (_, _) => Opacity(
                   opacity: (1.0 - _pulseController.value) * 0.4,
                   child: Transform.scale(
                     scale: 1.0 + _pulseController.value * 0.5,
@@ -254,7 +254,7 @@ class _SosPulseShieldState extends State<SosPulseShield>
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: LifePulseColors.primary.withOpacity(0.3),
+                          color: LifePulseColors.primary.withValues(alpha: 0.3),
                           width: 1,
                         ),
                       ),
@@ -267,9 +267,9 @@ class _SosPulseShieldState extends State<SosPulseShield>
               height: 128,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(widget.isListening ? 0.1 : 0.05),
+                color: Colors.white.withValues(alpha: widget.isListening ? 0.1 : 0.05),
                 border: Border.all(
-                  color: Colors.white.withOpacity(widget.isListening ? 0.15 : 0.08),
+                  color: Colors.white.withValues(alpha: widget.isListening ? 0.15 : 0.08),
                   width: 1,
                 ),
               ),
@@ -279,9 +279,9 @@ class _SosPulseShieldState extends State<SosPulseShield>
                   height: 96,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(widget.isListening ? 0.15 : 0.08),
+                    color: Colors.white.withValues(alpha: widget.isListening ? 0.15 : 0.08),
                     boxShadow: widget.isListening
-                        ? [BoxShadow(color: Colors.white.withOpacity(0.1), blurRadius: 50)]
+                        ? [BoxShadow(color: Colors.white.withValues(alpha: 0.1), blurRadius: 50)]
                         : null,
                   ),
                   child: Icon(
@@ -289,7 +289,7 @@ class _SosPulseShieldState extends State<SosPulseShield>
                     size: 48,
                     color: widget.isListening
                         ? LifePulseColors.primary
-                        : LifePulseColors.onSurfaceVariant.withOpacity(0.5),
+                        : LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -319,7 +319,7 @@ class LiveMapPreview extends StatelessWidget {
       decoration: BoxDecoration(
         color: LifePulseColors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LifePulseColors.outlineVariant.withOpacity(0.3)),
+        border: Border.all(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(15),

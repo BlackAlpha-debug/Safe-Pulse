@@ -45,11 +45,11 @@ class FirestoreService {
           'helperSlots': 0,
           'helperRequestOpen': true,
           'dispatchedResources': [],
-          if (confidenceScore != null) 'confidence': confidenceScore,
-          if (severity != null) 'severity': severity,
-          if (severityScore != null) 'severityScore': severityScore,
-          if (plusCode != null) 'plusCode': plusCode,
-          if (victimUid != null) 'victimUid': victimUid,
+          'confidence': ?confidenceScore,
+          'severity': ?severity,
+          'severityScore': ?severityScore,
+          'plusCode': ?plusCode,
+          'victimUid': ?victimUid,
         });
         print('[Firestore] Incident stored (ID: ${docRef.id})');
         return docRef.id;

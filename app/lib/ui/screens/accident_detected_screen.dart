@@ -59,7 +59,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    LifePulseColors.secondaryContainer.withOpacity(0.15),
+                    LifePulseColors.secondaryContainer.withValues(alpha: 0.15),
                     LifePulseColors.background,
                     LifePulseColors.background,
                   ],
@@ -97,7 +97,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: LifePulseColors.secondaryContainer.withOpacity(0.3),
+                        color: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: LifePulseColors.secondaryContainer),
                       ),
@@ -150,7 +150,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                         color: LifePulseColors.secondaryContainer,
                         width: 4,
                       ),
-                      color: LifePulseColors.secondaryContainer.withOpacity(0.1),
+                      color: LifePulseColors.secondaryContainer.withValues(alpha: 0.1),
                     ),
                     child: const Icon(
                       Icons.sos,
@@ -203,10 +203,10 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
                     decoration: BoxDecoration(
-                      color: LifePulseColors.errorContainer.withOpacity(0.2),
+                      color: LifePulseColors.errorContainer.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: LifePulseColors.secondary.withOpacity(0.2),
+                        color: LifePulseColors.secondary.withValues(alpha: 0.2),
                       ),
                     ),
                     child: Column(
@@ -237,7 +237,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                           style: TextStyle(
                             fontSize: 16,
                             fontStyle: FontStyle.italic,
-                            color: LifePulseColors.onSurfaceVariant.withOpacity(0.7),
+                            color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -292,7 +292,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                             style: OutlinedButton.styleFrom(
                               foregroundColor: LifePulseColors.onSurface,
                               side: BorderSide(
-                                color: LifePulseColors.outlineVariant.withOpacity(0.5),
+                                color: LifePulseColors.outlineVariant.withValues(alpha: 0.5),
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(28),
@@ -319,7 +319,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                           style: OutlinedButton.styleFrom(
                             foregroundColor: LifePulseColors.onSurface,
                             side: BorderSide(
-                              color: LifePulseColors.outlineVariant.withOpacity(0.5),
+                              color: LifePulseColors.outlineVariant.withValues(alpha: 0.5),
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(28),
@@ -339,7 +339,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: LifePulseColors.onSurfaceVariant.withOpacity(0.4),
+                      color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.4),
                     ),
                   ),
                   const SizedBox(height: 16),

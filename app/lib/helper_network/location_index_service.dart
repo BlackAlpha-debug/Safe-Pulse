@@ -65,7 +65,7 @@ class LocationIndexService {
           .collection('helpers')
           .where('status', isEqualTo: 'ONLINE')
           .where('geohash', isGreaterThanOrEqualTo: centerHash)
-          .where('geohash', isLessThan: '${centerHash}~')
+          .where('geohash', isLessThan: '$centerHash~')
           .get();
 
       final helpers = snapshot.docs
