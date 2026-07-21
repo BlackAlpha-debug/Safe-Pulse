@@ -1,6 +1,8 @@
-<div align="center">
+<p align="left">
+  <img src="https://github.com/user-attachments/assets/8d2e042f-847d-41d7-9502-b9a97ac9e191" width="60" align="left" />
 
-<img src="https://github.com/user-attachments/assets/8d2e042f-847d-41d7-9502-b9a97ac9e191" alt="SafePulse Logo" width="80" /> # SafePulse
+# SafePulse
+
 
 ### Intelligent Autonomous Accident Response System
 
