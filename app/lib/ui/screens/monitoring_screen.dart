@@ -169,7 +169,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                 RichText(
                   text: const TextSpan(children: [
                     TextSpan(
-                      text: 'Life',
+                      text: 'Safe',
                       style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 22, color: LifePulseColors.primary),
                     ),
                     TextSpan(

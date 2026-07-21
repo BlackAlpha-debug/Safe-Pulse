@@ -1,4 +1,4 @@
-# Life Pulse -- Intelligent Accident Response System
+# Safe Pulse -- Intelligent Accident Response System
 
 ## Project Overview
 
@@ -13,7 +13,7 @@ Phone Sensors -> Detection Engine -> Emergency Pipeline -> Firebase Firestore (d
 ### Flutter App (`app/`)
 - **SDK**: Flutter >=3.10.7, Dart <4.0.0
 - **Entry**: `app/lib/main.dart` -- initializes Firebase, gates on FirebaseAuth, builds DetectionEngine + EmergencyService
-- **Package name**: `roadsos_app` (internal only -- user-visible name is "Life Pulse")
+- **Package name**: `roadsos_app` (internal only -- user-visible name is "Safe Pulse")
 - **Auth**: Firebase Auth (email + password)
 - **Database**: Direct Firestore reads/writes (no backend middleman)
 - **Map**: OpenStreetMap via `flutter_map` + `latlong2` (no API key needed)
@@ -26,7 +26,7 @@ Phone Sensors -> Detection Engine -> Emergency Pipeline -> Firebase Firestore (d
 
 Dark glass-card aesthetic with frosted blur effects.
 
-### Color Palette (`lib/ui/theme.dart` -- `LifePulseColors`)
+### Color Palette (`lib/ui/theme.dart` -- `SafePulseColors`)
 | Token | Hex | Usage |
 |-------|-----|-------|
 | `background` | `#0D0D0D` | App background |
@@ -72,8 +72,8 @@ Dark glass-card aesthetic with frosted blur effects.
 - `simulated_lock_screen.dart` -- bypass medical card + QR scanner demo
 
 ### Branding
-- App name: **Life Pulse** (displayed as "Life" in white + "Pulse" in red `#C5020B`)
-- Android label: `android:label="Life Pulse"` in AndroidManifest.xml
+- App name: **Safe Pulse** (displayed as "Safe" in white + "Pulse" in red `#C5020B`)
+- Android label: `android:label="Safe Pulse"` in AndroidManifest.xml
 - Internal package name remains `roadsos_app` (renaming would break Firebase config)
 
 ### Profile-First Flow
