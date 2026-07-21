@@ -1,18 +1,14 @@
-<div align="center">
-
-<img src="app/web/favicon.png" alt="SafePulse Logo" width="80" />
+<p align="left">
+  <img src="https://github.com/user-attachments/assets/8d2e042f-847d-41d7-9502-b9a97ac9e191" width="60" align="left" />
 
 # SafePulse
 
-### Intelligent Autonomous Accident Response System
 
-**FYI Project — UMT (University of Management and Technology)**
+### Intelligent Autonomous Accident Response System
 
 *Bridging the Golden Hour Gap via Real-Time Sensor Fusion & Autonomous Emergency Dispatch*
 
-**Team Harrington** · National Road Safety Hackathon 2026
-
-[GitHub Repository](https://github.com/Dakshin10/roadsaftey_harrington_iitm.git) · [PDF Report](https://drive.google.com/file/d/1UZ5nKYkousN-IexGkGN3vsnsHu6UynHM/view?usp=drivesdk)
+[PDF Report](https://drive.google.com/file/d/1UZ5nKYkousN-IexGkGN3vsnsHu6UynHM/view?usp=drivesdk)
 
 </div>
 
@@ -366,7 +362,7 @@ Dark glassmorphism aesthetic with frosted blur effects.
 ## Repository Structure
 
 ```
-roadsaftey_harrington_iitm/
+
 ├── app/                        # Flutter Mobile Client
 │   ├── lib/
 │   │   ├── accident_detection/ # Motion, orientation, inactivity analyzers
@@ -419,6 +415,5 @@ npm start
 
 **SafePulse** — *Because every second counts during the Golden Hour.*
 
-**Team Harrington** · UMT · 2026
 
 </div>
