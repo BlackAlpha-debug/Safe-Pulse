@@ -45,12 +45,48 @@ class IncidentsScreen extends StatelessWidget {
                 }
 
                 if (snapshot.hasError) {
+                  final error = snapshot.error.toString();
+                  final needsIndex = error.contains('index') ||
+                      error.contains('FAILED_PRECONDITION');
                   return Center(
-                    child: Text(
-                      'Error loading incidents',
-                      style: TextStyle(
-                          color: LifePulseColors.onSurfaceVariant
-                              .withValues(alpha: 0.5)),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            needsIndex
+                                ? Icons.build_circle_outlined
+                                : Icons.error_outline_rounded,
+                            size: 48,
+                            color: LifePulseColors.warning,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            needsIndex
+                                ? 'Firestore index required'
+                                : 'Error loading incidents',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: LifePulseColors.onSurfaceVariant
+                                  .withValues(alpha: 0.7),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            needsIndex
+                                ? 'A composite index on victimUid + timestamp is needed. Check the Firebase Console to create it.'
+                                : error,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: LifePulseColors.onSurfaceVariant
+                                  .withValues(alpha: 0.4),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 }

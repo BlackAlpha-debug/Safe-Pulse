@@ -43,6 +43,10 @@ class AlertsScreen extends StatelessWidget {
           );
         }
 
+        if (snapshot.hasError) {
+          return _buildEmptyState();
+        }
+
         final docs = snapshot.data?.docs ?? [];
         if (docs.isEmpty) return _buildEmptyState();
 
