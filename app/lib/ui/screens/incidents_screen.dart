@@ -12,7 +12,7 @@ class IncidentsScreen extends StatelessWidget {
     final uid = AuthService().uid;
 
     return Scaffold(
-      backgroundColor: RoadSoSColors.bgDeepDark,
+      backgroundColor: LifePulseColors.bgDeepDark,
       appBar: AppBar(
         title: const Text('Incident History'),
         centerTitle: true,
@@ -24,7 +24,7 @@ class IncidentsScreen extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [RoadSoSColors.bgDeepDark, Color(0xFF070B16)],
+            colors: [LifePulseColors.bgDeepDark, Color(0xFF070B16)],
           ),
         ),
         child: uid == null
@@ -42,7 +42,7 @@ class IncidentsScreen extends StatelessWidget {
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(
-                      child: CircularProgressIndicator(color: RoadSoSColors.critical),
+                      child: CircularProgressIndicator(color: LifePulseColors.critical),
                     );
                   }
 
@@ -96,7 +96,7 @@ class IncidentsScreen extends StatelessWidget {
                         final isCritical = severity == 'CRITICAL' || severity == 'HIGH';
                         final status = data['status'] as String? ?? 'ACTIVE';
                         final isResolved = status == 'RESOLVED';
-                        final statusColor = isResolved ? RoadSoSColors.success : RoadSoSColors.warning;
+                        final statusColor = isResolved ? LifePulseColors.success : LifePulseColors.warning;
                         final lat = data['latitude'] as double? ?? 0.0;
                         final lng = data['longitude'] as double? ?? 0.0;
                         final confidence = data['confidence'] as double? ?? 0.0;
@@ -117,7 +117,7 @@ class IncidentsScreen extends StatelessWidget {
                                     height: 14,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: isCritical ? RoadSoSColors.critical : RoadSoSColors.warning,
+                                      color: isCritical ? LifePulseColors.critical : LifePulseColors.warning,
                                       border: Border.all(color: Colors.white24, width: 2),
                                     ),
                                   ),
@@ -216,7 +216,7 @@ class IncidentsScreen extends StatelessWidget {
                                             Icon(
                                               isCritical ? Icons.report_problem_rounded : Icons.info,
                                               size: 14,
-                                              color: isCritical ? RoadSoSColors.critical : RoadSoSColors.warning,
+                                              color: isCritical ? LifePulseColors.critical : LifePulseColors.warning,
                                             ),
                                             const SizedBox(width: 6),
                                             Text(
@@ -224,7 +224,7 @@ class IncidentsScreen extends StatelessWidget {
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w800,
-                                                color: isCritical ? RoadSoSColors.critical : RoadSoSColors.warning,
+                                                color: isCritical ? LifePulseColors.critical : LifePulseColors.warning,
                                               ),
                                             ),
                                           ],

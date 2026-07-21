@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/app_shell.dart';
 import 'package:roadsos_app/ui/screens/auth_screen.dart';
+import 'package:roadsos_app/ui/screens/medical_id_screen.dart';
 import 'package:roadsos_app/accident_detection/engine_builder.dart';
 import 'package:roadsos_app/accident_detection/engine/detection_engine.dart';
 import 'package:roadsos_app/emergency_handling/emergency_service.dart';
@@ -32,38 +33,77 @@ void main() async {
 
   globalEmergencyService.listen();
 
-  runApp(const RoadSoSApp());
+  runApp(const LifePulseApp());
 }
 
-class RoadSoSApp extends StatelessWidget {
-  const RoadSoSApp({super.key});
+class LifePulseApp extends StatelessWidget {
+  const LifePulseApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'RoadSoS',
+      title: 'Safe Pulse',
       debugShowCheckedModeBanner: false,
-      theme: RoadSoSTheme.dark,
+      theme: LifePulseTheme.dark,
       home: StreamBuilder<User?>(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(
-              backgroundColor: RoadSoSColors.bgDeepDark,
+              backgroundColor: LifePulseColors.background,
               body: Center(
-                child: CircularProgressIndicator(color: RoadSoSColors.critical),
+                child: CircularProgressIndicator(color: LifePulseColors.secondaryContainer),
               ),
             );
           }
 
           if (snapshot.hasData) {
-            MedicalIDService().loadProfile();
-            return const AppShell();
+            return const _ProfileGate();
           }
 
           return const AuthScreen();
         },
       ),
+    );
+  }
+}
+
+class _ProfileGate extends StatefulWidget {
+  const _ProfileGate();
+
+  @override
+  State<_ProfileGate> createState() => _ProfileGateState();
+}
+
+class _ProfileGateState extends State<_ProfileGate> {
+  late Future<void> _loadFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFuture = MedicalIDService().loadProfile();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<void>(
+      future: _loadFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            backgroundColor: LifePulseColors.background,
+            body: Center(
+              child: CircularProgressIndicator(color: LifePulseColors.secondaryContainer),
+            ),
+          );
+        }
+
+        if (MedicalIDService().isProfileComplete) {
+          return const AppShell();
+        }
+
+        return const MedicalIDScreen(isReadOnly: false, isFirstSetup: true);
+      },
     );
   }
 }

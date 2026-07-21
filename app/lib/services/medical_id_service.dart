@@ -139,6 +139,15 @@ class MedicalIDService extends ChangeNotifier {
   MedicalIDModel _profile = MedicalIDModel.empty();
 
   MedicalIDModel get profile => _profile;
+  bool _profileLoaded = false;
+  bool get profileLoaded => _profileLoaded;
+
+  bool get isProfileComplete =>
+      _profile.fullName.isNotEmpty &&
+      _profile.bloodGroup.isNotEmpty &&
+      _profile.age > 0 &&
+      _profile.contacts.isNotEmpty &&
+      _profile.contacts.any((c) => c.phone.isNotEmpty);
 
   Future<void> loadProfile() async {
     final uid = AuthService().uid;
@@ -168,8 +177,10 @@ class MedicalIDService extends ChangeNotifier {
         );
         await _saveToFirestore();
       }
+      _profileLoaded = true;
       notifyListeners();
     } catch (e) {
+      _profileLoaded = true;
       debugPrint('[MedicalID] Failed to load profile: $e');
     }
   }

@@ -15,7 +15,7 @@ void main() {
   );
 
   // 3. Mount services and start listening
-  print('Starting RoadSoS Subsystems...');
+  print('Starting Safe Pulse Subsystems...');
 
   // Monitor emergency state changes
   emergencyService.stateStream.listen((state) {

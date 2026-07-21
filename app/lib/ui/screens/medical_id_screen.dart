@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components/qr_code_painter.dart';
 import 'package:roadsos_app/services/medical_id_service.dart';
+import 'package:roadsos_app/ui/app_shell.dart';
 
 class MedicalIDScreen extends StatefulWidget {
   final bool isReadOnly;
+  final bool isFirstSetup;
 
   const MedicalIDScreen({
     super.key,
     this.isReadOnly = false,
+    this.isFirstSetup = false,
   });
 
   @override
@@ -18,7 +21,7 @@ class MedicalIDScreen extends StatefulWidget {
 class _MedicalIDScreenState extends State<MedicalIDScreen>
     with SingleTickerProviderStateMixin {
   final _service = MedicalIDService();
-  bool _isEditing = false;
+  late bool _isEditing;
   bool _qrExpanded = true;
 
   late AnimationController _animController;
@@ -52,6 +55,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
     );
     _fadeIn = CurvedAnimation(parent: _animController, curve: Curves.easeOut);
     _animController.forward();
+    _isEditing = widget.isFirstSetup;
     _initControllers();
   }
 
@@ -127,15 +131,26 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
         ],
       );
 
+      _service.updateProfile(updated);
+
+      if (widget.isFirstSetup) {
+        if (mounted) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => const AppShell()),
+            (route) => false,
+          );
+        }
+        return;
+      }
+
       setState(() {
-        _service.updateProfile(updated);
         _isEditing = false;
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Medical ID saved.', style: TextStyle(fontWeight: FontWeight.bold)),
-          backgroundColor: RoadSoSColors.rescueTeal,
+          backgroundColor: LifePulseColors.rescueTeal,
         ),
       );
     }
@@ -152,13 +167,20 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                  color: Colors.white, size: 20),
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
+            automaticallyImplyLeading: !widget.isFirstSetup,
+            leading: widget.isFirstSetup
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                        color: Colors.white, size: 20),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
             title: Text(
-              widget.isReadOnly ? 'MEDICAL ID EMERGENCY CARD' : 'Medical ID',
+              widget.isFirstSetup
+                  ? 'Complete Your Profile'
+                  : widget.isReadOnly
+                      ? 'MEDICAL ID EMERGENCY CARD'
+                      : 'Medical ID',
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
@@ -167,14 +189,14 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
             ),
             centerTitle: true,
             actions: [
-              if (!widget.isReadOnly)
+              if (!widget.isReadOnly && !widget.isFirstSetup)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: TextButton.icon(
                     style: TextButton.styleFrom(
                       foregroundColor: _isEditing
-                          ? RoadSoSColors.critical
-                          : RoadSoSColors.rescueTeal,
+                          ? LifePulseColors.critical
+                          : LifePulseColors.rescueTeal,
                     ),
                     onPressed: () {
                       setState(() {
@@ -230,14 +252,14 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           const SizedBox(height: 20),
 
           // ── Section: Critical Data ────────────────────────
-          _sectionLabel('CRITICAL EMERGENCY DATA', RoadSoSColors.critical),
+          _sectionLabel('CRITICAL EMERGENCY DATA', LifePulseColors.critical),
           const SizedBox(height: 10),
 
           _buildInfoCard(
             icon: Icons.bloodtype_rounded,
             label: 'BLOOD GROUP',
             value: profile.bloodGroup,
-            accentColor: RoadSoSColors.critical,
+            accentColor: LifePulseColors.critical,
           ),
           const SizedBox(height: 10),
           _buildInfoCard(
@@ -246,7 +268,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
             value: profile.allergies.isNotEmpty
                 ? profile.allergies
                 : 'No Known Allergies',
-            accentColor: RoadSoSColors.warning,
+            accentColor: LifePulseColors.warning,
           ),
           const SizedBox(height: 10),
           _buildInfoCard(
@@ -255,7 +277,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
             value: profile.conditions.isNotEmpty
                 ? profile.conditions
                 : 'No Chronic Conditions',
-            accentColor: RoadSoSColors.rescueTeal,
+            accentColor: LifePulseColors.rescueTeal,
           ),
           const SizedBox(height: 10),
           _buildInfoCard(
@@ -264,7 +286,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
             value: profile.medications.isNotEmpty
                 ? profile.medications
                 : 'No Active Medications',
-            accentColor: RoadSoSColors.volunteerPurple,
+            accentColor: LifePulseColors.volunteerPurple,
           ),
           const SizedBox(height: 10),
           _buildInfoCard(
@@ -283,13 +305,13 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           const SizedBox(height: 24),
 
           // ── Section: Emergency Contacts ───────────────────
-          _sectionLabel('EMERGENCY CONTACTS', RoadSoSColors.rescueTeal),
+          _sectionLabel('EMERGENCY CONTACTS', LifePulseColors.rescueTeal),
           const SizedBox(height: 10),
           _buildContactsCard(profile),
           const SizedBox(height: 24),
 
           // ── Section: Paramedic QR Card ────────────────────
-          _sectionLabel('PARAMEDIC SCAN QR', RoadSoSColors.volunteerPurple),
+          _sectionLabel('PARAMEDIC SCAN QR', LifePulseColors.volunteerPurple),
           const SizedBox(height: 10),
           _buildQrSection(qrPayload),
           const SizedBox(height: 40),
@@ -308,11 +330,11 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            RoadSoSColors.critical.withOpacity(0.18),
-            RoadSoSColors.redDim.withOpacity(0.4),
+            LifePulseColors.critical.withOpacity(0.18),
+            LifePulseColors.redDim.withOpacity(0.4),
           ],
         ),
-        border: Border.all(color: RoadSoSColors.critical.withOpacity(0.25), width: 1.2),
+        border: Border.all(color: LifePulseColors.critical.withOpacity(0.25), width: 1.2),
       ),
       child: Row(
         children: [
@@ -322,12 +344,12 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
             height: 64,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: RoadSoSColors.critical.withOpacity(0.15),
-              border: Border.all(color: RoadSoSColors.critical.withOpacity(0.5), width: 2),
+              color: LifePulseColors.critical.withOpacity(0.15),
+              border: Border.all(color: LifePulseColors.critical.withOpacity(0.5), width: 2),
             ),
             child: const Icon(
               Icons.medical_services_rounded,
-              color: RoadSoSColors.critical,
+              color: LifePulseColors.critical,
               size: 30,
             ),
           ),
@@ -358,9 +380,9 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: RoadSoSColors.critical.withOpacity(0.18),
+                    color: LifePulseColors.critical.withOpacity(0.18),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: RoadSoSColors.critical.withOpacity(0.35)),
+                    border: Border.all(color: LifePulseColors.critical.withOpacity(0.35)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -370,7 +392,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                         height: 6,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: RoadSoSColors.critical,
+                          color: LifePulseColors.critical,
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -379,7 +401,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: RoadSoSColors.critical,
+                          color: LifePulseColors.critical,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -472,12 +494,12 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                   height: 44,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: RoadSoSColors.rescueTeal.withOpacity(0.12),
-                    border: Border.all(color: RoadSoSColors.rescueTeal.withOpacity(0.3)),
+                    color: LifePulseColors.rescueTeal.withOpacity(0.12),
+                    border: Border.all(color: LifePulseColors.rescueTeal.withOpacity(0.3)),
                   ),
                   child: const Icon(
                     Icons.person_rounded,
-                    color: RoadSoSColors.rescueTeal,
+                    color: LifePulseColors.rescueTeal,
                     size: 20,
                   ),
                 ),
@@ -501,11 +523,11 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                   height: 36,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: RoadSoSColors.rescueTeal.withOpacity(0.12),
+                    color: LifePulseColors.rescueTeal.withOpacity(0.12),
                   ),
                   child: const Icon(
                     Icons.call_rounded,
-                    color: RoadSoSColors.rescueTeal,
+                    color: LifePulseColors.rescueTeal,
                     size: 18,
                   ),
                 ),
@@ -541,12 +563,12 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: RoadSoSColors.volunteerPurple.withOpacity(0.12),
+                  color: LifePulseColors.volunteerPurple.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.qr_code_2_rounded,
-                  color: RoadSoSColors.volunteerPurple,
+                  color: LifePulseColors.volunteerPurple,
                   size: 20,
                 ),
               ),
@@ -580,10 +602,10 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: RoadSoSColors.volunteerPurple.withOpacity(0.12),
+                    color: LifePulseColors.volunteerPurple.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                        color: RoadSoSColors.volunteerPurple.withOpacity(0.3)),
+                        color: LifePulseColors.volunteerPurple.withOpacity(0.3)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -593,7 +615,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: RoadSoSColors.volunteerPurple,
+                          color: LifePulseColors.volunteerPurple,
                         ),
                       ),
                       const SizedBox(width: 4),
@@ -601,7 +623,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                         _qrExpanded
                             ? Icons.keyboard_arrow_up_rounded
                             : Icons.keyboard_arrow_down_rounded,
-                        color: RoadSoSColors.volunteerPurple,
+                        color: LifePulseColors.volunteerPurple,
                         size: 16,
                       ),
                     ],
@@ -629,7 +651,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: RoadSoSColors.volunteerPurple.withOpacity(0.2),
+                          color: LifePulseColors.volunteerPurple.withOpacity(0.2),
                           blurRadius: 24,
                           spreadRadius: 2,
                         ),
@@ -672,14 +694,14 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                   alignment: WrapAlignment.center,
                   children: [
                     _buildDataChip('Blood: ${_service.profile.bloodGroup}',
-                        RoadSoSColors.critical),
+                        LifePulseColors.critical),
                     _buildDataChip(
-                        'Allergies included', RoadSoSColors.warning),
+                        'Allergies included', LifePulseColors.warning),
                     _buildDataChip(
-                        'Meds included', RoadSoSColors.volunteerPurple),
+                        'Meds included', LifePulseColors.volunteerPurple),
                     _buildDataChip(
                         '${_service.profile.contacts.length} Contacts',
-                        RoadSoSColors.rescueTeal),
+                        LifePulseColors.rescueTeal),
                   ],
                 ),
               ],
@@ -747,7 +769,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         children: [
           _editorSectionHeader('PERSONAL IDENTIFICATION', Icons.person_rounded,
-              RoadSoSColors.rescueTeal),
+              LifePulseColors.rescueTeal),
           const SizedBox(height: 12),
           _buildField('Full Name', _nameController, Icons.badge_outlined),
           const SizedBox(height: 10),
@@ -765,7 +787,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           const SizedBox(height: 20),
 
           _editorSectionHeader('CLINICAL TELEMETRY', Icons.biotech_outlined,
-              RoadSoSColors.critical),
+              LifePulseColors.critical),
           const SizedBox(height: 12),
           _buildField(
               'Blood Group', _bloodController, Icons.bloodtype_outlined),
@@ -790,7 +812,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           const SizedBox(height: 20),
 
           _editorSectionHeader('EMERGENCY CONTACTS', Icons.contacts_outlined,
-              RoadSoSColors.warning),
+              LifePulseColors.warning),
           const SizedBox(height: 12),
           _buildContactBlock(
               'Contact 1', _c1NameController, _c1RelationController, _c1PhoneController),
@@ -804,16 +826,16 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
             height: 54,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: RoadSoSColors.rescueTeal,
+                backgroundColor: LifePulseColors.rescueTeal,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16)),
               ),
               onPressed: _saveForm,
-              child: const Text(
-                'SAVE MEDICAL PROFILE',
-                style: TextStyle(
+              child: Text(
+                widget.isFirstSetup ? 'COMPLETE SETUP' : 'SAVE MEDICAL PROFILE',
+                style: const TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 14,
                     letterSpacing: 0.6),
@@ -869,15 +891,15 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: RoadSoSColors.rescueTeal, width: 1.5),
+          borderSide: const BorderSide(color: LifePulseColors.rescueTeal, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: RoadSoSColors.critical),
+          borderSide: const BorderSide(color: LifePulseColors.critical),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: RoadSoSColors.critical, width: 1.5),
+          borderSide: const BorderSide(color: LifePulseColors.critical, width: 1.5),
         ),
       ),
       validator: (v) =>
