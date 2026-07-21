@@ -54,8 +54,8 @@ Dark glass-card aesthetic with frosted blur effects.
 ### Screen Architecture
 
 **5-Tab Navigation** (`lib/ui/app_shell.dart`):
-1. **Home** (`home_screen.dart`) -- protection status, live sensors, quick stats, recent activity, SOS FAB
-2. **Monitoring** (`monitoring_screen.dart`) -- placeholder, coming soon
+1. **Home** (`home_screen.dart`) -- protection toggle (shield button), live sensor tiles (accelerometer, gyroscope, speed, GPS) that activate only when protection is on, quick stats, recent activity, SOS FAB
+2. **Monitoring** (`monitoring_screen.dart`) -- real-time safety score, sensor graphs, live OpenStreetMap with user marker, Plus Code location, SOS auto-trigger when score < 30
 3. **Volunteer** (`volunteer_screen.dart`) -- responder toggle, impact stats, how-it-works, incident history
 4. **Alerts** (`alerts_screen.dart`) -- Firestore incident feed with severity badges
 5. **Profile** (`profile_screen.dart`) -- avatar, medical info cards, emergency contacts, settings, sign out
@@ -102,7 +102,7 @@ Direct Firestore geohash queries (no backend). Cascading radius search, Haversin
 - `auth_service.dart` -- Firebase Auth singleton (signIn, signUp, signOut)
 - `live_tracking_service.dart` -- GPS updates every 10s written directly to Firestore incident doc
 - `voice_alert_service.dart` -- TTS alerts (en-IN)
-- `plus_code_service.dart` -- Open Location Code encoder (pure Dart)
+- `plus_code_service.dart` -- Open Location Code encoder (pure Dart, with NaN/Infinity guards)
 - `medical_id_service.dart` -- user medical profile loaded/saved from Firestore `users/{uid}`
 - `map_navigation_service.dart` -- launches Google Maps/Apple Maps for navigation
 
@@ -120,9 +120,29 @@ Security rules in `firestore.rules` -- users/{uid} owner-only, incidents auth-ga
 
 | Sensor | Package | Rate | Permission |
 |--------|---------|------|------------|
-| Accelerometer | `sensors_plus` | ~50Hz (gameInterval) | None needed |
-| Gyroscope | `sensors_plus` | ~50Hz | None needed |
-| GPS | `geolocator` | On 5m movement | ACCESS_FINE_LOCATION |
+| Accelerometer | `sensors_plus` | uiInterval (~30Hz) | None needed |
+| Gyroscope | `sensors_plus` | uiInterval (~30Hz) | None needed |
+| GPS | `geolocator` | Continuous (distanceFilter: 0), 2-min refresh timer on monitoring tab | ACCESS_FINE_LOCATION |
+
+## Home Screen Sensor Behavior
+
+Sensors are **inactive by default**. They only start when the user taps the shield button to activate protection:
+- Accelerometer: shows magnitude in G (divided by 9.81)
+- Gyroscope: shows angular velocity in deg/s (multiplied by 180/pi)
+- Speed: derived from GPS position (`speed * 3.6` for km/h)
+- GPS: shows "Offline" when inactive, "Acquiring..." when starting, "Precise" once position obtained
+- All tiles show "--" when protection is off; LIVE badge appears only with real data
+
+When protection is paused/stopped, all sensor subscriptions are cancelled and values reset.
+
+## Monitoring Screen Safety Score & SOS
+
+- Safety score defaults to 94 when engine is not running (prevents false red screen)
+- When score drops below 30, an SOS is auto-triggered via `globalDetectionEngine.simulateEvent(EngineEvent.accidentDetected)`
+- SOS resets when score recovers above 30
+- Map uses `flutter_map` with OpenStreetMap tiles and a red marker at user position
+- Location refreshes every 2 minutes via periodic timer
+- Plus Code encoding has NaN/Infinity guards to prevent crashes
 
 ## What Does NOT Exist Yet
 
@@ -130,7 +150,6 @@ Security rules in `firestore.rules` -- users/{uid} owner-only, incidents auth-ga
 - FCM push notifications (notification_service.dart is a placeholder -- implement via Firebase Cloud Functions)
 - Dashboard migration to Firestore onSnapshot (currently still has REST/Socket.IO code)
 - Background crash detection while app is backgrounded (needs `flutter_background_service`)
-- Monitoring tab content (placeholder screen)
 
 ## Firebase Project
 
@@ -175,4 +194,6 @@ cd frontend_dashboard && npm install && npm start
 - OpenStreetMap tiles are free, no API key required
 - Firebase Spark (free) plan supports the full deployment
 - Flutter SDK path on this machine: `/Users/qasimfawad/Downloads/flutter/bin/flutter`
+- Physical device: Infinix X6881 (device ID: 12998704A5001645, 320px width)
 - Android emulator: `emulator-5554` (Pixel 9 Pro API 37)
+- Small-screen overflow: profile section headers use `Flexible` + ellipsis; accident screen content is scrollable via `SingleChildScrollView`
