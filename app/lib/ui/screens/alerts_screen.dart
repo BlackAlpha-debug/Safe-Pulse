@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/services/auth_service.dart';
+import 'package:roadsos_app/ui/shared_app_bar.dart';
 
 class AlertsScreen extends StatelessWidget {
   const AlertsScreen({super.key});
@@ -11,15 +12,10 @@ class AlertsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: LifePulseColors.background,
-      appBar: AppBar(
-        title: const Text(
-          'Alerts',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-        ),
-        centerTitle: true,
-        backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
+      body: NestedScrollView(
+        headerSliverBuilder: (context, _) => [buildSafePulseSliverAppBar(context)],
+        body: _buildAlertsList(),
       ),
-      body: _buildAlertsList(),
     );
   }
 

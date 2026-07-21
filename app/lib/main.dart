@@ -12,6 +12,7 @@ import 'package:roadsos_app/services/medical_id_service.dart';
 
 late final DetectionEngine globalDetectionEngine;
 late final EmergencyService globalEmergencyService;
+final ThemeNotifier themeNotifier = ThemeNotifier();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +23,7 @@ void main() async {
     debugPrint('[Warning] Firebase initialization failed: $e');
   }
 
-  globalDetectionEngine = EngineBuilder.build(
+  globalDetectionEngine = await EngineBuilder.build(
     confidenceThreshold: 0.7,
     eventCorrelationWindow: const Duration(seconds: 90),
   );
@@ -41,11 +42,16 @@ class LifePulseApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Safe Pulse',
-      debugShowCheckedModeBanner: false,
-      theme: LifePulseTheme.dark,
-      home: StreamBuilder<User?>(
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeNotifier,
+      builder: (context, mode, _) {
+        return MaterialApp(
+          title: 'Safe Pulse',
+          debugShowCheckedModeBanner: false,
+          theme: LifePulseTheme.light,
+          darkTheme: LifePulseTheme.dark,
+          themeMode: mode,
+          home: StreamBuilder<User?>(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -64,6 +70,8 @@ class LifePulseApp extends StatelessWidget {
           return const AuthScreen();
         },
       ),
+    );
+      },
     );
   }
 }

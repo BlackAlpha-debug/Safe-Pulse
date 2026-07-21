@@ -74,6 +74,15 @@ class CountdownManager {
     return _completer!.future;
   }
 
+  void forceComplete() {
+    _timer?.cancel();
+    _timer = null;
+    _isRunning = false;
+    if (_completer != null && !_completer!.isCompleted) {
+      _completer!.complete(true);
+    }
+  }
+
   void cancel() {
     _isCancelled = true;
     _timer?.cancel();

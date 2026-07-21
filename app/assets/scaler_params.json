@@ -1,0 +1,8 @@
+{
+  "feature_names": ["Acc_X", "Acc_Y", "Acc_Z", "Gyro_X", "Gyro_Y", "Gyro_Z", "Speed_kmh", "Motion_Intensity"],
+  "mean": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+  "std": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+  "window_size": 50,
+  "num_features": 8,
+  "threshold": 0.5
+}

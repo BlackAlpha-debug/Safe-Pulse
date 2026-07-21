@@ -183,6 +183,12 @@ class EmergencyService {
     }
   }
 
+  void skipCountdown() {
+    if (_currentState == EmergencyState.countdown) {
+      _countdownManager.forceComplete();
+    }
+  }
+
   void cancelEmergency() {
     if (_currentState == EmergencyState.countdown) {
       _countdownManager.cancel();

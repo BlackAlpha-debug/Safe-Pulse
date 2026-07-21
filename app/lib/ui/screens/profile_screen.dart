@@ -7,6 +7,7 @@ import 'package:roadsos_app/ui/screens/emergency_contacts_screen.dart';
 import 'package:roadsos_app/services/auth_service.dart';
 import 'package:roadsos_app/services/medical_id_service.dart';
 import 'package:roadsos_app/utils/call_utils.dart';
+import 'package:roadsos_app/ui/shared_app_bar.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -35,45 +36,7 @@ class ProfileScreen extends StatelessWidget {
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          // App bar
-          SliverAppBar(
-            floating: true,
-            backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
-            surfaceTintColor: Colors.transparent,
-            title: Row(
-              children: [
-                const Icon(Icons.security, color: LifePulseColors.primary, size: 24),
-                const SizedBox(width: 8),
-                RichText(
-                  text: const TextSpan(children: [
-                    TextSpan(
-                      text: 'Safe',
-                      style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 22, color: LifePulseColors.primary),
-                    ),
-                    TextSpan(
-                      text: 'Pulse',
-                      style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 22, color: LifePulseColors.secondaryContainer),
-                    ),
-                  ]),
-                ),
-              ],
-            ),
-            actions: [
-              Container(
-                margin: const EdgeInsets.only(right: 16),
-                decoration: BoxDecoration(
-                  color: LifePulseColors.secondaryContainer,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: IconButton(
-                  onPressed: () {},
-                  icon: const Icon(Icons.sos, color: Colors.white, size: 20),
-                  padding: const EdgeInsets.all(8),
-                  constraints: const BoxConstraints(),
-                ),
-              ),
-            ],
-          ),
+          buildSafePulseSliverAppBar(context),
 
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -402,29 +365,11 @@ class ProfileScreen extends StatelessWidget {
                       _buildSettingsRow(
                         icon: Icons.history,
                         label: 'Incident History',
-                        showDivider: true,
+                        showDivider: false,
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => const IncidentsScreen()),
                         ),
-                      ),
-                      _buildSettingsRow(
-                        icon: Icons.notifications_active,
-                        label: 'Critical Notifications',
-                        showDivider: true,
-                      ),
-                      _buildSettingsRow(
-                        icon: Icons.battery_charging_full,
-                        label: 'Battery Optimization',
-                        trailing: Text(
-                          'Optimized',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: LifePulseColors.tertiaryFixedDim,
-                          ),
-                        ),
-                        showDivider: false,
                       ),
                     ],
                   ),

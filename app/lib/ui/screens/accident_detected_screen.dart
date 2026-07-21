@@ -41,8 +41,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
   }
 
   void _sendHelpNow() {
-    // Force the countdown to complete immediately
-    globalEmergencyService.cancelEmergency();
+    globalEmergencyService.skipCountdown();
   }
 
   @override
@@ -233,7 +232,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Move or tap to cancel',
+                          'Tap "I AM SAFE" to cancel',
                           style: TextStyle(
                             fontSize: 16,
                             fontStyle: FontStyle.italic,

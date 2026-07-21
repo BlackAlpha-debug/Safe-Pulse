@@ -5,6 +5,7 @@ import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/helper_network/location_index_service.dart';
 import 'package:roadsos_app/services/auth_service.dart';
+import 'package:roadsos_app/ui/shared_app_bar.dart';
 
 class VolunteerScreen extends StatefulWidget {
   const VolunteerScreen({super.key});
@@ -132,26 +133,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          SliverAppBar(
-            pinned: true,
-            backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
-            surfaceTintColor: Colors.transparent,
-            title: const Text(
-              'Volunteer Network',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w500,
-                color: LifePulseColors.primary,
-              ),
-            ),
-            centerTitle: true,
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: _StatusBadge(isOnline: _isAvailable),
-              ),
-            ],
-          ),
+          buildSafePulseSliverAppBar(context),
 
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),

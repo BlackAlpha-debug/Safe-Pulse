@@ -11,6 +11,7 @@ import 'package:roadsos_app/services/auth_service.dart';
 import 'package:roadsos_app/services/medical_id_service.dart';
 import 'package:roadsos_app/services/plus_code_service.dart';
 import 'package:roadsos_app/helper_network/location_index_service.dart';
+import 'package:roadsos_app/ui/shared_app_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -165,53 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
           CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
-              // App bar
-              SliverAppBar(
-                floating: true,
-                backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
-                surfaceTintColor: Colors.transparent,
-                title: Row(
-                  children: [
-                    const Icon(Icons.security, color: LifePulseColors.primary, size: 28),
-                    const SizedBox(width: 8),
-                    RichText(
-                      text: const TextSpan(
-                        children: [
-                          TextSpan(
-                            text: 'Safe',
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              fontWeight: FontWeight.w700,
-                              fontSize: 22,
-                              color: LifePulseColors.primary,
-                            ),
-                          ),
-                          TextSpan(
-                            text: 'Pulse',
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              fontWeight: FontWeight.w700,
-                              fontSize: 22,
-                              color: LifePulseColors.secondaryContainer,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                actions: [
-                  IconButton(
-                    onPressed: () {
-                      globalDetectionEngine.simulateEvent(
-                        EngineEvent.accidentDetected,
-                        magnitude: 0.95,
-                      );
-                    },
-                    icon: const Icon(Icons.sos, color: LifePulseColors.secondary, size: 24),
-                  ),
-                ],
-              ),
+              buildSafePulseSliverAppBar(context),
 
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -276,6 +231,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   EngineEvent.accidentDetected,
                   magnitude: 0.95,
                 );
+              },
+              onLongPress: () {
+                globalDetectionEngine.simulateCrashForMlValidation();
               },
               child: Container(
                 width: 64,

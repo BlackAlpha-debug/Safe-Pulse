@@ -26,6 +26,9 @@ Phone Sensors -> Detection Engine -> Emergency Pipeline -> Firebase Firestore (d
 
 Dark glass-card aesthetic with frosted blur effects.
 
+### Theme Toggle
+Dark/light mode toggle via `ThemeNotifier` (ValueNotifier in `main.dart`, global `themeNotifier`). Toggle button is in the shared AppBar (sun/moon icon). `LifePulseColors` for dark, `LifePulseColorsLight` for light. `MaterialApp` uses `theme`/`darkTheme`/`themeMode` pattern.
+
 ### Color Palette (`lib/ui/theme.dart` -- `LifePulseColors`)
 | Token | Hex | Usage |
 |-------|-----|-------|
@@ -44,6 +47,11 @@ Dark glass-card aesthetic with frosted blur effects.
 | `warning` | `#F59E0B` | Warning amber |
 | `volunteerPurple` | `#8B5CF6` | Volunteer accent |
 
+**Light theme** (`LifePulseColorsLight`): background `#F5F5F5`, surface `#FFFFFF`, primary `#1A1A1A`, secondaryContainer `#C5020B` (same red accent).
+
+### Shared AppBar (`lib/ui/shared_app_bar.dart`)
+All 5 tab screens use `buildSafePulseSliverAppBar(context)` -- consistent SafePulse branding (security icon + "Safe" white + "Pulse" red) with a dark/light mode toggle button in the actions. No per-screen AppBar customization.
+
 ### Component Library (`lib/ui/components.dart`)
 - `GlassCard` -- frosted glass container with backdrop blur and border
 - `CountdownRing` -- circular progress countdown for emergencies
@@ -58,10 +66,10 @@ Dark glass-card aesthetic with frosted blur effects.
 2. **Monitoring** (`monitoring_screen.dart`) -- real-time safety score, sensor graphs, live OpenStreetMap with user marker, Plus Code location, SOS auto-trigger when score < 30
 3. **Volunteer** (`volunteer_screen.dart`) -- responder toggle, impact stats, how-it-works, incident history
 4. **Alerts** (`alerts_screen.dart`) -- Firestore incident feed with severity badges
-5. **Profile** (`profile_screen.dart`) -- avatar, medical info cards, emergency contacts, settings, sign out
+5. **Profile** (`profile_screen.dart`) -- avatar, medical info cards, emergency contacts, settings (Edit Medical ID, Incident History), sign out
 
 **Overlay Screens** (shown via `showGeneralDialog` from AppShell):
-- `accident_detected_screen.dart` -- crash alert with countdown, "SEND HELP NOW" / "I AM SAFE" buttons
+- `accident_detected_screen.dart` -- crash alert with countdown, "SEND HELP NOW" (skips countdown and immediately dispatches) / "I AM SAFE" (cancels) buttons
 - `alert_sent_screen.dart` -- confirmation with dispatch status, live map, share location
 
 **Other Screens**:
@@ -93,6 +101,8 @@ GPS speed -> riding mode state machine (idle/riding/suspicious). Detection engin
 
 ### Emergency Handling (`lib/emergency_handling/`)
 Pipeline: voice alert -> 10s countdown -> severity scoring -> parallel SMS + Firestore write -> live tracking via Firestore updates.
+- `CountdownManager.forceComplete()` -- skips remaining countdown and completes with `true` (used by "Send Help Now")
+- `EmergencyService.skipCountdown()` -- calls forceComplete to immediately trigger the alert pipeline
 Emergency contacts are read from the user's Firestore profile (MedicalIDService) at send time.
 
 ### Helper Network (`lib/helper_network/`)

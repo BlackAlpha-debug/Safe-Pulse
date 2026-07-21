@@ -1,9 +1,11 @@
 import 'dart:async';
 import '../services/sensor_service.dart';
+import '../services/ml_validator.dart';
 import '../analyzers/motion_analyzer.dart';
 import '../analyzers/orientation_analyzer.dart';
 import '../analyzers/inactivity_detector.dart';
 import '../events/event_dispatcher.dart';
+import '../../context_awareness/speed_monitor.dart';
 
 class DetectionEngine {
   final SensorService _sensorService;
@@ -11,6 +13,8 @@ class DetectionEngine {
   final OrientationAnalyzer _orientationAnalyzer;
   final InactivityDetector _inactivityDetector;
   final EventDispatcher _dispatcher;
+  final MlValidator _mlValidator;
+  final SpeedMonitor _speedMonitor;
 
   // Configuration
   final double confidenceThreshold;
@@ -26,6 +30,7 @@ class DetectionEngine {
   bool _isPaused = false;
   bool accidentDetected = false;
   double confidenceScore = 0.0;
+  bool _mlValidationInProgress = false;
 
   // Timestamped event tracking for correlation window
   DateTime? _impactTime;
@@ -35,6 +40,11 @@ class DetectionEngine {
   // Magnitude tracking from analyzer reports
   double _impactMagnitude = 0.0;
   double _orientationMagnitude = 0.0;
+
+  // Last gyroscope reading for ML buffer
+  double _lastGyroX = 0.0;
+  double _lastGyroY = 0.0;
+  double _lastGyroZ = 0.0;
 
   bool get isRunning => _isRunning;
   bool get isPaused => _isPaused;
@@ -47,13 +57,17 @@ class DetectionEngine {
     required OrientationAnalyzer orientationAnalyzer,
     required InactivityDetector inactivityDetector,
     required EventDispatcher dispatcher,
+    required MlValidator mlValidator,
+    required SpeedMonitor speedMonitor,
     this.confidenceThreshold = 0.7,
     this.eventCorrelationWindow = const Duration(seconds: 90),
   })  : _sensorService = sensorService,
         _motionAnalyzer = motionAnalyzer,
         _orientationAnalyzer = orientationAnalyzer,
         _inactivityDetector = inactivityDetector,
-        _dispatcher = dispatcher;
+        _dispatcher = dispatcher,
+        _mlValidator = mlValidator,
+        _speedMonitor = speedMonitor;
 
   void start() {
     if (_isRunning) return;
@@ -61,15 +75,25 @@ class DetectionEngine {
     _isPaused = false;
 
     _sensorService.startListening();
+    _speedMonitor.start();
 
     _accelSub = _sensorService.accelerometerStream.listen((event) {
       if (_isPaused) return;
       _motionAnalyzer.analyze(event);
       _inactivityDetector.analyze(event);
+
+      _mlValidator.addReading(
+        event.x, event.y, event.z,
+        _lastGyroX, _lastGyroY, _lastGyroZ,
+        _speedMonitor.lastKnownSpeed,
+      );
     });
 
     _gyroSub = _sensorService.gyroscopeStream.listen((event) {
       if (_isPaused) return;
+      _lastGyroX = event.x;
+      _lastGyroY = event.y;
+      _lastGyroZ = event.z;
       _orientationAnalyzer.analyze(event);
     });
 
@@ -78,20 +102,19 @@ class DetectionEngine {
     print('[Engine] Accident Detection Engine Started');
   }
 
-  /// Pauses detection without destroying subscriptions or state.
-  /// Use resume() to continue.
   void pause() {
     if (!_isRunning || _isPaused) return;
     _isPaused = true;
     _sensorService.stopListening();
+    _speedMonitor.stop();
     print('[Engine] Engine Paused');
   }
 
-  /// Resumes detection after a pause.
   void resume() {
     if (!_isRunning || !_isPaused) return;
     _isPaused = false;
     _sensorService.startListening();
+    _speedMonitor.start();
     print('[Engine] Engine Resumed');
   }
 
@@ -104,7 +127,6 @@ class DetectionEngine {
       case EngineEvent.impactDetected:
         _impactTime = now;
         _impactMagnitude = eventData.magnitude ?? 0.0;
-        // Start tracking inactivity only after a significant impact
         _inactivityDetector.startTracking();
         break;
 
@@ -118,12 +140,10 @@ class DetectionEngine {
         break;
 
       case EngineEvent.inactivityWarning:
-        // UI hook — doesn't affect scoring
         break;
 
       case EngineEvent.accidentDetected:
-        // Ignore self-emitted events
-        break;
+        return;
     }
 
     _calculateConfidenceScore();
@@ -134,17 +154,14 @@ class DetectionEngine {
     final now = DateTime.now();
     confidenceScore = 0.0;
 
-    // Impact: 40% weight — scaled by magnitude relative to threshold
     if (_impactTime != null &&
         now.difference(_impactTime!) <= eventCorrelationWindow) {
-      // Scale: at threshold = 0.5x, at 2x threshold = 1.0x
       double magnitudeScale =
           (_impactMagnitude / (_motionAnalyzer.impactThreshold * 2))
               .clamp(0.5, 1.0);
       confidenceScore += 0.4 * magnitudeScale;
     }
 
-    // Orientation: 30% weight — scaled by rotation magnitude
     if (_orientationTime != null &&
         now.difference(_orientationTime!) <= eventCorrelationWindow) {
       double magnitudeScale = (_orientationMagnitude /
@@ -153,7 +170,6 @@ class DetectionEngine {
       confidenceScore += 0.3 * magnitudeScale;
     }
 
-    // Inactivity: 30% weight — binary (either confirmed or not)
     if (_inactivityTime != null &&
         now.difference(_inactivityTime!) <= eventCorrelationWindow) {
       confidenceScore += 0.3;
@@ -161,15 +177,41 @@ class DetectionEngine {
   }
 
   void _evaluateConditions() {
-    // Flexible threshold: trigger if combined confidence exceeds the threshold.
-    // Impact(40%) + Orientation(30%) = 70% → triggers even without inactivity
-    // Impact(40%) alone = 40% → doesn't trigger (safe)
-    if (confidenceScore >= confidenceThreshold && !accidentDetected) {
-      accidentDetected = true;
-      print(
-          '[Engine] ACCIDENT DETECTED (Confidence: ${(confidenceScore * 100).toInt()}%)');
-      _dispatcher.emit(EngineEvent.accidentDetected,
-          magnitude: confidenceScore);
+    if (confidenceScore >= confidenceThreshold &&
+        !accidentDetected &&
+        !_mlValidationInProgress) {
+      if (_mlValidator.isReady) {
+        _mlValidationInProgress = true;
+        final ruleConfidence = confidenceScore;
+        _mlValidator.predict().then((mlScore) {
+          _mlValidationInProgress = false;
+          if (accidentDetected) return;
+
+          if (mlScore >= 0.80) {
+            accidentDetected = true;
+            print('[Engine] ML confirmed crash (score: ${mlScore.toStringAsFixed(3)}, rule: ${(ruleConfidence * 100).toInt()}%)');
+            _dispatcher.emit(EngineEvent.accidentDetected, magnitude: ruleConfidence);
+          } else if (mlScore >= 0.50) {
+            accidentDetected = true;
+            print('[Engine] ML medium-confidence crash (score: ${mlScore.toStringAsFixed(3)})');
+            _dispatcher.emit(EngineEvent.accidentDetected, magnitude: mlScore);
+          } else {
+            print('[Engine] ML rejected crash (score: ${mlScore.toStringAsFixed(3)}, rule: ${(ruleConfidence * 100).toInt()}%)');
+            reset();
+          }
+        }).catchError((e) {
+          _mlValidationInProgress = false;
+          print('[Engine] ML prediction error: $e — falling back to rule-based');
+          if (!accidentDetected) {
+            accidentDetected = true;
+            _dispatcher.emit(EngineEvent.accidentDetected, magnitude: ruleConfidence);
+          }
+        });
+      } else {
+        accidentDetected = true;
+        print('[Engine] ACCIDENT DETECTED — ML not ready, using rule-based (Confidence: ${(confidenceScore * 100).toInt()}%)');
+        _dispatcher.emit(EngineEvent.accidentDetected, magnitude: confidenceScore);
+      }
     }
   }
 
@@ -181,6 +223,7 @@ class DetectionEngine {
     _inactivityTime = null;
     _impactMagnitude = 0.0;
     _orientationMagnitude = 0.0;
+    _mlValidationInProgress = false;
 
     _motionAnalyzer.reset();
     _orientationAnalyzer.reset();
@@ -189,7 +232,6 @@ class DetectionEngine {
     print('[Engine] Engine Reset');
   }
 
-  /// Simulates an event for testing and demonstrations
   void simulateEvent(EngineEvent type, {double? magnitude}) {
     if (type == EngineEvent.accidentDetected && magnitude != null) {
       confidenceScore = magnitude;
@@ -197,11 +239,46 @@ class DetectionEngine {
     _dispatcher.emit(type, magnitude: magnitude);
   }
 
+  /// Injects synthetic crash sensor data into the ML buffer and triggers
+  /// rule-based evaluation so the full ML validation pipeline runs.
+  /// Use this to verify ML is working on-device.
+  void simulateCrashForMlValidation() {
+    print('[Engine] Injecting synthetic crash data for ML validation...');
+    _mlValidator.reset();
+
+    // Phase 1: 20 samples of normal riding (low accel, mild gyro, 40 km/h)
+    for (int i = 0; i < 20; i++) {
+      _mlValidator.addReading(0.5, 0.3, 9.8, 0.1, 0.05, 0.02, 40.0);
+    }
+    // Phase 2: 10 samples of sudden high-G crash impact
+    for (int i = 0; i < 10; i++) {
+      _mlValidator.addReading(25.0, -18.0, 30.0, 8.0, -6.0, 7.5, 5.0);
+    }
+    // Phase 3: 20 samples of post-crash stillness (near-zero motion)
+    for (int i = 0; i < 20; i++) {
+      _mlValidator.addReading(0.1, 0.05, 0.2, 0.01, 0.0, 0.01, 0.0);
+    }
+
+    print('[Engine] ML buffer filled (${_mlValidator.isReady ? "ready" : "not ready"})');
+
+    // Force rule-based confidence above threshold to trigger ML gate
+    _impactTime = DateTime.now();
+    _impactMagnitude = 25.0;
+    _orientationTime = DateTime.now();
+    _orientationMagnitude = 8.0;
+    confidenceScore = 0.0;
+    accidentDetected = false;
+    _calculateConfidenceScore();
+    _evaluateConditions();
+  }
+
   void dispose() {
     _accelSub?.cancel();
     _gyroSub?.cancel();
     _eventSub?.cancel();
     _sensorService.dispose();
+    _speedMonitor.dispose();
+    _mlValidator.dispose();
     _inactivityDetector.stopTracking();
     _isRunning = false;
     _isPaused = false;

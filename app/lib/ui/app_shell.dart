@@ -76,18 +76,24 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: LifePulseColors.background,
+      backgroundColor: isDark ? LifePulseColors.background : LifePulseColorsLight.background,
       body: IndexedStack(
         index: _currentIndex,
         children: _screens,
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: LifePulseColors.surface.withValues(alpha: 0.9),
+          color: isDark
+              ? LifePulseColors.surface.withValues(alpha: 0.9)
+              : LifePulseColorsLight.surface.withValues(alpha: 0.95),
           border: Border(
             top: BorderSide(
-              color: LifePulseColors.outlineVariant.withValues(alpha: 0.2),
+              color: isDark
+                  ? LifePulseColors.outlineVariant.withValues(alpha: 0.2)
+                  : LifePulseColorsLight.outlineVariant.withValues(alpha: 0.3),
               width: 1,
             ),
           ),
@@ -119,6 +125,14 @@ class _AppShellState extends State<AppShell> {
 
   Widget _buildNavItem(int index, IconData icon, IconData activeIcon, String label) {
     final isSelected = _currentIndex == index;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final activeColor = isDark ? LifePulseColors.onPrimary : LifePulseColorsLight.onPrimaryContainer;
+    final inactiveColor = isDark
+        ? LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7)
+        : LifePulseColorsLight.onSurfaceVariant.withValues(alpha: 0.7);
+    final pillColor = isDark ? LifePulseColors.primaryContainer : LifePulseColorsLight.primaryContainer;
+
     return GestureDetector(
       onTap: () => setState(() => _currentIndex = index),
       behavior: HitTestBehavior.opaque,
@@ -130,7 +144,7 @@ class _AppShellState extends State<AppShell> {
         ),
         decoration: isSelected
             ? BoxDecoration(
-                color: LifePulseColors.primaryContainer,
+                color: pillColor,
                 borderRadius: BorderRadius.circular(20),
               )
             : null,
@@ -139,9 +153,7 @@ class _AppShellState extends State<AppShell> {
           children: [
             Icon(
               isSelected ? activeIcon : icon,
-              color: isSelected
-                  ? LifePulseColors.onPrimary
-                  : LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
+              color: isSelected ? activeColor : inactiveColor,
               size: 24,
             ),
             const SizedBox(height: 2),
@@ -150,9 +162,7 @@ class _AppShellState extends State<AppShell> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                color: isSelected
-                    ? LifePulseColors.onPrimary
-                    : LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
+                color: isSelected ? activeColor : inactiveColor,
               ),
             ),
           ],

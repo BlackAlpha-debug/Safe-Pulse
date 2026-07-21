@@ -56,6 +56,45 @@ class LifePulseColors {
   static const rescueTeal = success;
 }
 
+class ThemeNotifier extends ValueNotifier<ThemeMode> {
+  ThemeNotifier() : super(ThemeMode.dark);
+
+  bool get isDark => value == ThemeMode.dark;
+
+  void toggle() {
+    value = isDark ? ThemeMode.light : ThemeMode.dark;
+  }
+}
+
+class LifePulseColorsLight {
+  static const background = Color(0xFFF5F5F5);
+  static const surface = Color(0xFFFFFFFF);
+  static const surfaceContainer = Color(0xFFEEEEEE);
+  static const surfaceContainerHigh = Color(0xFFE0E0E0);
+  static const surfaceContainerHighest = Color(0xFFD6D6D6);
+
+  static const primary = Color(0xFF1A1A1A);
+  static const onPrimary = Color(0xFFFFFFFF);
+  static const primaryContainer = Color(0xFF2F3131);
+  static const onPrimaryContainer = Color(0xFFFFFFFF);
+
+  static const secondary = Color(0xFFC5020B);
+  static const onSecondary = Color(0xFFFFFFFF);
+  static const secondaryContainer = Color(0xFFC5020B);
+
+  static const onSurface = Color(0xFF1A1A1A);
+  static const onSurfaceVariant = Color(0xFF5A5A5A);
+  static const outline = Color(0xFF8E9192);
+  static const outlineVariant = Color(0xFFD0D0D0);
+
+  static const tertiaryContainer = Color(0xFF2E8B57);
+  static const tertiaryFixedDim = Color(0xFF2E8B57);
+  static const onTertiaryContainer = Color(0xFFFFFFFF);
+
+  static const error = Color(0xFFBA1A1A);
+  static const errorContainer = Color(0xFFFFDAD6);
+}
+
 class LifePulseTheme {
   static ThemeData get dark {
     return ThemeData(
@@ -159,6 +198,112 @@ class LifePulseTheme {
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: LifePulseColors.surfaceContainerHigh,
         contentTextStyle: TextStyle(color: LifePulseColors.onSurface),
+      ),
+    );
+  }
+
+  static ThemeData get light {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      colorScheme: const ColorScheme.light(
+        surface: LifePulseColorsLight.surface,
+        onSurface: LifePulseColorsLight.onSurface,
+        primary: LifePulseColorsLight.primary,
+        onPrimary: LifePulseColorsLight.onPrimary,
+        secondary: LifePulseColorsLight.secondary,
+        onSecondary: LifePulseColorsLight.onSecondary,
+        secondaryContainer: LifePulseColorsLight.secondaryContainer,
+        tertiary: LifePulseColorsLight.primary,
+        tertiaryContainer: LifePulseColorsLight.tertiaryContainer,
+        error: LifePulseColorsLight.error,
+        errorContainer: LifePulseColorsLight.errorContainer,
+        outline: LifePulseColorsLight.outline,
+        outlineVariant: LifePulseColorsLight.outlineVariant,
+        surfaceContainerHighest: LifePulseColorsLight.surfaceContainerHighest,
+      ),
+      scaffoldBackgroundColor: LifePulseColorsLight.background,
+      fontFamily: 'Inter',
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        foregroundColor: LifePulseColorsLight.primary,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        titleTextStyle: TextStyle(
+          fontFamily: 'Inter',
+          fontWeight: FontWeight.w600,
+          fontSize: 20,
+          color: LifePulseColorsLight.primary,
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: LifePulseColorsLight.surface,
+        indicatorColor: LifePulseColorsLight.primaryContainer,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const IconThemeData(color: LifePulseColorsLight.onPrimaryContainer, size: 24);
+          }
+          return IconThemeData(color: LifePulseColorsLight.onSurfaceVariant.withValues(alpha: 0.7), size: 24);
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            color: selected ? LifePulseColorsLight.onPrimaryContainer : LifePulseColorsLight.onSurfaceVariant.withValues(alpha: 0.7),
+          );
+        }),
+      ),
+      cardTheme: CardThemeData(
+        color: LifePulseColorsLight.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: LifePulseColorsLight.outlineVariant.withValues(alpha: 0.5)),
+        ),
+        margin: EdgeInsets.zero,
+      ),
+      dividerColor: LifePulseColorsLight.outlineVariant.withValues(alpha: 0.3),
+      dividerTheme: DividerThemeData(
+        color: LifePulseColorsLight.outlineVariant.withValues(alpha: 0.3),
+        thickness: 1,
+        space: 0,
+      ),
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 48, color: LifePulseColorsLight.primary, letterSpacing: -0.02 * 48),
+        headlineLarge: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 32, color: LifePulseColorsLight.primary, letterSpacing: -0.01 * 32),
+        headlineMedium: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 28, color: LifePulseColorsLight.primary),
+        titleLarge: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w500, fontSize: 20, color: LifePulseColorsLight.onSurface),
+        titleMedium: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w500, fontSize: 16, color: LifePulseColorsLight.onSurface),
+        bodyLarge: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w400, fontSize: 18, color: LifePulseColorsLight.onSurface),
+        bodyMedium: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w400, fontSize: 16, color: LifePulseColorsLight.onSurface),
+        labelLarge: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w500, fontSize: 14, color: LifePulseColorsLight.onSurfaceVariant, letterSpacing: 0.05 * 14),
+        labelSmall: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 12, color: LifePulseColorsLight.onSurfaceVariant),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: LifePulseColorsLight.surfaceContainerHigh,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: LifePulseColorsLight.outlineVariant.withValues(alpha: 0.5)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: LifePulseColorsLight.outlineVariant.withValues(alpha: 0.5)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: LifePulseColorsLight.secondaryContainer),
+        ),
+        hintStyle: TextStyle(color: LifePulseColorsLight.onSurfaceVariant.withValues(alpha: 0.5)),
+        labelStyle: const TextStyle(color: LifePulseColorsLight.onSurfaceVariant),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: LifePulseColorsLight.surfaceContainer,
+        contentTextStyle: TextStyle(color: LifePulseColorsLight.onSurface),
       ),
     );
   }

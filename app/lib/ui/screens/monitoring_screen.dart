@@ -10,6 +10,7 @@ import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/main.dart';
 import 'package:roadsos_app/accident_detection/events/event_dispatcher.dart';
 import 'package:roadsos_app/services/plus_code_service.dart';
+import 'package:roadsos_app/ui/shared_app_bar.dart';
 
 class MonitoringScreen extends StatefulWidget {
   const MonitoringScreen({super.key});
@@ -210,51 +211,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          SliverAppBar(
-            floating: true,
-            backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
-            surfaceTintColor: Colors.transparent,
-            title: Row(
-              children: [
-                const Icon(Icons.security, color: LifePulseColors.primary, size: 24),
-                const SizedBox(width: 8),
-                RichText(
-                  text: const TextSpan(children: [
-                    TextSpan(
-                      text: 'Safe',
-                      style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 22, color: LifePulseColors.primary),
-                    ),
-                    TextSpan(
-                      text: 'Pulse',
-                      style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 22, color: LifePulseColors.secondaryContainer),
-                    ),
-                  ]),
-                ),
-              ],
-            ),
-            actions: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  StatusDotLive(
-                    color: isMonitoring ? LifePulseColors.tertiaryContainer : LifePulseColors.onSurfaceVariant,
-                    size: 6,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    isMonitoring ? 'LIVE' : 'OFF',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: isMonitoring ? LifePulseColors.onSurface : LifePulseColors.onSurfaceVariant,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                ],
-              ),
-            ],
-          ),
+          buildSafePulseSliverAppBar(context),
 
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
