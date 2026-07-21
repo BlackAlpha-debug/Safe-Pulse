@@ -14,6 +14,10 @@ class PlusCodeService {
   /// Encodes a lat/lng into a full-precision (10-char) Plus Code.
   /// Example: (12.9716, 77.5946) → "7J4VXQCG+Q4"
   static String encode(double latitude, double longitude, {int codeLength = 10}) {
+    if (latitude.isNaN || latitude.isInfinite || longitude.isNaN || longitude.isInfinite) {
+      return '????????+??';
+    }
+
     // Clip latitude and normalize longitude
     latitude = latitude.clamp(-_latMax + 1e-9, _latMax);
     longitude = (longitude + _lngMax) % (2 * _lngMax) - _lngMax;
@@ -29,6 +33,7 @@ class PlusCodeService {
     int step = _encodingBase * _encodingBase;
 
     for (int i = 0; i < (pLen / 2).ceil(); i++) {
+      if (step <= 0) break;
       final int latDigit = (lat / step).floor() % _encodingBase;
       final int lngDigit = (lng / step).floor() % _encodingBase;
       code.write(_alphabet[latDigit]);

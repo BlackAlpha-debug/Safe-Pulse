@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart' as ll;
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
@@ -29,17 +31,21 @@ class _MonitoringScreenState extends State<MonitoringScreen>
   Position? _currentPosition;
 
   // Bar chart history
-  final List<double> _accelHistory = List.filled(20, 0);
-  final List<double> _gyroHistory = List.filled(20, 0);
+  final List<double> _accelHistory = List.generate(20, (_) => 0.0);
+  final List<double> _gyroHistory = List.generate(20, (_) => 0.0);
 
   // Safety score
   int _safetyScore = 94;
+
+  // Map
+  final MapController _mapController = MapController();
 
   // Animation
   late AnimationController _gaugeController;
   late AnimationController _scanlineController;
 
   Timer? _updateTimer;
+  Timer? _locationRefreshTimer;
 
   @override
   void initState() {
@@ -124,7 +130,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
   void _computeSafetyScore() {
     final isRunning = globalDetectionEngine.isRunning && !globalDetectionEngine.isPaused;
     if (!isRunning) {
-      _safetyScore = 0;
+      _safetyScore = 94;
       return;
     }
     int score = 100;
@@ -643,7 +649,8 @@ class _MonitoringScreenState extends State<MonitoringScreen>
   Widget _buildMapSection() {
     final lat = _currentPosition?.latitude;
     final lng = _currentPosition?.longitude;
-    final plusCode = lat != null && lng != null ? PlusCodeService.encode(lat, lng) : null;
+    final hasValidCoords = lat != null && lng != null && lat.isFinite && lng.isFinite;
+    final plusCode = hasValidCoords ? PlusCodeService.encode(lat, lng) : null;
 
     return GlassCard(
       borderRadius: 16,
