@@ -54,9 +54,18 @@ class _AuthScreenState extends State<AuthScreen> {
       setState(() {
         _error = _mapAuthError(e.code);
       });
-    } catch (e) {
+    } on FirebaseException catch (e) {
       setState(() {
-        _error = 'An unexpected error occurred. Please try again.';
+        _error = _mapAuthError(e.code);
+      });
+    } catch (e) {
+      final msg = e.toString().toLowerCase();
+      setState(() {
+        if (msg.contains('network') || msg.contains('timeout') || msg.contains('unreachable')) {
+          _error = 'Network error. Check your internet connection and try again.';
+        } else {
+          _error = 'An unexpected error occurred. Please try again.';
+        }
       });
     } finally {
       if (mounted) {
@@ -80,6 +89,8 @@ class _AuthScreenState extends State<AuthScreen> {
         return 'Please enter a valid email address.';
       case 'too-many-requests':
         return 'Too many attempts. Please wait and try again.';
+      case 'network-request-failed':
+        return 'Network error. Check your internet connection and try again.';
       default:
         return 'Authentication failed. Please try again.';
     }
