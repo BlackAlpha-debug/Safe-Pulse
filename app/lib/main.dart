@@ -42,7 +42,7 @@ class LifePulseApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Life Pulse',
+      title: 'Safe Pulse',
       debugShowCheckedModeBanner: false,
       theme: LifePulseTheme.dark,
       home: StreamBuilder<User?>(

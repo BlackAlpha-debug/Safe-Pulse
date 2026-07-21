@@ -280,7 +280,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     Text(
                       _isAvailable
                           ? 'Monitoring for nearby crash alerts'
-                          : 'Enable to join the LifePulse responder network',
+                          : 'Enable to join the SafePulse responder network',
                       style: TextStyle(
                         fontSize: 13,
                         color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),

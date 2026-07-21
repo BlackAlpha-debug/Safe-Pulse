@@ -108,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       text: const TextSpan(
                         children: [
                           TextSpan(
-                            text: 'Life',
+                            text: 'Safe',
                             style: TextStyle(
                               fontFamily: 'Inter',
                               fontWeight: FontWeight.w700,

@@ -107,7 +107,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     text: const TextSpan(
                       children: [
                         TextSpan(
-                          text: 'Life',
+                          text: 'Safe',
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontWeight: FontWeight.w700,
@@ -157,7 +157,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         Text(
                           _isLogin
                               ? 'Sign in to continue protecting your ride'
-                              : 'Join LifePulse to start your safety network',
+                              : 'Join SafePulse to start your safety network',
                           style: TextStyle(
                             fontSize: 14,
                             color: LifePulseColors.onSurfaceVariant.withOpacity(0.6),

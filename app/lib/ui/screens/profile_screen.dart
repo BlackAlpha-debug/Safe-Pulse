@@ -45,7 +45,7 @@ class ProfileScreen extends StatelessWidget {
                 RichText(
                   text: const TextSpan(children: [
                     TextSpan(
-                      text: 'Life',
+                      text: 'Safe',
                       style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w700, fontSize: 22, color: LifePulseColors.primary),
                     ),
                     TextSpan(
@@ -447,7 +447,7 @@ class ProfileScreen extends StatelessWidget {
                     },
                     icon: const Icon(Icons.logout, size: 20),
                     label: const Text(
-                      'Sign Out from LifePulse',
+                      'Sign Out from SafePulse',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,

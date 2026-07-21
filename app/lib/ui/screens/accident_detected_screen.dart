@@ -85,7 +85,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                         Icon(Icons.security, color: LifePulseColors.secondaryContainer, size: 22),
                         const SizedBox(width: 8),
                         const Text(
-                          'LifePulse',
+                          'SafePulse',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w500,
@@ -334,7 +334,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'LifePulse v1.0.0 Critical Response Engine',
+                    'SafePulse v1.0.0 Critical Response Engine',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,

@@ -70,7 +70,7 @@ class SimulatedLockScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Life Pulse Sentinel Active',
+                                'Safe Pulse Sentinel Active',
                                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white),
                               ),
                               SizedBox(height: 2),
