@@ -3,6 +3,7 @@ import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components/qr_code_painter.dart';
 import 'package:roadsos_app/services/medical_id_service.dart';
 import 'package:roadsos_app/ui/app_shell.dart';
+import 'package:roadsos_app/ui/screens/emergency_contacts_screen.dart';
 
 class MedicalIDScreen extends StatefulWidget {
   final bool isReadOnly;
@@ -39,12 +40,13 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
   late TextEditingController _addressController;
   late TextEditingController _hospitalController;
 
-  late TextEditingController _c1NameController;
-  late TextEditingController _c1RelationController;
-  late TextEditingController _c1PhoneController;
-  late TextEditingController _c2NameController;
-  late TextEditingController _c2RelationController;
-  late TextEditingController _c2PhoneController;
+  // Contact controllers only used during first-setup flow
+  TextEditingController? _c1NameController;
+  TextEditingController? _c1RelationController;
+  TextEditingController? _c1PhoneController;
+  TextEditingController? _c2NameController;
+  TextEditingController? _c2RelationController;
+  TextEditingController? _c2PhoneController;
 
   @override
   void initState() {
@@ -78,19 +80,21 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
     _addressController = TextEditingController(text: p.address);
     _hospitalController = TextEditingController(text: p.preferredHospital);
 
-    final c1 = p.contacts.isNotEmpty
-        ? p.contacts[0]
-        : EmergencyContact(name: '', relation: '', phone: '');
-    final c2 = p.contacts.length > 1
-        ? p.contacts[1]
-        : EmergencyContact(name: '', relation: '', phone: '');
+    if (widget.isFirstSetup) {
+      final c1 = p.contacts.isNotEmpty
+          ? p.contacts[0]
+          : EmergencyContact(name: '', relation: '', phone: '');
+      final c2 = p.contacts.length > 1
+          ? p.contacts[1]
+          : EmergencyContact(name: '', relation: '', phone: '');
 
-    _c1NameController = TextEditingController(text: c1.name);
-    _c1RelationController = TextEditingController(text: c1.relation);
-    _c1PhoneController = TextEditingController(text: c1.phone);
-    _c2NameController = TextEditingController(text: c2.name);
-    _c2RelationController = TextEditingController(text: c2.relation);
-    _c2PhoneController = TextEditingController(text: c2.phone);
+      _c1NameController = TextEditingController(text: c1.name);
+      _c1RelationController = TextEditingController(text: c1.relation);
+      _c1PhoneController = TextEditingController(text: c1.phone);
+      _c2NameController = TextEditingController(text: c2.name);
+      _c2RelationController = TextEditingController(text: c2.relation);
+      _c2PhoneController = TextEditingController(text: c2.phone);
+    }
   }
 
   void _disposeControllers() {
@@ -98,15 +102,34 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
       _nameController, _ageController, _genderController, _bloodController,
       _conditionsController, _allergiesController, _medicationsController,
       _addressController, _hospitalController,
-      _c1NameController, _c1RelationController, _c1PhoneController,
-      _c2NameController, _c2RelationController, _c2PhoneController,
     ]) {
       c.dispose();
     }
+    _c1NameController?.dispose();
+    _c1RelationController?.dispose();
+    _c1PhoneController?.dispose();
+    _c2NameController?.dispose();
+    _c2RelationController?.dispose();
+    _c2PhoneController?.dispose();
   }
 
   void _saveForm() {
     if (_formKey.currentState!.validate()) {
+      final contacts = widget.isFirstSetup
+          ? [
+              EmergencyContact(
+                name: _c1NameController!.text.trim(),
+                relation: _c1RelationController!.text.trim(),
+                phone: _c1PhoneController!.text.trim(),
+              ),
+              EmergencyContact(
+                name: _c2NameController!.text.trim(),
+                relation: _c2RelationController!.text.trim(),
+                phone: _c2PhoneController!.text.trim(),
+              ),
+            ]
+          : _service.profile.contacts;
+
       final updated = MedicalIDModel(
         fullName: _nameController.text.trim(),
         age: int.tryParse(_ageController.text.trim()) ?? 24,
@@ -117,18 +140,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
         medications: _medicationsController.text.trim(),
         address: _addressController.text.trim(),
         preferredHospital: _hospitalController.text.trim(),
-        contacts: [
-          EmergencyContact(
-            name: _c1NameController.text.trim(),
-            relation: _c1RelationController.text.trim(),
-            phone: _c1PhoneController.text.trim(),
-          ),
-          EmergencyContact(
-            name: _c2NameController.text.trim(),
-            relation: _c2RelationController.text.trim(),
-            phone: _c2PhoneController.text.trim(),
-          ),
-        ],
+        contacts: contacts,
       );
 
       _service.updateProfile(updated);
@@ -304,10 +316,60 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           ),
           const SizedBox(height: 24),
 
-          // ── Section: Emergency Contacts ───────────────────
-          _sectionLabel('EMERGENCY CONTACTS', LifePulseColors.rescueTeal),
-          const SizedBox(height: 10),
-          _buildContactsCard(profile),
+          // ── Emergency Contacts Link ───────────────────────
+          if (!widget.isReadOnly)
+            GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const EmergencyContactsScreen()),
+              ),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF111828),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: LifePulseColors.rescueTeal.withValues(alpha: 0.15)),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: LifePulseColors.tealDim,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.contacts_rounded,
+                          color: LifePulseColors.rescueTeal, size: 18),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Emergency Contacts',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                          Text(
+                            '${profile.contacts.length} contact${profile.contacts.length == 1 ? '' : 's'} saved',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.white.withValues(alpha: 0.4),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded,
+                        color: LifePulseColors.rescueTeal, size: 22),
+                  ],
+                ),
+              ),
+            ),
           const SizedBox(height: 24),
 
           // ── Section: Paramedic QR Card ────────────────────
@@ -469,79 +531,6 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  // ── Emergency Contacts Card ──────────────────────────
-  Widget _buildContactsCard(MedicalIDModel profile) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF111828),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-      ),
-      child: Column(
-        children: List.generate(profile.contacts.length, (index) {
-          final contact = profile.contacts[index];
-          final isLast = index == profile.contacts.length - 1;
-          return Column(
-            children: [
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                leading: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: LifePulseColors.rescueTeal.withValues(alpha: 0.12),
-                    border: Border.all(color: LifePulseColors.rescueTeal.withValues(alpha: 0.3)),
-                  ),
-                  child: const Icon(
-                    Icons.person_rounded,
-                    color: LifePulseColors.rescueTeal,
-                    size: 20,
-                  ),
-                ),
-                title: Text(
-                  contact.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    fontSize: 14,
-                  ),
-                ),
-                subtitle: Text(
-                  '${contact.relation}  ·  ${contact.phone}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.45),
-                  ),
-                ),
-                trailing: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: LifePulseColors.rescueTeal.withValues(alpha: 0.12),
-                  ),
-                  child: const Icon(
-                    Icons.call_rounded,
-                    color: LifePulseColors.rescueTeal,
-                    size: 18,
-                  ),
-                ),
-              ),
-              if (!isLast)
-                Divider(
-                  height: 1,
-                  color: Colors.white.withValues(alpha: 0.06),
-                  indent: 72,
-                  endIndent: 16,
-                ),
-            ],
-          );
-        }),
       ),
     );
   }
@@ -811,14 +800,16 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
               Icons.local_hospital_outlined),
           const SizedBox(height: 20),
 
-          _editorSectionHeader('EMERGENCY CONTACTS', Icons.contacts_outlined,
-              LifePulseColors.warning),
-          const SizedBox(height: 12),
-          _buildContactBlock(
-              'Contact 1', _c1NameController, _c1RelationController, _c1PhoneController),
-          const SizedBox(height: 12),
-          _buildContactBlock(
-              'Contact 2', _c2NameController, _c2RelationController, _c2PhoneController),
+          if (widget.isFirstSetup) ...[
+            _editorSectionHeader('EMERGENCY CONTACTS', Icons.contacts_outlined,
+                LifePulseColors.warning),
+            const SizedBox(height: 12),
+            _buildContactBlock(
+                'Contact 1', _c1NameController!, _c1RelationController!, _c1PhoneController!),
+            const SizedBox(height: 12),
+            _buildContactBlock(
+                'Contact 2', _c2NameController!, _c2RelationController!, _c2PhoneController!),
+          ],
           const SizedBox(height: 28),
 
           // Save button

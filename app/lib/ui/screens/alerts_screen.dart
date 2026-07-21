@@ -12,7 +12,10 @@ class AlertsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: LifePulseColors.background,
       appBar: AppBar(
-        title: const Text('Alerts'),
+        title: const Text(
+          'Alerts',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+        ),
         centerTitle: true,
         backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
       ),
@@ -22,9 +25,7 @@ class AlertsScreen extends StatelessWidget {
 
   Widget _buildAlertsList() {
     final uid = AuthService().uid;
-    if (uid == null) {
-      return _buildEmptyState();
-    }
+    if (uid == null) return _buildEmptyState();
 
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
@@ -43,9 +44,7 @@ class AlertsScreen extends StatelessWidget {
         }
 
         final docs = snapshot.data?.docs ?? [];
-        if (docs.isEmpty) {
-          return _buildEmptyState();
-        }
+        if (docs.isEmpty) return _buildEmptyState();
 
         return ListView.separated(
           padding: const EdgeInsets.all(20),
@@ -65,17 +64,25 @@ class AlertsScreen extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.notifications_none,
-            size: 64,
-            color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.3),
+          Container(
+            width: 80,
+            height: 80,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: LifePulseColors.surfaceContainerHigh,
+            ),
+            child: Icon(
+              Icons.notifications_none_rounded,
+              size: 40,
+              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.3),
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           const Text(
             'No alerts yet',
             style: TextStyle(
               fontSize: 20,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w700,
               color: LifePulseColors.primary,
             ),
           ),
@@ -84,7 +91,7 @@ class AlertsScreen extends StatelessWidget {
             'When incidents are detected, they will appear here',
             style: TextStyle(
               fontSize: 14,
-              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
             ),
           ),
         ],
@@ -92,121 +99,289 @@ class AlertsScreen extends StatelessWidget {
     );
   }
 
+  Color _severityColor(String severity) {
+    switch (severity) {
+      case 'CRITICAL':
+      case 'HIGH':
+        return LifePulseColors.critical;
+      case 'MEDIUM':
+        return LifePulseColors.warning;
+      default:
+        return LifePulseColors.success;
+    }
+  }
+
+  Color _severityDimColor(String severity) {
+    switch (severity) {
+      case 'CRITICAL':
+      case 'HIGH':
+        return LifePulseColors.redDim;
+      case 'MEDIUM':
+        return LifePulseColors.amberDim;
+      default:
+        return LifePulseColors.tealDim;
+    }
+  }
+
+  Color _statusColor(String status) {
+    switch (status) {
+      case 'RESOLVED':
+        return LifePulseColors.success;
+      case 'CRITICAL':
+        return LifePulseColors.critical;
+      default:
+        return LifePulseColors.warning;
+    }
+  }
+
+  Color _statusDimColor(String status) {
+    switch (status) {
+      case 'RESOLVED':
+        return LifePulseColors.tealDim;
+      case 'CRITICAL':
+        return LifePulseColors.redDim;
+      default:
+        return LifePulseColors.amberDim;
+    }
+  }
+
+  String _timeAgo(DateTime dt) {
+    final diff = DateTime.now().difference(dt);
+    if (diff.inDays > 30) return '${(diff.inDays / 30).floor()}mo ago';
+    if (diff.inDays > 0) return '${diff.inDays}d ago';
+    if (diff.inHours > 0) return '${diff.inHours}h ago';
+    if (diff.inMinutes > 0) return '${diff.inMinutes}m ago';
+    return 'Just now';
+  }
+
   Widget _buildAlertCard(Map<String, dynamic> data) {
     final severity = data['severity'] as String? ?? 'LOW';
     final status = data['status'] as String? ?? 'ACTIVE';
     final lat = data['latitude'] as double? ?? 0.0;
     final lng = data['longitude'] as double? ?? 0.0;
+    final confidence = data['confidence'] as double? ?? 0.0;
+    final plusCode = data['plusCode'] as String? ?? '';
     final timestamp = data['timestamp'] as Timestamp?;
-    final isCritical = severity == 'CRITICAL' || severity == 'HIGH';
-    final dotColor = isCritical ? LifePulseColors.secondaryContainer : LifePulseColors.warning;
+
+    final sevColor = _severityColor(severity);
+    final sevDimColor = _severityDimColor(severity);
+    final statColor = _statusColor(status);
+    final statDimColor = _statusDimColor(status);
 
     String timeStr = '';
+    String agoStr = '';
     if (timestamp != null) {
       final dt = timestamp.toDate();
-      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const months = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      ];
       final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
       final ampm = dt.hour >= 12 ? 'PM' : 'AM';
-      timeStr = '${months[dt.month - 1]} ${dt.day}, ${dt.year} -- $hour:${dt.minute.toString().padLeft(2, '0')} $ampm';
+      timeStr =
+          '${months[dt.month - 1]} ${dt.day}, ${dt.year} · $hour:${dt.minute.toString().padLeft(2, '0')} $ampm';
+      agoStr = _timeAgo(dt);
     }
+
+    final locationStr = plusCode.isNotEmpty
+        ? plusCode
+        : '${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}';
 
     return GlassCard(
       borderRadius: 16,
-      borderColor: dotColor.withValues(alpha: 0.2),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: dotColor.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  isCritical ? Icons.warning : Icons.info_outline,
-                  color: dotColor,
-                  size: 20,
+      borderColor: sevColor.withValues(alpha: 0.15),
+      padding: EdgeInsets.zero,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              width: 4,
+              decoration: BoxDecoration(
+                color: sevColor,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(16),
+                  bottomLeft: Radius.circular(16),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Accident Detected',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: LifePulseColors.primary,
-                      ),
-                    ),
-                    if (timeStr.isNotEmpty)
-                      Text(
-                        timeStr,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                    Row(
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: sevDimColor,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: sevColor.withValues(alpha: 0.3)),
+                          ),
+                          child: Icon(
+                            severity == 'CRITICAL' || severity == 'HIGH'
+                                ? Icons.warning_rounded
+                                : severity == 'MEDIUM'
+                                    ? Icons.error_outline_rounded
+                                    : Icons.info_outline_rounded,
+                            color: sevColor,
+                            size: 22,
+                          ),
                         ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Accident Detected',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: LifePulseColors.primary,
+                                ),
+                              ),
+                              if (timeStr.isNotEmpty)
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        timeStr,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: LifePulseColors.onSurfaceVariant
+                                              .withValues(alpha: 0.5),
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    if (agoStr.isNotEmpty) ...[
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        agoStr,
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          color: LifePulseColors.onSurfaceVariant
+                                              .withValues(alpha: 0.4),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: statDimColor,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                                color: statColor.withValues(alpha: 0.3)),
+                          ),
+                          child: Text(
+                            status,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: statColor,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Divider(
+                        height: 1,
+                        color:
+                            LifePulseColors.outlineVariant.withValues(alpha: 0.2)),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Icon(Icons.location_on_outlined,
+                            size: 14,
+                            color: LifePulseColors.onSurfaceVariant
+                                .withValues(alpha: 0.5)),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            locationStr,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: LifePulseColors.onSurfaceVariant
+                                  .withValues(alpha: 0.7),
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: sevDimColor,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                                color: sevColor.withValues(alpha: 0.25)),
+                          ),
+                          child: Text(
+                            severity,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: sevColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (confidence > 0) ...[
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Icon(Icons.speed_rounded,
+                              size: 14,
+                              color: LifePulseColors.onSurfaceVariant
+                                  .withValues(alpha: 0.5)),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Confidence: ${(confidence * 100).toStringAsFixed(0)}%',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: LifePulseColors.onSurfaceVariant
+                                  .withValues(alpha: 0.6),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: confidence,
+                                minHeight: 4,
+                                backgroundColor: LifePulseColors
+                                    .surfaceContainerHigh,
+                                valueColor: AlwaysStoppedAnimation(sevColor),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
+                    ],
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: dotColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  status,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: dotColor,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Divider(height: 1, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2)),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Icon(Icons.location_on_outlined, size: 14, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5)),
-              const SizedBox(width: 6),
-              Text(
-                '${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
-                ),
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: dotColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  severity,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: dotColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

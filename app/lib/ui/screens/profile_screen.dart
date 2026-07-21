@@ -3,8 +3,10 @@ import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/ui/screens/medical_id_screen.dart';
 import 'package:roadsos_app/ui/screens/incidents_screen.dart';
+import 'package:roadsos_app/ui/screens/emergency_contacts_screen.dart';
 import 'package:roadsos_app/services/auth_service.dart';
 import 'package:roadsos_app/services/medical_id_service.dart';
+import 'package:roadsos_app/utils/call_utils.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -283,7 +285,7 @@ class ProfileScreen extends StatelessWidget {
                   trailing: IconButton(
                     onPressed: () => Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const MedicalIDScreen(isReadOnly: false)),
+                      MaterialPageRoute(builder: (_) => const EmergencyContactsScreen()),
                     ),
                     icon: const Icon(Icons.add, color: LifePulseColors.primary),
                     padding: EdgeInsets.zero,
@@ -345,8 +347,8 @@ class ProfileScreen extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          onPressed: () {},
-                          icon: const Icon(Icons.call, color: LifePulseColors.onSurfaceVariant, size: 22),
+                          onPressed: () => launchCall(contact.phone),
+                          icon: const Icon(Icons.call, color: LifePulseColors.tertiaryFixedDim, size: 22),
                         ),
                       ],
                     ),
