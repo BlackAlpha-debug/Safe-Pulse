@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'language.dart';
 
 class GlassCard extends StatelessWidget {
   final Widget child;
@@ -98,8 +99,8 @@ class CountdownRing extends StatelessWidget {
                 letterSpacing: -3,
               ),
             ),
-            const Text(
-              'SECONDS LEFT',
+            Text(
+              S.get('comp_secondsLeft'),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,

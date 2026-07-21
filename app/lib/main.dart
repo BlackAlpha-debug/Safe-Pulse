@@ -9,6 +9,7 @@ import 'package:roadsos_app/accident_detection/engine_builder.dart';
 import 'package:roadsos_app/accident_detection/engine/detection_engine.dart';
 import 'package:roadsos_app/emergency_handling/emergency_service.dart';
 import 'package:roadsos_app/services/medical_id_service.dart';
+import 'package:roadsos_app/ui/language.dart';
 
 late final DetectionEngine globalDetectionEngine;
 late final EmergencyService globalEmergencyService;
@@ -89,7 +90,15 @@ class _ProfileGateState extends State<_ProfileGate> {
   @override
   void initState() {
     super.initState();
-    _loadFuture = MedicalIDService().loadProfile();
+    _loadFuture = _loadProfileAndLanguage();
+  }
+
+  Future<void> _loadProfileAndLanguage() async {
+    await MedicalIDService().loadProfile();
+    final savedLang = MedicalIDService().profile.language;
+    if (savedLang == 'ur' || savedLang == 'en') {
+      languageNotifier.value = savedLang;
+    }
   }
 
   @override

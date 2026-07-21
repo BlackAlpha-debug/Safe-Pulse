@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
+import 'package:roadsos_app/ui/language.dart';
 import 'package:roadsos_app/main.dart';
 
 class AlertSentScreen extends StatelessWidget {
@@ -17,7 +18,7 @@ class AlertSentScreen extends StatelessWidget {
             globalEmergencyService.cancelEmergency();
           },
         ),
-        title: const Text('Alert Sent'),
+        title: Text(S.get('alertSent_title')),
         centerTitle: true,
         backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
       ),
@@ -46,9 +47,9 @@ class AlertSentScreen extends StatelessWidget {
               child: const Icon(Icons.check, color: Color(0xFF002107), size: 32),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'Help is on the way!',
-              style: TextStyle(
+            Text(
+              S.get('alertSent_helpOnWay'),
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w600,
                 color: LifePulseColors.tertiaryContainer,
@@ -56,7 +57,7 @@ class AlertSentScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Your location and alert have been shared\nwith emergency contacts and nearby helpers.',
+              S.get('alertSent_locationShared'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -71,11 +72,11 @@ class AlertSentScreen extends StatelessWidget {
               padding: EdgeInsets.zero,
               child: Column(
                 children: [
-                  _buildStatusRow(Icons.people_outline, 'Emergency Contacts', '3 Notified'),
+                  _buildStatusRow(Icons.people_outline, S.get('alertSent_emergencyContacts'), S.get('alertSent_notified3')),
                   Divider(height: 1, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2), indent: 56),
-                  _buildStatusRow(Icons.volunteer_activism_outlined, 'Nearby Helpers', '12 Notified'),
+                  _buildStatusRow(Icons.volunteer_activism_outlined, S.get('alertSent_nearbyHelpers'), S.get('alertSent_notified12')),
                   Divider(height: 1, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2), indent: 56),
-                  _buildStatusRow(Icons.location_on_outlined, 'Live Location', 'Sharing Active'),
+                  _buildStatusRow(Icons.location_on_outlined, S.get('alertSent_liveLocation'), S.get('alertSent_sharingActive')),
                 ],
               ),
             ),
@@ -98,9 +99,9 @@ class AlertSentScreen extends StatelessWidget {
                       child: const Icon(Icons.share_location, color: LifePulseColors.tertiaryContainer, size: 14),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
-                      'Sharing Live Location',
-                      style: TextStyle(
+                    Text(
+                      S.get('alertSent_sharingLive'),
+                      style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                         color: LifePulseColors.primary,
@@ -112,9 +113,9 @@ class AlertSentScreen extends StatelessWidget {
                   children: [
                     const StatusDotLive(color: LifePulseColors.tertiaryContainer, size: 6),
                     const SizedBox(width: 4),
-                    const Text(
-                      'Live',
-                      style: TextStyle(
+                    Text(
+                      S.get('alertSent_live'),
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: LifePulseColors.tertiaryContainer,
@@ -139,15 +140,15 @@ class AlertSentScreen extends StatelessWidget {
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: const Text('Rescue link shared with contacts.'),
+                      content: Text(S.get('alertSent_linkShared')),
                       backgroundColor: LifePulseColors.tertiaryContainer,
                     ),
                   );
                 },
                 icon: const Icon(Icons.ios_share, size: 18),
-                label: const Text(
-                  'Share Location',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                label: Text(
+                  S.get('alertSent_shareLocation'),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
               ),
             ),

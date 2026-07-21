@@ -20,7 +20,8 @@ class MlValidator {
 
   Future<void> init() async {
     try {
-      _interpreter = await Interpreter.fromAsset('accident_model.tflite');
+      final modelData = await rootBundle.load('assets/accident_model.tflite');
+      _interpreter = Interpreter.fromBuffer(modelData.buffer.asUint8List());
 
       final jsonStr = await rootBundle.loadString('assets/scaler_params.json');
       final params = json.decode(jsonStr) as Map<String, dynamic>;
@@ -32,7 +33,7 @@ class MlValidator {
       }
 
       _initialized = true;
-      print('[MlValidator] Initialized (model loaded)');
+      print('[MlValidator] Initialized (model loaded, ${modelData.lengthInBytes} bytes)');
     } catch (e) {
       print('[MlValidator] Init failed: $e');
       _initialized = false;

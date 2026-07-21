@@ -6,6 +6,7 @@ import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/helper_network/location_index_service.dart';
 import 'package:roadsos_app/services/auth_service.dart';
 import 'package:roadsos_app/ui/shared_app_bar.dart';
+import 'package:roadsos_app/ui/language.dart';
 
 class VolunteerScreen extends StatefulWidget {
   const VolunteerScreen({super.key});
@@ -114,8 +115,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(_isAvailable
-              ? 'Volunteer Network Active'
-              : 'Volunteer Mode Off Duty'),
+              ? S.get('vol_networkActive')
+              : S.get('vol_offDuty')),
           backgroundColor: _isAvailable
               ? LifePulseColors.tertiaryContainer.withValues(alpha: 0.85)
               : LifePulseColors.surfaceContainerHigh,
@@ -238,7 +239,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            _isAvailable ? 'ONLINE' : 'OFFLINE',
+                            _isAvailable ? S.get('vol_online') : S.get('vol_offline'),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
@@ -251,7 +252,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      _isAvailable ? 'Available to Help' : 'Off Duty',
+                      _isAvailable ? S.get('vol_availableToHelp') : S.get('vol_offDutyStatus'),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
@@ -261,8 +262,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     const SizedBox(height: 4),
                     Text(
                       _isAvailable
-                          ? 'Monitoring for nearby crash alerts'
-                          : 'Enable to join the SafePulse responder network',
+                          ? S.get('vol_monitoringAlerts')
+                          : S.get('vol_enableToJoin'),
                       style: TextStyle(
                         fontSize: 13,
                         color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
@@ -282,8 +283,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Responder Status',
+                    Text(
+                      S.get('vol_responderStatus'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -293,8 +294,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     const SizedBox(height: 2),
                     Text(
                       _isAvailable
-                          ? 'You will receive real-time crash alerts'
-                          : 'Toggle to start accepting dispatches',
+                          ? S.get('vol_receiveAlerts')
+                          : S.get('vol_toggleDispatches'),
                       style: TextStyle(
                         fontSize: 12,
                         color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
@@ -328,7 +329,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 12),
           child: Text(
-            'YOUR IMPACT',
+            S.get('vol_yourImpact'),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -339,11 +340,11 @@ class _VolunteerScreenState extends State<VolunteerScreen>
         ),
         Row(
           children: [
-            Expanded(child: _buildStatCard('Lives\nAssisted', '$_livesAssisted', Icons.favorite, LifePulseColors.secondaryContainer)),
+            Expanded(child: _buildStatCard(S.get('vol_livesAssisted'), '$_livesAssisted', Icons.favorite, LifePulseColors.secondaryContainer)),
             const SizedBox(width: 10),
-            Expanded(child: _buildStatCard('Response\nRating', '$_rating', Icons.star, LifePulseColors.warning)),
+            Expanded(child: _buildStatCard(S.get('vol_responseRating'), '$_rating', Icons.star, LifePulseColors.warning)),
             const SizedBox(width: 10),
-            Expanded(child: _buildStatCard('Total\nDispatches', '$_totalDispatches', Icons.bolt, LifePulseColors.volunteerPurple)),
+            Expanded(child: _buildStatCard(S.get('vol_totalDispatches'), '$_totalDispatches', Icons.bolt, LifePulseColors.volunteerPurple)),
           ],
         ),
         const SizedBox(height: 10),
@@ -367,7 +368,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'HELPERS ONLINE NEARBY',
+                      S.get('vol_helpersOnline'),
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
@@ -377,7 +378,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '$_nearbyHelpers responders active',
+                      '$_nearbyHelpers ${S.get('vol_respondersActive')}',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -451,10 +452,10 @@ class _VolunteerScreenState extends State<VolunteerScreen>
   }
 
   Widget _buildHowItWorks() {
-    const steps = [
-      ('Go Online', 'Enable responder status', Icons.toggle_on, Color(0xFF53E16F)),
-      ('Receive Alert', 'Get crash location instantly', Icons.notifications_active, Color(0xFFF59E0B)),
-      ('Navigate & Help', 'Arrive and assist the victim', Icons.navigation, Color(0xFF8B5CF6)),
+    final steps = [
+      (S.get('vol_goOnline'), S.get('vol_enableResponder'), Icons.toggle_on, const Color(0xFF53E16F)),
+      (S.get('vol_receiveAlert'), S.get('vol_getCrashLocation'), Icons.notifications_active, const Color(0xFFF59E0B)),
+      (S.get('vol_navigateHelp'), S.get('vol_arriveAssist'), Icons.navigation, const Color(0xFF8B5CF6)),
     ];
 
     return GlassCard(
@@ -472,7 +473,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                   Icon(Icons.info_outline, size: 16, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5)),
                   const SizedBox(width: 8),
                   Text(
-                    'HOW IT WORKS',
+                    S.get('vol_howItWorks'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -579,7 +580,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                       Icon(Icons.history, size: 16, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5)),
                       const SizedBox(width: 8),
                       Text(
-                        'INCIDENT HISTORY',
+                        S.get('vol_incidentHistory'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -621,7 +622,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                         Padding(
                           padding: const EdgeInsets.all(16),
                           child: Text(
-                            'No incidents recorded',
+                            S.get('vol_noIncidents'),
                             style: TextStyle(
                               fontSize: 14,
                               color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
@@ -660,9 +661,9 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        const Text('Accident Detected', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: LifePulseColors.primary)),
+                                        Text(S.get('vol_accidentDetected'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: LifePulseColors.primary)),
                                         const SizedBox(height: 2),
-                                        Text('$severity impact', style: TextStyle(fontSize: 12, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5))),
+                                        Text('$severity ${S.get('vol_impact')}', style: TextStyle(fontSize: 12, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5))),
                                       ],
                                     ),
                                   ),
@@ -708,7 +709,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               const StatusDotLive(color: LifePulseColors.secondaryContainer),
               const SizedBox(width: 8),
               Text(
-                'ACTIVE DISPATCH  --  $_missionStatus',
+                '${S.get('vol_activeDispatch')}  --  $_missionStatus',
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -744,7 +745,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: () => setState(() => _missionStatus = 'ON_SCENE'),
-                  child: const Text('Mark On Scene', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                  child: Text(S.get('vol_markOnScene'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                 ),
               ),
               const SizedBox(width: 10),
@@ -761,12 +762,12 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     setState(() => _hasActiveMission = false);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: const Text('Mission completed'),
+                        content: Text(S.get('vol_missionCompleted')),
                         backgroundColor: LifePulseColors.tertiaryContainer,
                       ),
                     );
                   },
-                  child: const Text('Complete', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                  child: Text(S.get('vol_complete'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                 ),
               ),
             ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:roadsos_app/ui/theme.dart';
+import 'package:roadsos_app/ui/language.dart';
 import 'package:roadsos_app/ui/components/qr_code_painter.dart';
 import 'package:roadsos_app/services/medical_id_service.dart';
 import 'package:roadsos_app/ui/app_shell.dart';
@@ -160,8 +161,8 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Medical ID saved.', style: TextStyle(fontWeight: FontWeight.bold)),
+        SnackBar(
+          content: Text(S.get('medical_saved'), style: const TextStyle(fontWeight: FontWeight.bold)),
           backgroundColor: LifePulseColors.rescueTeal,
         ),
       );
@@ -189,10 +190,10 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                   ),
             title: Text(
               widget.isFirstSetup
-                  ? 'Complete Your Profile'
+                  ? S.get('medical_completeProfile')
                   : widget.isReadOnly
-                      ? 'MEDICAL ID EMERGENCY CARD'
-                      : 'Medical ID',
+                      ? S.get('medical_emergencyCard')
+                      : S.get('medical_title'),
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
@@ -218,7 +219,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                     },
                     icon: Icon(_isEditing ? Icons.close : Icons.edit_rounded, size: 16),
                     label: Text(
-                      _isEditing ? 'Cancel' : 'Edit',
+                      _isEditing ? S.get('medical_cancel') : S.get('medical_edit'),
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                   ),
@@ -264,53 +265,53 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           const SizedBox(height: 20),
 
           // ── Section: Critical Data ────────────────────────
-          _sectionLabel('CRITICAL EMERGENCY DATA', LifePulseColors.critical),
+          _sectionLabel(S.get('medical_criticalData'), LifePulseColors.critical),
           const SizedBox(height: 10),
 
           _buildInfoCard(
             icon: Icons.bloodtype_rounded,
-            label: 'BLOOD GROUP',
+            label: S.get('medical_bloodGroup'),
             value: profile.bloodGroup,
             accentColor: LifePulseColors.critical,
           ),
           const SizedBox(height: 10),
           _buildInfoCard(
             icon: Icons.warning_amber_rounded,
-            label: 'ALLERGIES',
+            label: S.get('medical_allergies'),
             value: profile.allergies.isNotEmpty
                 ? profile.allergies
-                : 'No Known Allergies',
+                : S.get('medical_noAllergies'),
             accentColor: LifePulseColors.warning,
           ),
           const SizedBox(height: 10),
           _buildInfoCard(
             icon: Icons.healing_rounded,
-            label: 'MEDICAL CONDITIONS',
+            label: S.get('medical_conditions'),
             value: profile.conditions.isNotEmpty
                 ? profile.conditions
-                : 'No Chronic Conditions',
+                : S.get('medical_noConditions'),
             accentColor: LifePulseColors.rescueTeal,
           ),
           const SizedBox(height: 10),
           _buildInfoCard(
             icon: Icons.medication_liquid_rounded,
-            label: 'ACTIVE MEDICATIONS',
+            label: S.get('medical_medications'),
             value: profile.medications.isNotEmpty
                 ? profile.medications
-                : 'No Active Medications',
+                : S.get('medical_noMedications'),
             accentColor: LifePulseColors.volunteerPurple,
           ),
           const SizedBox(height: 10),
           _buildInfoCard(
             icon: Icons.local_hospital_rounded,
-            label: 'PREFERRED HOSPITAL',
+            label: S.get('medical_hospital'),
             value: profile.preferredHospital,
             accentColor: const Color(0xFF38BDF8),
           ),
           const SizedBox(height: 10),
           _buildInfoCard(
             icon: Icons.home_rounded,
-            label: 'HOME ADDRESS',
+            label: S.get('medical_address'),
             value: profile.address,
             accentColor: Colors.white38,
           ),
@@ -346,16 +347,16 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Emergency Contacts',
-                            style: TextStyle(
+                          Text(
+                            S.get('medical_emergencyContacts'),
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
                             ),
                           ),
                           Text(
-                            '${profile.contacts.length} contact${profile.contacts.length == 1 ? '' : 's'} saved',
+                            '${profile.contacts.length} ${profile.contacts.length == 1 ? S.get('medical_contact') : S.get('medical_contacts')} ${S.get('medical_saved2')}',
                             style: TextStyle(
                               fontSize: 11,
                               color: Colors.white.withValues(alpha: 0.4),
@@ -373,7 +374,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           const SizedBox(height: 24),
 
           // ── Section: Paramedic QR Card ────────────────────
-          _sectionLabel('PARAMEDIC SCAN QR', LifePulseColors.volunteerPurple),
+          _sectionLabel(S.get('medical_paramedicScan'), LifePulseColors.volunteerPurple),
           const SizedBox(height: 10),
           _buildQrSection(qrPayload),
           const SizedBox(height: 40),
@@ -458,9 +459,9 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                         ),
                       ),
                       const SizedBox(width: 6),
-                      const Text(
-                        'Medical ID Active',
-                        style: TextStyle(
+                      Text(
+                        S.get('medical_idActive'),
+                        style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           color: LifePulseColors.critical,
@@ -562,23 +563,23 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'EMERGENCY QR CODE',
-                      style: TextStyle(
+                      S.get('medical_emergencyQr'),
+                      style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                         color: Colors.white,
                         letterSpacing: 0.8,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      'Scan to access medical data instantly',
-                      style: TextStyle(
+                      S.get('medical_scanAccess'),
+                      style: const TextStyle(
                         fontSize: 10,
                         color: Color(0xFF7B8DB0),
                       ),
@@ -600,7 +601,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        _qrExpanded ? 'Hide' : 'Show',
+                        _qrExpanded ? S.get('medical_hide') : S.get('medical_show'),
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -665,7 +666,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'Responders can scan this to access your\nmedical profile instantly.',
+                      S.get('medical_scanInfo'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 10,
@@ -682,14 +683,14 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                   runSpacing: 6,
                   alignment: WrapAlignment.center,
                   children: [
-                    _buildDataChip('Blood: ${_service.profile.bloodGroup}',
+                    _buildDataChip('${S.get('medical_blood')} ${_service.profile.bloodGroup}',
                         LifePulseColors.critical),
                     _buildDataChip(
-                        'Allergies included', LifePulseColors.warning),
+                        S.get('medical_allergiesIncluded'), LifePulseColors.warning),
                     _buildDataChip(
-                        'Meds included', LifePulseColors.volunteerPurple),
+                        S.get('medical_medsIncluded'), LifePulseColors.volunteerPurple),
                     _buildDataChip(
-                        '${_service.profile.contacts.length} Contacts',
+                        '${_service.profile.contacts.length} ${S.get('medical_contactsLabel')}',
                         LifePulseColors.rescueTeal),
                   ],
                 ),
@@ -757,58 +758,58 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         children: [
-          _editorSectionHeader('PERSONAL IDENTIFICATION', Icons.person_rounded,
+          _editorSectionHeader(S.get('medical_personalId'), Icons.person_rounded,
               LifePulseColors.rescueTeal),
           const SizedBox(height: 12),
-          _buildField('Full Name', _nameController, Icons.badge_outlined),
+          _buildField(S.get('medical_fullName'), _nameController, Icons.badge_outlined),
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
-                  child: _buildField('Age', _ageController,
+                  child: _buildField(S.get('medical_age'), _ageController,
                       Icons.cake_outlined, isNumeric: true)),
               const SizedBox(width: 10),
               Expanded(
                   child: _buildField(
-                      'Gender', _genderController, Icons.wc_outlined)),
+                      S.get('medical_gender'), _genderController, Icons.wc_outlined)),
             ],
           ),
           const SizedBox(height: 20),
 
-          _editorSectionHeader('CLINICAL TELEMETRY', Icons.biotech_outlined,
+          _editorSectionHeader(S.get('medical_clinicalTelemetry'), Icons.biotech_outlined,
               LifePulseColors.critical),
           const SizedBox(height: 12),
           _buildField(
-              'Blood Group', _bloodController, Icons.bloodtype_outlined),
+              S.get('medical_bloodGroupField'), _bloodController, Icons.bloodtype_outlined),
           const SizedBox(height: 10),
-          _buildField('Medical Conditions', _conditionsController,
+          _buildField(S.get('medical_conditionsField'), _conditionsController,
               Icons.healing_outlined,
               maxLines: 2),
           const SizedBox(height: 10),
           _buildField(
-              'Known Allergies', _allergiesController, Icons.warning_outlined,
+              S.get('medical_allergiesField'), _allergiesController, Icons.warning_outlined,
               maxLines: 2),
           const SizedBox(height: 10),
-          _buildField('Active Medications', _medicationsController,
+          _buildField(S.get('medical_medicationsField'), _medicationsController,
               Icons.medication_outlined,
               maxLines: 2),
           const SizedBox(height: 10),
-          _buildField('Home Address', _addressController, Icons.home_outlined,
+          _buildField(S.get('medical_addressField'), _addressController, Icons.home_outlined,
               maxLines: 2),
           const SizedBox(height: 10),
-          _buildField('Preferred Hospital', _hospitalController,
+          _buildField(S.get('medical_hospitalField'), _hospitalController,
               Icons.local_hospital_outlined),
           const SizedBox(height: 20),
 
           if (widget.isFirstSetup) ...[
-            _editorSectionHeader('EMERGENCY CONTACTS', Icons.contacts_outlined,
+            _editorSectionHeader(S.get('medical_emergencyContactsSection'), Icons.contacts_outlined,
                 LifePulseColors.warning),
             const SizedBox(height: 12),
             _buildContactBlock(
-                'Contact 1', _c1NameController!, _c1RelationController!, _c1PhoneController!),
+                '${S.get('medical_contactN')} 1', _c1NameController!, _c1RelationController!, _c1PhoneController!),
             const SizedBox(height: 12),
             _buildContactBlock(
-                'Contact 2', _c2NameController!, _c2RelationController!, _c2PhoneController!),
+                '${S.get('medical_contactN')} 2', _c2NameController!, _c2RelationController!, _c2PhoneController!),
           ],
           const SizedBox(height: 28),
 
@@ -825,7 +826,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
               ),
               onPressed: _saveForm,
               child: Text(
-                widget.isFirstSetup ? 'COMPLETE SETUP' : 'SAVE MEDICAL PROFILE',
+                widget.isFirstSetup ? S.get('medical_completeSetup') : S.get('medical_saveProfile'),
                 style: const TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 14,
@@ -894,7 +895,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
         ),
       ),
       validator: (v) =>
-          (v == null || v.trim().isEmpty) ? 'Required field' : null,
+          (v == null || v.trim().isEmpty) ? S.get('medical_required') : null,
     );
   }
 
@@ -923,16 +924,16 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
             ),
           ),
           const SizedBox(height: 10),
-          _buildField('Full Name', nameC, Icons.person_outline),
+          _buildField(S.get('medical_fullName'), nameC, Icons.person_outline),
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
-                  child: _buildField('Relation', relationC, Icons.people_outline)),
+                  child: _buildField(S.get('contacts_relation'), relationC, Icons.people_outline)),
               const SizedBox(width: 10),
               Expanded(
                   child: _buildField(
-                      'Phone', phoneC, Icons.phone_outlined,
+                      S.get('contacts_phone'), phoneC, Icons.phone_outlined,
                       isNumeric: false)),
             ],
           ),

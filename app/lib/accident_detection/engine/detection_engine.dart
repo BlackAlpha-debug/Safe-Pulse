@@ -262,13 +262,18 @@ class DetectionEngine {
     print('[Engine] ML buffer filled (${_mlValidator.isReady ? "ready" : "not ready"})');
 
     // Force rule-based confidence above threshold to trigger ML gate
+    // Impact: 40.0 / (18*2=36) = 1.0 → 0.4 * 1.0 = 0.40
+    // Orientation: 12.0 / (5*2=10) = 1.0 → 0.3 * 1.0 = 0.30
+    // Total: 0.70 — meets the 0.7 threshold
     _impactTime = DateTime.now();
-    _impactMagnitude = 25.0;
+    _impactMagnitude = 40.0;
     _orientationTime = DateTime.now();
-    _orientationMagnitude = 8.0;
+    _orientationMagnitude = 12.0;
     confidenceScore = 0.0;
     accidentDetected = false;
+    _mlValidationInProgress = false;
     _calculateConfidenceScore();
+    print('[Engine] Simulated rule confidence: ${(confidenceScore * 100).toInt()}%');
     _evaluateConditions();
   }
 

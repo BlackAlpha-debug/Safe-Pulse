@@ -83,6 +83,7 @@ class EmergencyService {
 
     if (!completed) {
       print('[Emergency] Flow cancelled by user');
+      await VoiceAlertService().stop();
       _isEmergencyActive = false;
       _emitState(EmergencyState.cancelled);
       _cooldownTimer?.cancel();

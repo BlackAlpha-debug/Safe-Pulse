@@ -42,6 +42,7 @@ class MedicalIDModel {
   String address;
   String preferredHospital;
   List<EmergencyContact> contacts;
+  String language;
 
   MedicalIDModel({
     required this.fullName,
@@ -54,6 +55,7 @@ class MedicalIDModel {
     required this.address,
     required this.preferredHospital,
     required this.contacts,
+    this.language = 'en',
   });
 
   MedicalIDModel copyWith({
@@ -67,6 +69,7 @@ class MedicalIDModel {
     String? address,
     String? preferredHospital,
     List<EmergencyContact>? contacts,
+    String? language,
   }) {
     return MedicalIDModel(
       fullName: fullName ?? this.fullName,
@@ -79,6 +82,7 @@ class MedicalIDModel {
       address: address ?? this.address,
       preferredHospital: preferredHospital ?? this.preferredHospital,
       contacts: contacts ?? this.contacts,
+      language: language ?? this.language,
     );
   }
 
@@ -94,6 +98,7 @@ class MedicalIDModel {
       'address': address,
       'preferredHospital': preferredHospital,
       'contacts': contacts.map((c) => c.toMap()).toList(),
+      'language': language,
     };
   }
 
@@ -112,6 +117,7 @@ class MedicalIDModel {
               ?.map((c) => EmergencyContact.fromMap(Map<String, dynamic>.from(c)))
               .toList() ??
           [],
+      language: map['language'] ?? 'en',
     );
   }
 

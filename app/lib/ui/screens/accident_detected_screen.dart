@@ -4,6 +4,7 @@ import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/main.dart';
 import 'package:roadsos_app/emergency_handling/countdown_manager.dart';
+import 'package:roadsos_app/ui/language.dart';
 
 class AccidentDetectedScreen extends StatefulWidget {
   const AccidentDetectedScreen({super.key});
@@ -113,7 +114,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'LIVE MONITORING',
+                            S.get('accident_liveMonitoring'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -161,8 +162,8 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                   const SizedBox(height: 24),
 
                   // Alert text
-                  const Text(
-                    'CRASH DETECTED',
+                  Text(
+                    S.get('accident_crashDetected'),
                     style: TextStyle(
                       fontSize: 42,
                       fontWeight: FontWeight.w700,
@@ -177,13 +178,13 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                       color: LifePulseColors.secondaryContainer,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.warning, color: Colors.white, size: 14),
-                        SizedBox(width: 6),
+                        const Icon(Icons.warning, color: Colors.white, size: 14),
+                        const SizedBox(width: 6),
                         Text(
-                          'SEVERITY: SEVERE IMPACT',
+                          S.get('accident_severityImpact'),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -211,7 +212,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                     child: Column(
                       children: [
                         Text(
-                          'NOTIFYING EMERGENCY CONTACTS IN',
+                          S.get('accident_notifying'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -232,7 +233,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Tap "I AM SAFE" to cancel',
+                          S.get('accident_tapCancel'),
                           style: TextStyle(
                             fontSize: 16,
                             fontStyle: FontStyle.italic,
@@ -272,8 +273,8 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                       ),
                       onPressed: _sendHelpNow,
                       icon: const Icon(Icons.emergency_share, size: 22),
-                      label: const Text(
-                        'SEND HELP NOW',
+                      label: Text(
+                        S.get('accident_sendHelp'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w500,
@@ -300,8 +301,8 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                             ),
                             onPressed: _onImSafe,
                             icon: const Icon(Icons.check_circle, size: 20),
-                            label: const Text(
-                              'I AM SAFE',
+                            label: Text(
+                              S.get('accident_imSafe'),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
@@ -334,7 +335,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'SafePulse v1.0.0 Critical Response Engine',
+                    S.get('accident_footer'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,

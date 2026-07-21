@@ -12,6 +12,7 @@ import 'package:roadsos_app/services/medical_id_service.dart';
 import 'package:roadsos_app/services/plus_code_service.dart';
 import 'package:roadsos_app/helper_network/location_index_service.dart';
 import 'package:roadsos_app/ui/shared_app_bar.dart';
+import 'package:roadsos_app/ui/language.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -137,21 +138,21 @@ class _HomeScreenState extends State<HomeScreen> {
       _accelMagnitude = 0;
       _gyroMagnitude = 0;
       _currentPosition = null;
-      _plusCode = 'Awaiting...';
+      _plusCode = S.get('home_awaiting');
     });
   }
 
   String _getGreeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return S.get('home_goodMorning');
+    if (hour < 17) return S.get('home_goodAfternoon');
+    return S.get('home_goodEvening');
   }
 
   String _getUserName() {
     final name = MedicalIDService().profile.fullName;
     if (name.isNotEmpty) return name.split(' ').first;
-    return AuthService().currentUser?.displayName?.split(' ').first ?? 'User';
+    return AuthService().currentUser?.displayName?.split(' ').first ?? S.get('home_user');
   }
 
   @override
@@ -159,7 +160,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final isMonitoring =
         globalDetectionEngine.isRunning && !globalDetectionEngine.isPaused;
 
-    return Scaffold(
+    return ValueListenableBuilder<String>(
+      valueListenable: languageNotifier,
+      builder: (context, lang, _) => Scaffold(
       backgroundColor: LifePulseColors.background,
       body: Stack(
         children: [
@@ -176,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     // Greeting
                     Text(
-                      'SYSTEM ONLINE',
+                      S.get('home_systemOnline'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -256,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildProtectionCard(bool isMonitoring) {
@@ -271,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            isMonitoring ? 'PROTECTION ACTIVE' : 'PROTECTION INACTIVE',
+            isMonitoring ? S.get('home_protectionActive') : S.get('home_protectionInactive'),
             style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w600,
@@ -287,7 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const StatusDotLive(color: LifePulseColors.tertiaryFixedDim),
                 const SizedBox(width: 8),
                 Text(
-                  'SURVEILLANCE LIVE',
+                  S.get('home_surveillanceLive'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -306,7 +309,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'TAP SHIELD TO ACTIVATE',
+                  S.get('home_tapShield'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -333,8 +336,8 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Live Sensors',
+            Text(
+              S.get('home_liveSensors'),
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w500,
@@ -342,7 +345,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             Text(
-              isMonitoring ? (hasAccel ? 'Live' : 'Starting...') : 'Inactive',
+              isMonitoring ? (hasAccel ? S.get('home_live') : S.get('home_starting')) : S.get('home_inactive'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -357,7 +360,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: _buildSensorTile(
                 icon: Icons.speed,
-                label: 'Accelerometer',
+                label: S.get('home_accelerometer'),
                 value: hasAccel ? '${_accelMagnitude.toStringAsFixed(2)} G' : '--',
                 isLive: hasAccel,
               ),
@@ -366,7 +369,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: _buildSensorTile(
                 icon: Icons.explore,
-                label: 'Gyroscope',
+                label: S.get('home_gyroscope'),
                 value: hasGyro ? '${_gyroMagnitude.toStringAsFixed(2)} d/s' : '--',
                 isLive: hasGyro,
               ),
@@ -379,7 +382,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: _buildSensorTile(
                 icon: Icons.speed_outlined,
-                label: 'Speed',
+                label: S.get('home_speed'),
                 value: hasGps
                     ? '${(_currentPosition!.speed * 3.6).toStringAsFixed(1)} km/h'
                     : '--',
@@ -390,8 +393,8 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: _buildSensorTile(
                 icon: Icons.location_on,
-                label: 'GPS',
-                value: hasGps ? 'Precise' : (isMonitoring ? 'Acquiring...' : 'Offline'),
+                label: S.get('home_gps'),
+                value: hasGps ? S.get('home_precise') : (isMonitoring ? S.get('home_acquiring') : S.get('home_offline')),
                 isLive: hasGps,
               ),
             ),
@@ -465,7 +468,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: _buildStatCard(
             icon: Icons.notifications_active,
             value: '${MedicalIDService().profile.contacts.length}',
-            label: 'Emergency Contacts',
+            label: S.get('home_emergencyContacts'),
             iconBgColor: LifePulseColors.secondaryContainer.withValues(alpha: 0.1),
             iconColor: LifePulseColors.secondary,
           ),
@@ -474,8 +477,8 @@ class _HomeScreenState extends State<HomeScreen> {
         Expanded(
           child: _buildStatCard(
             icon: Icons.history,
-            value: 'None',
-            label: 'Last Incident',
+            value: S.get('home_none'),
+            label: S.get('home_lastIncident'),
             iconBgColor: LifePulseColors.surfaceContainerHighest,
             iconColor: LifePulseColors.onSurfaceVariant,
           ),
@@ -541,8 +544,8 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Recent Activity',
+            Text(
+              S.get('home_recentActivity'),
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w500,
@@ -550,7 +553,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             Text(
-              'View All',
+              S.get('home_viewAll'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -569,16 +572,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.shield,
                 iconBg: LifePulseColors.surfaceContainerHighest,
                 iconColor: LifePulseColors.onSurfaceVariant,
-                title: 'Protection Started',
-                subtitle: 'Today -- System initialized',
+                title: S.get('home_protectionStarted'),
+                subtitle: S.get('home_systemInitialized'),
                 showDivider: true,
               ),
               _buildActivityItem(
                 icon: Icons.person,
                 iconBg: LifePulseColors.surfaceContainerHighest,
                 iconColor: LifePulseColors.onSurfaceVariant,
-                title: 'Profile Updated',
-                subtitle: 'Medical ID configured',
+                title: S.get('home_profileUpdated'),
+                subtitle: S.get('home_medicalIdConfigured'),
                 showDivider: false,
               ),
             ],

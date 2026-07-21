@@ -8,6 +8,7 @@ import 'package:roadsos_app/services/auth_service.dart';
 import 'package:roadsos_app/services/medical_id_service.dart';
 import 'package:roadsos_app/utils/call_utils.dart';
 import 'package:roadsos_app/ui/shared_app_bar.dart';
+import 'package:roadsos_app/ui/language.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -31,7 +32,9 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final profile = MedicalIDService().profile;
 
-    return Scaffold(
+    return ValueListenableBuilder<String>(
+      valueListenable: languageNotifier,
+      builder: (context, lang, _) => Scaffold(
       backgroundColor: LifePulseColors.background,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
@@ -94,7 +97,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'ADVANCED PROTECTION ENABLED',
+                      S.get('profile_advancedProtection'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -111,15 +114,15 @@ class ProfileScreen extends StatelessWidget {
                 _buildSectionHeader(
                   context,
                   icon: Icons.medical_services,
-                  title: 'Emergency Medical Info',
+                  title: S.get('profile_emergencyMedicalInfo'),
                   trailing: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: LifePulseColors.secondaryContainer.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text(
-                      'Critical Access',
+                    child: Text(
+                      S.get('profile_criticalAccess'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -142,7 +145,7 @@ class ProfileScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'BLOOD TYPE',
+                            S.get('profile_bloodType'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -152,7 +155,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            profile.bloodGroup.isNotEmpty ? profile.bloodGroup : 'Not Set',
+                            profile.bloodGroup.isNotEmpty ? profile.bloodGroup : S.get('profile_notSet'),
                             style: const TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.w600,
@@ -179,7 +182,7 @@ class ProfileScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'ALLERGIES',
+                              S.get('profile_allergies'),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -189,7 +192,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              profile.allergies.isNotEmpty ? profile.allergies : 'None',
+                              profile.allergies.isNotEmpty ? profile.allergies : S.get('profile_none'),
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
@@ -212,7 +215,7 @@ class ProfileScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'CONDITIONS',
+                              S.get('profile_conditions'),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -222,7 +225,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              profile.conditions.isNotEmpty ? profile.conditions : 'None',
+                              profile.conditions.isNotEmpty ? profile.conditions : S.get('profile_none'),
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
@@ -244,7 +247,7 @@ class ProfileScreen extends StatelessWidget {
                 _buildSectionHeader(
                   context,
                   icon: Icons.contacts,
-                  title: 'Emergency Contacts',
+                  title: S.get('profile_emergencyContacts'),
                   trailing: IconButton(
                     onPressed: () => Navigator.push(
                       context,
@@ -328,7 +331,7 @@ class ProfileScreen extends StatelessWidget {
                           Icon(Icons.person_add, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.4), size: 32),
                           const SizedBox(height: 8),
                           Text(
-                            'No emergency contacts added',
+                            S.get('profile_noContacts'),
                             style: TextStyle(
                               fontSize: 14,
                               color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
@@ -345,7 +348,7 @@ class ProfileScreen extends StatelessWidget {
                 _buildSectionHeader(
                   context,
                   icon: Icons.settings,
-                  title: 'App Settings',
+                  title: S.get('profile_appSettings'),
                 ),
                 const SizedBox(height: 12),
                 GlassCard(
@@ -355,7 +358,7 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       _buildSettingsRow(
                         icon: Icons.medical_services,
-                        label: 'Edit Medical ID',
+                        label: S.get('profile_editMedicalId'),
                         showDivider: true,
                         onTap: () => Navigator.push(
                           context,
@@ -364,12 +367,31 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       _buildSettingsRow(
                         icon: Icons.history,
-                        label: 'Incident History',
-                        showDivider: false,
+                        label: S.get('profile_incidentHistory'),
+                        showDivider: true,
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => const IncidentsScreen()),
                         ),
+                      ),
+                      _buildSettingsRow(
+                        icon: Icons.language,
+                        label: S.get('profile_language'),
+                        showDivider: false,
+                        trailing: Text(
+                          languageNotifier.value == 'ur' ? 'اردو' : 'English',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: LifePulseColors.onSurfaceVariant,
+                          ),
+                        ),
+                        onTap: () {
+                          final newLang = languageNotifier.value == 'en' ? 'ur' : 'en';
+                          languageNotifier.value = newLang;
+                          final updatedProfile = MedicalIDService().profile.copyWith(language: newLang);
+                          MedicalIDService().updateProfile(updatedProfile);
+                        },
                       ),
                     ],
                   ),
@@ -395,8 +417,8 @@ class ProfileScreen extends StatelessWidget {
                       await AuthService().signOut();
                     },
                     icon: const Icon(Icons.logout, size: 20),
-                    label: const Text(
-                      'Sign Out from SafePulse',
+                    label: Text(
+                      S.get('profile_signOut'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -407,7 +429,7 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 Center(
                   child: Text(
-                    'App Version 1.0.0',
+                    S.get('profile_appVersion'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -421,7 +443,7 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildSectionHeader(BuildContext context, {

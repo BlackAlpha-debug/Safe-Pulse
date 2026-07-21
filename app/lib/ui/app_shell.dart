@@ -11,6 +11,7 @@ import 'package:roadsos_app/ui/screens/alerts_screen.dart';
 import 'package:roadsos_app/ui/screens/profile_screen.dart';
 import 'package:roadsos_app/ui/screens/accident_detected_screen.dart';
 import 'package:roadsos_app/ui/screens/alert_sent_screen.dart';
+import 'package:roadsos_app/ui/language.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -78,7 +79,9 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
+    return ValueListenableBuilder<String>(
+      valueListenable: languageNotifier,
+      builder: (context, lang, _) => Scaffold(
       backgroundColor: isDark ? LifePulseColors.background : LifePulseColorsLight.background,
       body: IndexedStack(
         index: _currentIndex,
@@ -108,11 +111,11 @@ class _AppShellState extends State<AppShell> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _buildNavItem(0, Icons.home_outlined, Icons.home, 'Home'),
-                    _buildNavItem(1, Icons.sensors_outlined, Icons.sensors, 'Monitoring'),
-                    _buildNavItem(2, Icons.volunteer_activism_outlined, Icons.volunteer_activism, 'Volunteer'),
-                    _buildNavItem(3, Icons.notifications_outlined, Icons.notifications, 'Alerts'),
-                    _buildNavItem(4, Icons.person_outline, Icons.person, 'Profile'),
+                    _buildNavItem(0, Icons.home_outlined, Icons.home, S.get('nav_home')),
+                    _buildNavItem(1, Icons.sensors_outlined, Icons.sensors, S.get('nav_monitoring')),
+                    _buildNavItem(2, Icons.volunteer_activism_outlined, Icons.volunteer_activism, S.get('nav_volunteer')),
+                    _buildNavItem(3, Icons.notifications_outlined, Icons.notifications, S.get('nav_alerts')),
+                    _buildNavItem(4, Icons.person_outline, Icons.person, S.get('nav_profile')),
                   ],
                 ),
               ),
@@ -120,7 +123,7 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildNavItem(int index, IconData icon, IconData activeIcon, String label) {

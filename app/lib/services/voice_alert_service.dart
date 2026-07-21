@@ -1,5 +1,6 @@
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:flutter/foundation.dart';
+import '../ui/language.dart';
 
 class VoiceAlertService {
   static final VoiceAlertService _instance = VoiceAlertService._internal();
@@ -8,37 +9,33 @@ class VoiceAlertService {
 
   final FlutterTts _tts = FlutterTts();
   bool _initialized = false;
+  String _currentLang = '';
 
   Future<void> _init() async {
-    if (_initialized) return;
+    final lang = languageNotifier.value == 'ur' ? 'ur' : 'en-IN';
+    if (_initialized && _currentLang == lang) return;
     try {
-      await _tts.setLanguage('en-IN');
-      await _tts.setSpeechRate(0.42); // Slightly slower for clarity in panic
+      await _tts.setLanguage(lang);
+      await _tts.setSpeechRate(0.42);
       await _tts.setVolume(1.0);
       await _tts.setPitch(1.0);
+      _currentLang = lang;
       _initialized = true;
     } catch (e) {
       debugPrint('[VoiceAlert] TTS init failed: $e');
     }
   }
 
-  /// Speaks an emergency alert when accident is detected.
   Future<void> announceAccidentDetected() async {
-    await _speak(
-      'Emergency detected. '
-      'An accident alert is being sent. '
-      'Tap Cancel if you are okay.',
-    );
+    await _speak(S.get('voice_accidentDetected'));
   }
 
-  /// Confirms help is on the way.
   Future<void> announceHelpDispatched() async {
-    await _speak('Help has been notified. Stay calm. Emergency services are on the way.');
+    await _speak(S.get('voice_helpDispatched'));
   }
 
-  /// Alert when countdown expires and SOS is triggered.
   Future<void> announceSOSSent() async {
-    await _speak('SOS alert sent. Your location has been shared with emergency contacts.');
+    await _speak(S.get('voice_sosSent'));
   }
 
   Future<void> _speak(String text) async {
@@ -47,7 +44,6 @@ class VoiceAlertService {
       await _tts.stop();
       await _tts.speak(text);
     } catch (e) {
-      // Fallback: silent — TTS is non-critical, must not crash the emergency flow
       debugPrint('[VoiceAlert] TTS speak failed (non-fatal): $e');
     }
   }

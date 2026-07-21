@@ -4,6 +4,7 @@ import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/services/auth_service.dart';
 import 'package:roadsos_app/ui/shared_app_bar.dart';
+import 'package:roadsos_app/ui/language.dart';
 
 class AlertsScreen extends StatelessWidget {
   const AlertsScreen({super.key});
@@ -78,8 +79,8 @@ class AlertsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'No alerts yet',
+          Text(
+            S.get('alerts_noAlerts'),
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -88,7 +89,7 @@ class AlertsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'When incidents are detected, they will appear here',
+            S.get('alerts_whenDetected'),
             style: TextStyle(
               fontSize: 14,
               color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
@@ -147,11 +148,11 @@ class AlertsScreen extends StatelessWidget {
 
   String _timeAgo(DateTime dt) {
     final diff = DateTime.now().difference(dt);
-    if (diff.inDays > 30) return '${(diff.inDays / 30).floor()}mo ago';
-    if (diff.inDays > 0) return '${diff.inDays}d ago';
-    if (diff.inHours > 0) return '${diff.inHours}h ago';
-    if (diff.inMinutes > 0) return '${diff.inMinutes}m ago';
-    return 'Just now';
+    if (diff.inDays > 30) return '${(diff.inDays / 30).floor()}${S.get('alerts_moAgo')}';
+    if (diff.inDays > 0) return '${diff.inDays}${S.get('alerts_dAgo')}';
+    if (diff.inHours > 0) return '${diff.inHours}${S.get('alerts_hAgo')}';
+    if (diff.inMinutes > 0) return '${diff.inMinutes}${S.get('alerts_mAgo')}';
+    return S.get('alerts_justNow');
   }
 
   Widget _buildAlertCard(Map<String, dynamic> data) {
@@ -237,8 +238,8 @@ class AlertsScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Accident Detected',
+                              Text(
+                                S.get('alerts_accidentDetected'),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -353,7 +354,7 @@ class AlertsScreen extends StatelessWidget {
                                   .withValues(alpha: 0.5)),
                           const SizedBox(width: 6),
                           Text(
-                            'Confidence: ${(confidence * 100).toStringAsFixed(0)}%',
+                            '${S.get('alerts_confidence')} ${(confidence * 100).toStringAsFixed(0)}%',
                             style: TextStyle(
                               fontSize: 12,
                               color: LifePulseColors.onSurfaceVariant

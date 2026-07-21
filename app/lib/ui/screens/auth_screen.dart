@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:roadsos_app/services/auth_service.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
+import 'package:roadsos_app/ui/language.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -62,9 +63,9 @@ class _AuthScreenState extends State<AuthScreen> {
       final msg = e.toString().toLowerCase();
       setState(() {
         if (msg.contains('network') || msg.contains('timeout') || msg.contains('unreachable')) {
-          _error = 'Network error. Check your internet connection and try again.';
+          _error = S.get('auth_networkError');
         } else {
-          _error = 'An unexpected error occurred. Please try again.';
+          _error = S.get('auth_unexpectedError');
         }
       });
     } finally {
@@ -78,21 +79,21 @@ class _AuthScreenState extends State<AuthScreen> {
     switch (code) {
       case 'wrong-password':
       case 'invalid-credential':
-        return 'Incorrect email or password.';
+        return S.get('auth_wrongPassword');
       case 'user-not-found':
-        return 'No account found with this email.';
+        return S.get('auth_noUser');
       case 'email-already-in-use':
-        return 'An account with this email already exists.';
+        return S.get('auth_emailInUse');
       case 'weak-password':
-        return 'Password must be at least 6 characters.';
+        return S.get('auth_weakPassword');
       case 'invalid-email':
-        return 'Please enter a valid email address.';
+        return S.get('auth_invalidEmail');
       case 'too-many-requests':
-        return 'Too many attempts. Please wait and try again.';
+        return S.get('auth_tooManyAttempts');
       case 'network-request-failed':
-        return 'Network error. Check your internet connection and try again.';
+        return S.get('auth_networkError');
       default:
-        return 'Authentication failed. Please try again.';
+        return S.get('auth_authFailed');
     }
   }
 
@@ -140,7 +141,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Your Safety Companion',
+                    S.get('auth_safetyCompanion'),
                     style: TextStyle(
                       fontSize: 14,
                       color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
@@ -157,7 +158,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          _isLogin ? 'Welcome Back' : 'Create Account',
+                          _isLogin ? S.get('auth_welcomeBack') : S.get('auth_createAccount'),
                           style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w600,
@@ -167,8 +168,8 @@ class _AuthScreenState extends State<AuthScreen> {
                         const SizedBox(height: 6),
                         Text(
                           _isLogin
-                              ? 'Sign in to continue protecting your ride'
-                              : 'Join SafePulse to start your safety network',
+                              ? S.get('auth_signInContinue')
+                              : S.get('auth_joinSafePulse'),
                           style: TextStyle(
                             fontSize: 14,
                             color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
@@ -179,31 +180,31 @@ class _AuthScreenState extends State<AuthScreen> {
                         if (!_isLogin) ...[
                           _buildField(
                             controller: _nameController,
-                            label: 'Full Name',
+                            label: S.get('auth_fullName'),
                             icon: Icons.person_outline,
                             validator: (v) =>
-                                (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+                                (v == null || v.trim().isEmpty) ? S.get('auth_nameRequired') : null,
                           ),
                           const SizedBox(height: 14),
                         ],
 
                         _buildField(
                           controller: _emailController,
-                          label: 'Email',
+                          label: S.get('auth_email'),
                           icon: Icons.email_outlined,
                           keyboardType: TextInputType.emailAddress,
                           validator: (v) =>
-                              (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
+                              (v == null || !v.contains('@')) ? S.get('auth_validEmail') : null,
                         ),
                         const SizedBox(height: 14),
 
                         _buildField(
                           controller: _passwordController,
-                          label: 'Password',
+                          label: S.get('auth_password'),
                           icon: Icons.lock_outline,
                           obscure: true,
                           validator: (v) => (v == null || v.length < 6)
-                              ? 'Minimum 6 characters'
+                              ? S.get('auth_minChars')
                               : null,
                         ),
 
@@ -261,7 +262,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                     ),
                                   )
                                 : Text(
-                                    _isLogin ? 'Sign In' : 'Create Account',
+                                    _isLogin ? S.get('auth_signIn') : S.get('auth_createAccount'),
                                     style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w600,
@@ -279,7 +280,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        _isLogin ? "Don't have an account? " : 'Already have an account? ',
+                        _isLogin ? S.get('auth_noAccount') : S.get('auth_hasAccount'),
                         style: TextStyle(
                           color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
                           fontSize: 14,
@@ -293,7 +294,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           });
                         },
                         child: Text(
-                          _isLogin ? 'Sign Up' : 'Sign In',
+                          _isLogin ? S.get('auth_signUp') : S.get('auth_signIn'),
                           style: const TextStyle(
                             color: LifePulseColors.secondaryContainer,
                             fontSize: 14,

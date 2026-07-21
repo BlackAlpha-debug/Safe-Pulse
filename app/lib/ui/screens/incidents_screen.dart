@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:roadsos_app/ui/theme.dart';
+import 'package:roadsos_app/ui/language.dart';
 import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/services/auth_service.dart';
 
@@ -14,9 +15,9 @@ class IncidentsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: LifePulseColors.background,
       appBar: AppBar(
-        title: const Text(
-          'Incident History',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+        title: Text(
+          S.get('incidents_title'),
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
         centerTitle: true,
         backgroundColor: Colors.transparent,
@@ -24,7 +25,7 @@ class IncidentsScreen extends StatelessWidget {
       ),
       body: uid == null
           ? Center(
-              child: Text('Please sign in to view incidents',
+              child: Text(S.get('incidents_signIn'),
                   style: TextStyle(
                       color: LifePulseColors.onSurfaceVariant
                           .withValues(alpha: 0.5))),
@@ -64,8 +65,8 @@ class IncidentsScreen extends StatelessWidget {
                           const SizedBox(height: 16),
                           Text(
                             needsIndex
-                                ? 'Firestore index required'
-                                : 'Error loading incidents',
+                                ? S.get('incidents_indexRequired')
+                                : S.get('incidents_errorLoading'),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -112,7 +113,7 @@ class IncidentsScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'No incidents recorded',
+                          S.get('incidents_noIncidents'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -122,7 +123,7 @@ class IncidentsScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Your ride history will appear here',
+                          S.get('incidents_historyHere'),
                           style: TextStyle(
                             fontSize: 13,
                             color: LifePulseColors.onSurfaceVariant
@@ -191,7 +192,7 @@ class IncidentsScreen extends StatelessWidget {
     final plusCode = data['plusCode'] as String? ?? '';
     final timestamp = data['timestamp'] as Timestamp?;
     final timeStr =
-        timestamp != null ? _formatTimestamp(timestamp.toDate()) : 'Unknown time';
+        timestamp != null ? _formatTimestamp(timestamp.toDate()) : S.get('incidents_unknownTime');
 
     final sevColor = _severityColor(severity);
     final sevDimColor = _severityDimColor(severity);
@@ -264,7 +265,7 @@ class IncidentsScreen extends StatelessWidget {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      'Accident Detected',
+                                      S.get('incidents_accidentDetected'),
                                       style: const TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w900,
@@ -341,7 +342,7 @@ class IncidentsScreen extends StatelessWidget {
                                           .withValues(alpha: 0.5)),
                                   const SizedBox(width: 6),
                                   Text(
-                                    'Confidence: ${(confidence * 100).toStringAsFixed(0)}%',
+                                    '${S.get('incidents_confidence')} ${(confidence * 100).toStringAsFixed(0)}%',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: LifePulseColors.onSurfaceVariant
@@ -388,7 +389,7 @@ class IncidentsScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      '$severity Impact',
+                                      '$severity ${S.get('incidents_impact')}',
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w800,

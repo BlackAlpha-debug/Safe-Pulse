@@ -11,6 +11,7 @@ import 'package:roadsos_app/main.dart';
 import 'package:roadsos_app/accident_detection/events/event_dispatcher.dart';
 import 'package:roadsos_app/services/plus_code_service.dart';
 import 'package:roadsos_app/ui/shared_app_bar.dart';
+import 'package:roadsos_app/ui/language.dart';
 
 class MonitoringScreen extends StatefulWidget {
   const MonitoringScreen({super.key});
@@ -190,10 +191,10 @@ class _MonitoringScreenState extends State<MonitoringScreen>
   }
 
   String _getScoreLabel() {
-    if (_safetyScore >= 80) return 'OPTIMAL';
-    if (_safetyScore >= 60) return 'MODERATE';
-    if (_safetyScore >= 40) return 'ELEVATED';
-    return 'CRITICAL';
+    if (_safetyScore >= 80) return S.get('mon_optimal');
+    if (_safetyScore >= 60) return S.get('mon_moderate');
+    if (_safetyScore >= 40) return S.get('mon_elevated');
+    return S.get('mon_critical');
   }
 
   Color _getScoreColor() {
@@ -221,7 +222,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
 
                 // Header
                 Text(
-                  isMonitoring ? 'Monitoring Active' : 'Monitoring Inactive',
+                  isMonitoring ? S.get('mon_active') : S.get('mon_inactive'),
                   style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w600,
@@ -272,7 +273,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
         _buildBadge(Icons.battery_5_bar, '84%'),
         _buildBadge(Icons.signal_cellular_alt, 'LTE'),
         if (isMonitoring)
-          _buildBadge(Icons.sensors, 'Active', color: LifePulseColors.tertiaryContainer),
+          _buildBadge(Icons.sensors, S.get('mon_statusActive'), color: LifePulseColors.tertiaryContainer),
       ],
     );
   }
@@ -345,7 +346,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'SAFETY SCORE',
+                  S.get('mon_safetyScore'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -369,7 +370,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  isMonitoring ? _getScoreLabel() : 'INACTIVE',
+                  isMonitoring ? _getScoreLabel() : S.get('mon_scoreInactive'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -396,7 +397,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'MOTION ANALYZER',
+                  S.get('mon_motionAnalyzer'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -414,7 +415,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      isMonitoring ? 'Normal' : 'Idle',
+                      isMonitoring ? S.get('mon_normal') : S.get('mon_idle'),
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w500,
@@ -462,7 +463,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'ORIENTATION',
+                      S.get('mon_orientation'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -480,7 +481,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          isMonitoring ? 'Analyzing' : 'Idle',
+                          isMonitoring ? S.get('mon_analyzing') : S.get('mon_idle'),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w500,
@@ -509,9 +510,9 @@ class _MonitoringScreenState extends State<MonitoringScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Accelerometer (X, Y, Z)',
-                style: TextStyle(
+              Text(
+                S.get('mon_accelXYZ'),
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: LifePulseColors.primary,
@@ -568,9 +569,9 @@ class _MonitoringScreenState extends State<MonitoringScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Gyroscope',
-                style: TextStyle(
+              Text(
+                S.get('mon_gyroscope'),
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: LifePulseColors.primary,
@@ -712,15 +713,15 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                     )
                   : Container(
                       color: const Color(0xFF1A1A1A),
-                      child: const Center(
+                      child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.location_searching, color: LifePulseColors.onSurfaceVariant, size: 32),
-                            SizedBox(height: 8),
+                            const Icon(Icons.location_searching, color: LifePulseColors.onSurfaceVariant, size: 32),
+                            const SizedBox(height: 8),
                             Text(
-                              'Acquiring GPS...',
-                              style: TextStyle(
+                              S.get('mon_acquiringGps'),
+                              style: const TextStyle(
                                 fontSize: 13,
                                 color: LifePulseColors.onSurfaceVariant,
                               ),
@@ -741,7 +742,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'CURRENT LOCATION',
+                        S.get('mon_currentLocation'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -751,7 +752,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        plusCode ?? 'Awaiting GPS...',
+                        plusCode ?? S.get('mon_awaitingGps'),
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,

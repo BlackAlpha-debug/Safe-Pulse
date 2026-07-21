@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/ui/components.dart';
+import 'package:roadsos_app/ui/language.dart';
 import 'package:roadsos_app/services/medical_id_service.dart';
 import 'package:roadsos_app/utils/call_utils.dart';
 
@@ -85,9 +86,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     setState(() => _isEditing = false);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Contacts saved.',
-            style: TextStyle(fontWeight: FontWeight.bold)),
+      SnackBar(
+        content: Text(S.get('contacts_saved'),
+            style: const TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: LifePulseColors.rescueTeal,
       ),
     );
@@ -109,9 +110,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                   color: Colors.white, size: 20),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
-            title: const Text(
-              'Emergency Contacts',
-              style: TextStyle(
+            title: Text(
+              S.get('contacts_title'),
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
                 color: Colors.white,
@@ -139,7 +140,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                       _isEditing ? Icons.close : Icons.edit_rounded,
                       size: 16),
                   label: Text(
-                    _isEditing ? 'Cancel' : 'Edit',
+                    _isEditing ? S.get('contacts_cancel') : S.get('contacts_edit'),
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 13),
                   ),
@@ -166,7 +167,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                 color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.2)),
             const SizedBox(height: 16),
             Text(
-              'No emergency contacts',
+              S.get('contacts_noContacts'),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -175,7 +176,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Tap Edit to add your emergency contacts',
+              S.get('contacts_tapEdit'),
               style: TextStyle(
                 fontSize: 13,
                 color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.3),
@@ -316,9 +317,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
               const Icon(Icons.contacts_outlined,
                   size: 14, color: LifePulseColors.warning),
               const SizedBox(width: 8),
-              const Text(
-                'EMERGENCY CONTACTS',
-                style: TextStyle(
+              Text(
+                S.get('contacts_sectionTitle'),
+                style: const TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   color: LifePulseColors.warning,
@@ -355,15 +356,15 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                       color:
                           LifePulseColors.rescueTeal.withValues(alpha: 0.25)),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.add_rounded,
+                    const Icon(Icons.add_rounded,
                         color: LifePulseColors.rescueTeal, size: 18),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
-                      'Add Contact',
-                      style: TextStyle(
+                      S.get('contacts_addContact'),
+                      style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: LifePulseColors.rescueTeal,
@@ -385,9 +386,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                     borderRadius: BorderRadius.circular(16)),
               ),
               onPressed: _saveContacts,
-              child: const Text(
-                'SAVE CONTACTS',
-                style: TextStyle(
+              child: Text(
+                S.get('contacts_save'),
+                style: const TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 14,
                     letterSpacing: 0.6),
@@ -415,7 +416,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
           Row(
             children: [
               Text(
-                'Contact ${index + 1}',
+                '${S.get('contacts_contactN')} ${index + 1}',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
@@ -433,16 +434,16 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          _buildField('Full Name', c.name, Icons.person_outline),
+          _buildField(S.get('contacts_fullName'), c.name, Icons.person_outline),
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                   child:
-                      _buildField('Relation', c.relation, Icons.people_outline)),
+                      _buildField(S.get('contacts_relation'), c.relation, Icons.people_outline)),
               const SizedBox(width: 10),
               Expanded(
-                  child: _buildField('Phone', c.phone, Icons.phone_outlined)),
+                  child: _buildField(S.get('contacts_phone'), c.phone, Icons.phone_outlined)),
             ],
           ),
         ],
@@ -483,7 +484,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
         ),
       ),
       validator: (v) =>
-          (v == null || v.trim().isEmpty) ? 'Required field' : null,
+          (v == null || v.trim().isEmpty) ? S.get('contacts_required') : null,
     );
   }
 }
