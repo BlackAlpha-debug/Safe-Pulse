@@ -38,6 +38,10 @@ class VoiceAlertService {
     await _speak(S.get('voice_sosSent'));
   }
 
+  Future<void> speakCustom(String text) async {
+    await _speak(text);
+  }
+
   Future<void> _speak(String text) async {
     try {
       await _init();

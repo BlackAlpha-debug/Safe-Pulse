@@ -241,6 +241,76 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
 
+                const SizedBox(height: 12),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: GlassCard(
+                        borderRadius: 16,
+                        padding: const EdgeInsets.all(16),
+                        borderColor: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              S.get('profile_helpline'),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: LifePulseColors.onSurfaceVariant,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              profile.effectiveHelpline,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: LifePulseColors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: GlassCard(
+                        borderRadius: 16,
+                        padding: const EdgeInsets.all(16),
+                        borderColor: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              S.get('profile_vehicle'),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: LifePulseColors.onSurfaceVariant,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              profile.vehicleInfo.isNotEmpty ? profile.vehicleInfo : S.get('profile_notSet'),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: LifePulseColors.primary,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
                 const SizedBox(height: 32),
 
                 // Emergency Contacts

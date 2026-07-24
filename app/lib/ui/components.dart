@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'theme.dart';
 import 'language.dart';
@@ -23,23 +22,17 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: Container(
-          decoration: BoxDecoration(
-            color: fillColor ?? const Color(0xCC1A1A1A),
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: Border.all(
-              color: borderColor ?? const Color(0xFF262626),
-              width: 1,
-            ),
-          ),
-          padding: padding,
-          child: child,
+    return Container(
+      decoration: BoxDecoration(
+        color: fillColor ?? const Color(0xCC1A1A1A),
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: Border.all(
+          color: borderColor ?? const Color(0xFF262626),
+          width: 1,
         ),
       ),
+      padding: padding,
+      child: child,
     );
   }
 }

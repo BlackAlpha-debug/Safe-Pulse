@@ -15,7 +15,8 @@ import 'package:roadsos_app/ui/shared_app_bar.dart';
 import 'package:roadsos_app/ui/language.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final bool isActive;
+  const HomeScreen({super.key, this.isActive = true});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -29,12 +30,31 @@ class _HomeScreenState extends State<HomeScreen> {
   String _plusCode = 'Awaiting...';
   double _accelMagnitude = 0;
   double _gyroMagnitude = 0;
+  DateTime _lastSensorUiUpdate = DateTime.now();
+  static const _sensorUiInterval = Duration(milliseconds: 200);
 
   @override
   void initState() {
     super.initState();
     if (globalDetectionEngine.isRunning && !globalDetectionEngine.isPaused) {
       _initLocationAndSensors();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) {
+      if (globalDetectionEngine.isRunning && !globalDetectionEngine.isPaused) {
+        _initLocationAndSensors();
+      }
+    } else if (!widget.isActive && oldWidget.isActive) {
+      _accelSub?.cancel();
+      _accelSub = null;
+      _gyroSub?.cancel();
+      _gyroSub = null;
+      _positionSub?.cancel();
+      _positionSub = null;
     }
   }
 
@@ -79,21 +99,23 @@ class _HomeScreenState extends State<HomeScreen> {
     _accelSub = userAccelerometerEventStream(
       samplingPeriod: SensorInterval.uiInterval,
     ).listen((event) {
-      if (mounted) {
-        setState(() {
-          _accelMagnitude = sqrt(event.x * event.x + event.y * event.y + event.z * event.z) / 9.81;
-        });
-      }
+      _accelMagnitude = sqrt(event.x * event.x + event.y * event.y + event.z * event.z) / 9.81;
+      _maybeUpdateSensorUi();
     });
     _gyroSub = gyroscopeEventStream(
       samplingPeriod: SensorInterval.uiInterval,
     ).listen((event) {
-      if (mounted) {
-        setState(() {
-          _gyroMagnitude = sqrt(event.x * event.x + event.y * event.y + event.z * event.z) * (180 / pi);
-        });
-      }
+      _gyroMagnitude = sqrt(event.x * event.x + event.y * event.y + event.z * event.z) * (180 / pi);
+      _maybeUpdateSensorUi();
     });
+  }
+
+  void _maybeUpdateSensorUi() {
+    final now = DateTime.now();
+    if (now.difference(_lastSensorUiUpdate) >= _sensorUiInterval) {
+      _lastSensorUiUpdate = now;
+      if (mounted) setState(() {});
+    }
   }
 
   void _startLocationUpdates() {
@@ -101,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
-        distanceFilter: 0,
+        distanceFilter: 10,
       ),
     ).listen((position) {
       if (mounted) {

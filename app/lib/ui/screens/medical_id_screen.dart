@@ -40,6 +40,9 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
   late TextEditingController _medicationsController;
   late TextEditingController _addressController;
   late TextEditingController _hospitalController;
+  late TextEditingController _vehicleInfoController;
+  late TextEditingController _helplineController;
+  late String _selectedRegion;
 
   // Contact controllers only used during first-setup flow
   TextEditingController? _c1NameController;
@@ -80,6 +83,9 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
     _medicationsController = TextEditingController(text: p.medications);
     _addressController = TextEditingController(text: p.address);
     _hospitalController = TextEditingController(text: p.preferredHospital);
+    _vehicleInfoController = TextEditingController(text: p.vehicleInfo);
+    _helplineController = TextEditingController(text: p.helplineNumber);
+    _selectedRegion = p.region;
 
     if (widget.isFirstSetup) {
       final c1 = p.contacts.isNotEmpty
@@ -102,7 +108,8 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
     for (final c in [
       _nameController, _ageController, _genderController, _bloodController,
       _conditionsController, _allergiesController, _medicationsController,
-      _addressController, _hospitalController,
+      _addressController, _hospitalController, _vehicleInfoController,
+      _helplineController,
     ]) {
       c.dispose();
     }
@@ -142,6 +149,10 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
         address: _addressController.text.trim(),
         preferredHospital: _hospitalController.text.trim(),
         contacts: contacts,
+        language: _service.profile.language,
+        vehicleInfo: _vehicleInfoController.text.trim(),
+        helplineNumber: _helplineController.text.trim(),
+        region: _selectedRegion,
       );
 
       _service.updateProfile(updated);
@@ -176,7 +187,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
       builder: (context, _) {
         final profile = _service.profile;
         return Scaffold(
-          backgroundColor: const Color(0xFF0B1020),
+          backgroundColor: LifePulseColors.background,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
@@ -231,7 +242,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF0B1020), Color(0xFF070B16)],
+                colors: [LifePulseColors.background, LifePulseColors.surface],
               ),
             ),
             child: SafeArea(
@@ -327,7 +338,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF111828),
+                  color: LifePulseColors.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: LifePulseColors.rescueTeal.withValues(alpha: 0.15)),
                 ),
@@ -489,9 +500,9 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111828),
+        color: LifePulseColors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06), width: 1),
+        border: Border.all(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3), width: 1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -541,9 +552,9 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF111828),
+        color: LifePulseColors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
@@ -581,7 +592,7 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                       S.get('medical_scanAccess'),
                       style: const TextStyle(
                         fontSize: 10,
-                        color: Color(0xFF7B8DB0),
+                        color: LifePulseColors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -774,6 +785,9 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
                       S.get('medical_gender'), _genderController, Icons.wc_outlined)),
             ],
           ),
+          const SizedBox(height: 10),
+          _buildField(S.get('medical_vehicleInfo'), _vehicleInfoController,
+              Icons.directions_car_outlined),
           const SizedBox(height: 20),
 
           _editorSectionHeader(S.get('medical_clinicalTelemetry'), Icons.biotech_outlined,
@@ -799,6 +813,15 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
           const SizedBox(height: 10),
           _buildField(S.get('medical_hospitalField'), _hospitalController,
               Icons.local_hospital_outlined),
+          const SizedBox(height: 20),
+
+          _editorSectionHeader(S.get('medical_emergencySettings'), Icons.emergency_outlined,
+              LifePulseColors.secondaryContainer),
+          const SizedBox(height: 12),
+          _buildRegionDropdown(),
+          const SizedBox(height: 10),
+          _buildField(S.get('medical_helplineNumber'), _helplineController,
+              Icons.phone_in_talk_outlined),
           const SizedBox(height: 20),
 
           if (widget.isFirstSetup) ...[
@@ -875,27 +898,65 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
         prefixIcon: Icon(icon, size: 18, color: Colors.white38),
         alignLabelWithHint: true,
         filled: true,
-        fillColor: const Color(0xFF111828),
-        labelStyle: const TextStyle(color: Color(0xFF7B8DB0), fontSize: 13),
+        fillColor: LifePulseColors.surfaceContainerHigh,
+        labelStyle: const TextStyle(color: LifePulseColors.onSurfaceVariant, fontSize: 13),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: LifePulseColors.rescueTeal, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: LifePulseColors.critical),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: LifePulseColors.critical, width: 1.5),
         ),
       ),
       validator: (v) =>
           (v == null || v.trim().isEmpty) ? S.get('medical_required') : null,
+    );
+  }
+
+  Widget _buildRegionDropdown() {
+    const regions = ['PK', 'US', 'IN', 'UK', 'EU'];
+    return DropdownButtonFormField<String>(
+      value: regions.contains(_selectedRegion) ? _selectedRegion : 'PK',
+      decoration: InputDecoration(
+        labelText: S.get('medical_region'),
+        prefixIcon: const Icon(Icons.public_outlined, size: 18, color: Colors.white38),
+        filled: true,
+        fillColor: LifePulseColors.surfaceContainerHigh,
+        labelStyle: const TextStyle(color: LifePulseColors.onSurfaceVariant, fontSize: 13),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: LifePulseColors.rescueTeal, width: 1.5),
+        ),
+      ),
+      dropdownColor: LifePulseColors.surfaceContainer,
+      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+      items: regions.map((code) {
+        return DropdownMenuItem(
+          value: code,
+          child: Text('${S.get('region_$code')} (${MedicalIDModel.helplineForRegion(code)})'),
+        );
+      }).toList(),
+      onChanged: (value) {
+        if (value != null) {
+          setState(() {
+            _selectedRegion = value;
+            _helplineController.text = MedicalIDModel.helplineForRegion(value);
+          });
+        }
+      },
     );
   }
 
@@ -908,9 +969,9 @@ class _MedicalIDScreenState extends State<MedicalIDScreen>
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111828),
+        color: LifePulseColors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

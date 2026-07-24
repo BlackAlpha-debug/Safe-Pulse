@@ -48,6 +48,7 @@ class DetectionEngine {
 
   bool get isRunning => _isRunning;
   bool get isPaused => _isPaused;
+  double get lastKnownSpeed => _speedMonitor.lastKnownSpeed;
 
   Stream<EngineEventData> get accidentEvents => _dispatcher.events;
 

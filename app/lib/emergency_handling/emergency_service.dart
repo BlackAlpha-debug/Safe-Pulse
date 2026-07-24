@@ -11,6 +11,7 @@ import '../services/plus_code_service.dart';
 import '../services/live_tracking_service.dart';
 import '../services/medical_id_service.dart';
 import '../services/auth_service.dart';
+import '../services/auto_call_service.dart';
 
 enum EmergencyState { idle, countdown, alerting, completed, cancelled }
 
@@ -24,6 +25,7 @@ class EmergencyService {
   bool _isEmergencyActive = false;
   StreamSubscription? _accidentSub;
   Timer? _cooldownTimer;
+  CallMode _pendingCallMode = CallMode.notChosen;
 
   final _stateController = StreamController<EmergencyState>.broadcast();
   Stream<EmergencyState> get stateStream => _stateController.stream;
@@ -32,6 +34,10 @@ class EmergencyService {
 
   EmergencyState _currentState = EmergencyState.idle;
   EmergencyState get currentState => _currentState;
+
+  void setCallMode(CallMode mode) {
+    _pendingCallMode = mode;
+  }
 
   EmergencyService({
     required this.detectionEngine,
@@ -113,6 +119,32 @@ class EmergencyService {
 
     final plusCode = PlusCodeService.encode(lat, lng);
 
+    final profile = MedicalIDService().profile;
+    final callMode = _pendingCallMode == CallMode.notChosen
+        ? CallMode.aiSpeak
+        : _pendingCallMode;
+
+    final details = EmergencyDetailsPayload(
+      latitude: lat,
+      longitude: lng,
+      fullName: profile.fullName,
+      age: profile.age,
+      gender: profile.gender,
+      vehicleInfo: profile.vehicleInfo,
+      speedKmh: detectionEngine.lastKnownSpeed,
+      bloodGroup: profile.bloodGroup,
+      conditions: profile.conditions,
+      allergies: profile.allergies,
+      medications: profile.medications,
+      language: profile.language,
+    );
+
+    AutoCallService().executeEmergencyCall(
+      helplineNumber: profile.effectiveHelpline,
+      aiSpeakEnabled: callMode == CallMode.aiSpeak,
+      details: details,
+    );
+
     final results = await Future.wait([
       _safeSendSMS(lat, lng, confidence),
       _safeStoreIncident(lat, lng, confidence, severityResult, plusCode),
@@ -132,6 +164,7 @@ class EmergencyService {
     }
 
     _emitState(EmergencyState.completed);
+    _pendingCallMode = CallMode.notChosen;
     print('[Emergency] Flow completed');
 
     _cooldownTimer?.cancel();

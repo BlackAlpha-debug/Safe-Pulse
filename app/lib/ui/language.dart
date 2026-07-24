@@ -270,6 +270,33 @@ class S {
       'voice_accidentDetected': 'Emergency detected. An accident alert is being sent. Tap Cancel if you are okay.',
       'voice_helpDispatched': 'Help has been notified. Stay calm. Emergency services are on the way.',
       'voice_sosSent': 'SOS alert sent. Your location has been shared with emergency contacts.',
+
+      // Auto-call - accident screen
+      'accident_aiSpeaks': 'AI Speaks',
+      'accident_userSpeaks': 'I Will Speak',
+      'accident_aiSpeaksDesc': 'AI tells rescue your details',
+      'accident_userSpeaksDesc': 'You speak to rescue yourself',
+      'accident_callingHelpline': 'Calling Helpline...',
+      'accident_callMode': 'CALL MODE',
+
+      // Medical ID - new fields
+      'medical_vehicleInfo': 'Vehicle Info',
+      'medical_vehicleHint': 'e.g., Honda CD70 Motorcycle',
+      'medical_helplineNumber': 'Emergency Helpline',
+      'medical_helplineHint': 'e.g., 1122',
+      'medical_region': 'Region',
+      'medical_emergencySettings': 'EMERGENCY SETTINGS',
+
+      // Profile - new fields
+      'profile_helpline': 'HELPLINE',
+      'profile_vehicle': 'VEHICLE',
+
+      // Region names
+      'region_PK': 'Pakistan',
+      'region_US': 'United States',
+      'region_IN': 'India',
+      'region_UK': 'United Kingdom',
+      'region_EU': 'EU / Other',
     },
 
     'ur': {
@@ -532,6 +559,33 @@ class S {
       'voice_accidentDetected': 'ایمرجنسی کا پتہ چلا۔ حادثے کا الرٹ بھیجا جا رہا ہے۔ اگر آپ ٹھیک ہیں تو منسوخ دبائیں۔',
       'voice_helpDispatched': 'مدد کو مطلع کر دیا گیا ہے۔ پرسکون رہیں۔ ایمرجنسی سروسز آ رہی ہیں۔',
       'voice_sosSent': 'ایس او ایس الرٹ بھیج دیا گیا۔ آپ کا مقام ایمرجنسی رابطوں کے ساتھ شیئر کر دیا گیا ہے۔',
+
+      // Auto-call - accident screen
+      'accident_aiSpeaks': 'اے آئی بولے گا',
+      'accident_userSpeaks': 'میں بولوں گا',
+      'accident_aiSpeaksDesc': 'اے آئی ریسکیو کو آپ کی تفصیلات بتائے گا',
+      'accident_userSpeaksDesc': 'آپ خود ریسکیو سے بات کریں',
+      'accident_callingHelpline': 'ہیلپ لائن کو کال کی جا رہی ہے...',
+      'accident_callMode': 'کال موڈ',
+
+      // Medical ID - new fields
+      'medical_vehicleInfo': 'گاڑی کی معلومات',
+      'medical_vehicleHint': 'مثلاً، ہونڈا CD70 موٹر سائیکل',
+      'medical_helplineNumber': 'ایمرجنسی ہیلپ لائن',
+      'medical_helplineHint': 'مثلاً، 1122',
+      'medical_region': 'علاقہ',
+      'medical_emergencySettings': 'ایمرجنسی سیٹنگز',
+
+      // Profile - new fields
+      'profile_helpline': 'ہیلپ لائن',
+      'profile_vehicle': 'گاڑی',
+
+      // Region names
+      'region_PK': 'پاکستان',
+      'region_US': 'امریکہ',
+      'region_IN': 'بھارت',
+      'region_UK': 'برطانیہ',
+      'region_EU': 'یورپ / دیگر',
     },
   };
 }

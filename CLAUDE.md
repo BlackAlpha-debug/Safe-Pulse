@@ -24,7 +24,7 @@ Phone Sensors -> Detection Engine -> Emergency Pipeline -> Firebase Firestore (d
 
 ## UI Design System
 
-Dark glass-card aesthetic with frosted blur effects.
+Dark glass-card aesthetic. GlassCard uses solid semi-transparent fill (no BackdropFilter blur -- removed for performance).
 
 ### Theme Toggle
 Dark/light mode toggle via `ThemeNotifier` (ValueNotifier in `main.dart`, global `themeNotifier`). Toggle button is in the shared AppBar (sun/moon icon). `LifePulseColors` for dark, `LifePulseColorsLight` for light. `MaterialApp` uses `theme`/`darkTheme`/`themeMode` pattern.
@@ -53,7 +53,7 @@ Dark/light mode toggle via `ThemeNotifier` (ValueNotifier in `main.dart`, global
 All 5 tab screens use `buildSafePulseSliverAppBar(context)` -- consistent SafePulse branding (security icon + "Safe" white + "Pulse" red) with a dark/light mode toggle button in the actions. No per-screen AppBar customization.
 
 ### Component Library (`lib/ui/components.dart`)
-- `GlassCard` -- frosted glass container with backdrop blur and border
+- `GlassCard` -- solid semi-transparent container with border (blur parameter kept in constructor but unused for performance)
 - `CountdownRing` -- circular progress countdown for emergencies
 - `StatusDotLive` -- animated pulsing live indicator dot
 - `SosPulseShield` -- pulsing shield icon for protection status
@@ -69,7 +69,7 @@ All 5 tab screens use `buildSafePulseSliverAppBar(context)` -- consistent SafePu
 5. **Profile** (`profile_screen.dart`) -- avatar, medical info cards, emergency contacts, settings (Edit Medical ID, Incident History), sign out
 
 **Overlay Screens** (shown via `showGeneralDialog` from AppShell):
-- `accident_detected_screen.dart` -- crash alert with countdown, "SEND HELP NOW" (skips countdown and immediately dispatches) / "I AM SAFE" (cancels) buttons
+- `accident_detected_screen.dart` -- crash alert with countdown, AI/User speak toggle for emergency call, "SEND HELP NOW" (skips countdown and immediately dispatches) / "I AM SAFE" (cancels) buttons
 - `alert_sent_screen.dart` -- confirmation with dispatch status, live map, share location
 
 **Other Screens**:
@@ -100,9 +100,11 @@ Rule-based crash detection -- NO ML models. Three analyzers fed by sensor stream
 GPS speed -> riding mode state machine (idle/riding/suspicious). Detection engine only runs while riding (>20 km/h for 5s).
 
 ### Emergency Handling (`lib/emergency_handling/`)
-Pipeline: voice alert -> 10s countdown -> severity scoring -> parallel SMS + Firestore write -> live tracking via Firestore updates.
+Pipeline: voice alert -> 10s countdown -> auto emergency call -> severity scoring -> parallel SMS + Firestore write -> live tracking via Firestore updates.
 - `CountdownManager.forceComplete()` -- skips remaining countdown and completes with `true` (used by "Send Help Now")
 - `EmergencyService.skipCountdown()` -- calls forceComplete to immediately trigger the alert pipeline
+- `EmergencyService.setCallMode(CallMode)` -- sets whether AI speaks or user speaks during emergency call
+- Auto emergency call: places direct call to helpline via `flutter_phone_direct_caller`, enables speakerphone via platform channel, AI speaks victim details (name, location, speed, blood type, conditions, allergies) via TTS if user is inactive. Supports English and Urdu.
 Emergency contacts are read from the user's Firestore profile (MedicalIDService) at send time.
 
 ### Helper Network (`lib/helper_network/`)
@@ -111,15 +113,16 @@ Direct Firestore geohash queries (no backend). Cascading radius search, Haversin
 ### Services (`lib/services/`)
 - `auth_service.dart` -- Firebase Auth singleton (signIn, signUp, signOut)
 - `live_tracking_service.dart` -- GPS updates every 10s written directly to Firestore incident doc
-- `voice_alert_service.dart` -- TTS alerts (en-IN)
+- `voice_alert_service.dart` -- TTS alerts (en-IN and ur), `speakCustom()` for emergency call messages
 - `plus_code_service.dart` -- Open Location Code encoder (pure Dart, with NaN/Infinity guards)
-- `medical_id_service.dart` -- user medical profile loaded/saved from Firestore `users/{uid}`
+- `medical_id_service.dart` -- user medical profile loaded/saved from Firestore `users/{uid}`. Includes helplineNumber, region, vehicleInfo fields. Region-based default helplines (PK: 1122, US: 911, IN: 112, UK: 999, EU: 112) with user override.
+- `auto_call_service.dart` -- direct emergency call via `flutter_phone_direct_caller` (ACTION_CALL), speakerphone via platform channel (`com.safepulse/audio`), TTS victim details in English/Urdu. Falls back to dialer if CALL_PHONE permission denied.
 - `map_navigation_service.dart` -- launches Google Maps/Apple Maps for navigation
 
 ## Database (Firestore)
 
 Four collections:
-- **`users/{uid}`**: fullName, age, gender, bloodGroup, conditions, allergies, medications, address, preferredHospital, contacts[]
+- **`users/{uid}`**: fullName, age, gender, bloodGroup, conditions, allergies, medications, address, preferredHospital, contacts[], helplineNumber, region, vehicleInfo, language
 - **`incidents`**: latitude, longitude, victimUid, severity, status (ACTIVE/RESPONDING/RESOLVED/CRITICAL), confidence, plusCode, trackingActive, victimLat/victimLng, acceptedHelpers[], dispatchedResources[]
 - **`helpers/{uid}`**: name, phone, geohash (9-char), status (ONLINE/OFFLINE/BUSY), reputationScore, latitude, longitude
 - **`missions`**: incidentId, helperId, status (ASSIGNED/EN_ROUTE/ON_SCENE/COMPLETED/ABANDONED)
@@ -132,7 +135,7 @@ Security rules in `firestore.rules` -- users/{uid} owner-only, incidents auth-ga
 |--------|---------|------|------------|
 | Accelerometer | `sensors_plus` | uiInterval (~30Hz) | None needed |
 | Gyroscope | `sensors_plus` | uiInterval (~30Hz) | None needed |
-| GPS | `geolocator` | Continuous (distanceFilter: 0), 2-min refresh timer on monitoring tab | ACCESS_FINE_LOCATION |
+| GPS | `geolocator` | Continuous (distanceFilter: 10m), 2-min refresh timer on monitoring tab | ACCESS_FINE_LOCATION |
 
 ## Home Screen Sensor Behavior
 
@@ -153,6 +156,15 @@ When protection is paused/stopped, all sensor subscriptions are cancelled and va
 - Map uses `flutter_map` with OpenStreetMap tiles and a red marker at user position
 - Location refreshes every 2 minutes via periodic timer
 - Plus Code encoding has NaN/Infinity guards to prevent crashes
+
+## Performance Optimizations
+
+- **No BackdropFilter**: removed from GlassCard and bottom nav bar to eliminate GPU blur rasterization
+- **Sensor UI throttle**: setState throttled to ~5Hz (200ms interval) on HomeScreen and MonitoringScreen
+- **Tab visibility**: HomeScreen and MonitoringScreen accept `isActive` flag; hidden tabs pause sensor streams, GPS, animations, and timers
+- **GPS distanceFilter**: set to 10m (fires only on meaningful movement)
+- **Chart timer**: MonitoringScreen chart updates at 500ms (not 200ms)
+- **shouldRepaint**: MonitoringScreen chart painter compares values instead of returning true
 
 ## What Does NOT Exist Yet
 
@@ -207,3 +219,7 @@ cd frontend_dashboard && npm install && npm start
 - Physical device: Infinix X6881 (device ID: 12998704A5001645, 320px width)
 - Android emulator: `emulator-5554` (Pixel 9 Pro API 37)
 - Small-screen overflow: profile section headers use `Flexible` + ellipsis; accident screen content is scrollable via `SingleChildScrollView`
+- PUB_CACHE set to `D:\PubCache` (must be on same drive as project to avoid Kotlin incremental compiler path errors)
+- Platform channel: `com.safepulse/audio` in `MainActivity.kt` for speakerphone toggle via AudioManager
+- Android permissions: CALL_PHONE (for direct emergency calls), ACCESS_FINE_LOCATION
+- Dual language support: English (en) and Urdu (ur) via `lib/ui/language.dart` (`S.get()` lookup, `languageNotifier` ValueNotifier)

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:roadsos_app/ui/theme.dart';
 import 'package:roadsos_app/emergency_handling/emergency_service.dart';
@@ -24,18 +23,17 @@ class _AppShellState extends State<AppShell> {
   int _currentIndex = 0;
   StreamSubscription<EmergencyState>? _emergencyStateSub;
 
-  late final List<Widget> _screens;
+  List<Widget> get _screens => [
+    HomeScreen(isActive: _currentIndex == 0),
+    MonitoringScreen(isActive: _currentIndex == 1),
+    const VolunteerScreen(),
+    const AlertsScreen(),
+    const ProfileScreen(),
+  ];
 
   @override
   void initState() {
     super.initState();
-    _screens = const [
-      HomeScreen(),
-      MonitoringScreen(),
-      VolunteerScreen(),
-      AlertsScreen(),
-      ProfileScreen(),
-    ];
 
     _emergencyStateSub = globalEmergencyService.stateStream.listen((state) {
       if (mounted) {
@@ -101,24 +99,19 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
         ),
-        child: ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-            child: SafeArea(
-              top: false,
-              child: SizedBox(
-                height: 64,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildNavItem(0, Icons.home_outlined, Icons.home, S.get('nav_home')),
-                    _buildNavItem(1, Icons.sensors_outlined, Icons.sensors, S.get('nav_monitoring')),
-                    _buildNavItem(2, Icons.volunteer_activism_outlined, Icons.volunteer_activism, S.get('nav_volunteer')),
-                    _buildNavItem(3, Icons.notifications_outlined, Icons.notifications, S.get('nav_alerts')),
-                    _buildNavItem(4, Icons.person_outline, Icons.person, S.get('nav_profile')),
-                  ],
-                ),
-              ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 64,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildNavItem(0, Icons.home_outlined, Icons.home, S.get('nav_home')),
+                _buildNavItem(1, Icons.sensors_outlined, Icons.sensors, S.get('nav_monitoring')),
+                _buildNavItem(2, Icons.volunteer_activism_outlined, Icons.volunteer_activism, S.get('nav_volunteer')),
+                _buildNavItem(3, Icons.notifications_outlined, Icons.notifications, S.get('nav_alerts')),
+                _buildNavItem(4, Icons.person_outline, Icons.person, S.get('nav_profile')),
+              ],
             ),
           ),
         ),

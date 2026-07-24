@@ -5,6 +5,9 @@ import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/main.dart';
 import 'package:roadsos_app/emergency_handling/countdown_manager.dart';
 import 'package:roadsos_app/ui/language.dart';
+import 'package:roadsos_app/services/auto_call_service.dart';
+import 'package:roadsos_app/services/medical_id_service.dart';
+import 'package:roadsos_app/utils/call_utils.dart';
 
 class AccidentDetectedScreen extends StatefulWidget {
   const AccidentDetectedScreen({super.key});
@@ -17,6 +20,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
   StreamSubscription<CountdownTick>? _countdownSub;
   int _secondsRemaining = 10;
   double _progress = 0.0;
+  CallMode _callMode = CallMode.notChosen;
 
   @override
   void initState() {
@@ -39,6 +43,13 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
 
   void _onImSafe() {
     globalEmergencyService.cancelEmergency();
+  }
+
+  void _setCallMode(CallMode mode) {
+    setState(() {
+      _callMode = mode;
+    });
+    globalEmergencyService.setCallMode(mode);
   }
 
   void _sendHelpNow() {
@@ -256,7 +267,143 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
+
+                  // Call mode toggle
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: LifePulseColors.surfaceContainer,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: LifePulseColors.outlineVariant.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          S.get('accident_callMode'),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: LifePulseColors.onSurfaceVariant,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () => _setCallMode(CallMode.aiSpeak),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  decoration: BoxDecoration(
+                                    color: _callMode == CallMode.aiSpeak
+                                        ? LifePulseColors.secondaryContainer.withValues(alpha: 0.2)
+                                        : LifePulseColors.surfaceContainerHigh,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: _callMode == CallMode.aiSpeak
+                                          ? LifePulseColors.secondaryContainer
+                                          : LifePulseColors.outlineVariant.withValues(alpha: 0.3),
+                                      width: _callMode == CallMode.aiSpeak ? 2 : 1,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Icon(
+                                        Icons.smart_toy,
+                                        color: _callMode == CallMode.aiSpeak
+                                            ? LifePulseColors.secondary
+                                            : LifePulseColors.onSurfaceVariant,
+                                        size: 24,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        S.get('accident_aiSpeaks'),
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: _callMode == CallMode.aiSpeak
+                                              ? LifePulseColors.secondary
+                                              : LifePulseColors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        S.get('accident_aiSpeaksDesc'),
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () => _setCallMode(CallMode.userSpeak),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  decoration: BoxDecoration(
+                                    color: _callMode == CallMode.userSpeak
+                                        ? LifePulseColors.secondaryContainer.withValues(alpha: 0.2)
+                                        : LifePulseColors.surfaceContainerHigh,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: _callMode == CallMode.userSpeak
+                                          ? LifePulseColors.secondaryContainer
+                                          : LifePulseColors.outlineVariant.withValues(alpha: 0.3),
+                                      width: _callMode == CallMode.userSpeak ? 2 : 1,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Icon(
+                                        Icons.mic,
+                                        color: _callMode == CallMode.userSpeak
+                                            ? LifePulseColors.secondary
+                                            : LifePulseColors.onSurfaceVariant,
+                                        size: 24,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        S.get('accident_userSpeaks'),
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: _callMode == CallMode.userSpeak
+                                              ? LifePulseColors.secondary
+                                              : LifePulseColors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        S.get('accident_userSpeaksDesc'),
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
 
                   // Action buttons
                   SizedBox(
@@ -327,7 +474,10 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                             backgroundColor: LifePulseColors.surfaceContainerHighest,
                             padding: EdgeInsets.zero,
                           ),
-                          onPressed: () {},
+                          onPressed: () {
+                            final helpline = MedicalIDService().profile.effectiveHelpline;
+                            launchCall(helpline);
+                          },
                           child: const Icon(Icons.call, size: 22),
                         ),
                       ),

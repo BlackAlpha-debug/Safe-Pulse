@@ -43,6 +43,23 @@ class MedicalIDModel {
   String preferredHospital;
   List<EmergencyContact> contacts;
   String language;
+  String helplineNumber;
+  String region;
+  String vehicleInfo;
+
+  static const Map<String, String> defaultHelplines = {
+    'PK': '1122',
+    'US': '911',
+    'IN': '112',
+    'UK': '999',
+    'EU': '112',
+  };
+
+  static String helplineForRegion(String region) =>
+      defaultHelplines[region] ?? '112';
+
+  String get effectiveHelpline =>
+      helplineNumber.isNotEmpty ? helplineNumber : helplineForRegion(region);
 
   MedicalIDModel({
     required this.fullName,
@@ -56,6 +73,9 @@ class MedicalIDModel {
     required this.preferredHospital,
     required this.contacts,
     this.language = 'en',
+    this.helplineNumber = '1122',
+    this.region = 'PK',
+    this.vehicleInfo = '',
   });
 
   MedicalIDModel copyWith({
@@ -70,6 +90,9 @@ class MedicalIDModel {
     String? preferredHospital,
     List<EmergencyContact>? contacts,
     String? language,
+    String? helplineNumber,
+    String? region,
+    String? vehicleInfo,
   }) {
     return MedicalIDModel(
       fullName: fullName ?? this.fullName,
@@ -83,6 +106,9 @@ class MedicalIDModel {
       preferredHospital: preferredHospital ?? this.preferredHospital,
       contacts: contacts ?? this.contacts,
       language: language ?? this.language,
+      helplineNumber: helplineNumber ?? this.helplineNumber,
+      region: region ?? this.region,
+      vehicleInfo: vehicleInfo ?? this.vehicleInfo,
     );
   }
 
@@ -99,6 +125,9 @@ class MedicalIDModel {
       'preferredHospital': preferredHospital,
       'contacts': contacts.map((c) => c.toMap()).toList(),
       'language': language,
+      'helplineNumber': helplineNumber,
+      'region': region,
+      'vehicleInfo': vehicleInfo,
     };
   }
 
@@ -118,6 +147,9 @@ class MedicalIDModel {
               .toList() ??
           [],
       language: map['language'] ?? 'en',
+      helplineNumber: map['helplineNumber'] ?? '1122',
+      region: map['region'] ?? 'PK',
+      vehicleInfo: map['vehicleInfo'] ?? '',
     );
   }
 

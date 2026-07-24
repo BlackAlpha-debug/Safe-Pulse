@@ -14,7 +14,8 @@ import 'package:roadsos_app/ui/shared_app_bar.dart';
 import 'package:roadsos_app/ui/language.dart';
 
 class MonitoringScreen extends StatefulWidget {
-  const MonitoringScreen({super.key});
+  final bool isActive;
+  const MonitoringScreen({super.key, this.isActive = true});
 
   @override
   State<MonitoringScreen> createState() => _MonitoringScreenState();
@@ -41,6 +42,10 @@ class _MonitoringScreenState extends State<MonitoringScreen>
   int _safetyScore = 94;
   bool _sosTriggered = false;
 
+  // Sensor UI throttle
+  DateTime _lastSensorUiUpdate = DateTime.now();
+  static const _sensorUiInterval = Duration(milliseconds: 200);
+
   // Map
   final MapController _mapController = MapController();
 
@@ -64,9 +69,34 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     )..repeat();
     _startSensors();
     _startLocation();
-    _updateTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
+    _updateTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
       if (mounted) _updateHistory();
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant MonitoringScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) {
+      _startSensors();
+      _startLocation();
+      _scanlineController.repeat();
+      _updateTimer ??= Timer.periodic(const Duration(milliseconds: 500), (_) {
+        if (mounted) _updateHistory();
+      });
+    } else if (!widget.isActive && oldWidget.isActive) {
+      _accelSub?.cancel();
+      _accelSub = null;
+      _gyroSub?.cancel();
+      _gyroSub = null;
+      _positionSub?.cancel();
+      _positionSub = null;
+      _scanlineController.stop();
+      _updateTimer?.cancel();
+      _updateTimer = null;
+      _locationRefreshTimer?.cancel();
+      _locationRefreshTimer = null;
+    }
   }
 
   @override
@@ -85,26 +115,30 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     _accelSub = userAccelerometerEventStream(
       samplingPeriod: SensorInterval.uiInterval,
     ).listen((event) {
-      if (!mounted) return;
-      setState(() {
-        _accelX = event.x;
-        _accelY = event.y;
-        _accelZ = event.z;
-        _accelMagnitude = sqrt(event.x * event.x + event.y * event.y + event.z * event.z);
-      });
+      _accelX = event.x;
+      _accelY = event.y;
+      _accelZ = event.z;
+      _accelMagnitude = sqrt(event.x * event.x + event.y * event.y + event.z * event.z);
+      _maybeUpdateSensorUi();
     });
 
     _gyroSub = gyroscopeEventStream(
       samplingPeriod: SensorInterval.uiInterval,
     ).listen((event) {
-      if (!mounted) return;
-      setState(() {
-        _gyroX = event.x;
-        _gyroY = event.y;
-        _gyroZ = event.z;
-        _gyroMagnitude = sqrt(event.x * event.x + event.y * event.y + event.z * event.z);
-      });
+      _gyroX = event.x;
+      _gyroY = event.y;
+      _gyroZ = event.z;
+      _gyroMagnitude = sqrt(event.x * event.x + event.y * event.y + event.z * event.z);
+      _maybeUpdateSensorUi();
     });
+  }
+
+  void _maybeUpdateSensorUi() {
+    final now = DateTime.now();
+    if (now.difference(_lastSensorUiUpdate) >= _sensorUiInterval) {
+      _lastSensorUiUpdate = now;
+      if (mounted) setState(() {});
+    }
   }
 
   void _startLocation() async {
@@ -126,7 +160,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
-        distanceFilter: 0,
+        distanceFilter: 10,
       ),
     ).listen((position) {
       _updatePosition(position);
@@ -890,6 +924,7 @@ class _BarChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BarChartPainter old) => true;
+  bool shouldRepaint(_BarChartPainter old) =>
+      values != old.values || isActive != old.isActive;
 }
 
