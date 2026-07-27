@@ -291,6 +291,14 @@ class S {
       'profile_helpline': 'HELPLINE',
       'profile_vehicle': 'VEHICLE',
 
+      // Beacon
+      'beacon_message': 'Emergency. Road accident victim at this location. Please help.',
+      'beacon_areYouOkay': 'Are you okay?',
+      'beacon_tapAnywhere': 'Tap anywhere if you are conscious',
+      'beacon_tapToDismiss': 'Tap anywhere to dismiss',
+      'beacon_activating': 'Beacon activating in',
+      'beacon_seconds': 'seconds',
+
       // Region names
       'region_PK': 'Pakistan',
       'region_US': 'United States',
@@ -579,6 +587,14 @@ class S {
       // Profile - new fields
       'profile_helpline': 'ہیلپ لائن',
       'profile_vehicle': 'گاڑی',
+
+      // Beacon
+      'beacon_message': 'ایمرجنسی۔ اس مقام پر سڑک حادثے کا شکار ہے۔ براہ کرم مدد کریں۔',
+      'beacon_areYouOkay': 'کیا آپ ٹھیک ہیں؟',
+      'beacon_tapAnywhere': 'اگر آپ ہوش میں ہیں تو کہیں بھی ٹیپ کریں',
+      'beacon_tapToDismiss': 'بند کرنے کے لیے کہیں بھی ٹیپ کریں',
+      'beacon_activating': 'بیکن فعال ہو رہا ہے',
+      'beacon_seconds': 'سیکنڈ',
 
       // Region names
       'region_PK': 'پاکستان',

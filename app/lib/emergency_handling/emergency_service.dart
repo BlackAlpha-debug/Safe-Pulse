@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'countdown_manager.dart';
 import 'location_service.dart';
 import 'sms_service.dart';
@@ -13,7 +15,7 @@ import '../services/medical_id_service.dart';
 import '../services/auth_service.dart';
 import '../services/auto_call_service.dart';
 
-enum EmergencyState { idle, countdown, alerting, completed, cancelled }
+enum EmergencyState { idle, countdown, alerting, completed, beaconing, cancelled }
 
 class EmergencyService {
   final DetectionEngine detectionEngine;
@@ -26,6 +28,13 @@ class EmergencyService {
   StreamSubscription? _accidentSub;
   Timer? _cooldownTimer;
   CallMode _pendingCallMode = CallMode.notChosen;
+
+  static const _callStateChannel = EventChannel('com.safepulse/call_state');
+  static const _audioChannel = MethodChannel('com.safepulse/audio');
+  StreamSubscription? _callStateSub;
+  bool _callWasActive = false;
+  bool _beaconActive = false;
+  int _savedVolume = -1;
 
   final _stateController = StreamController<EmergencyState>.broadcast();
   Stream<EmergencyState> get stateStream => _stateController.stream;
@@ -145,6 +154,8 @@ class EmergencyService {
       details: details,
     );
 
+    _startCallStateListener();
+
     final results = await Future.wait([
       _safeSendSMS(lat, lng, confidence),
       _safeStoreIncident(lat, lng, confidence, severityResult, plusCode),
@@ -172,6 +183,85 @@ class EmergencyService {
       _isEmergencyActive = false;
       _emitState(EmergencyState.idle);
     });
+  }
+
+  void _startCallStateListener() {
+    _callWasActive = false;
+    _callStateSub?.cancel();
+    _callStateSub = _callStateChannel.receiveBroadcastStream().listen((event) {
+      final state = event as String;
+      debugPrint('[Emergency] Call state: $state');
+      if (state == 'offhook' || state == 'ringing') {
+        _callWasActive = true;
+      } else if (state == 'idle' && _callWasActive) {
+        _callWasActive = false;
+        _callStateSub?.cancel();
+        _callStateSub = null;
+        if (_currentState == EmergencyState.completed || _currentState == EmergencyState.alerting) {
+          debugPrint('[Emergency] Call ended, transitioning to beacon mode');
+          _emitState(EmergencyState.beaconing);
+        }
+      }
+    }, onError: (e) {
+      debugPrint('[Emergency] Call state listener error: $e');
+    });
+  }
+
+  Future<void> activateBeacon() async {
+    if (_beaconActive) return;
+    _beaconActive = true;
+
+    try {
+      final vol = await _audioChannel.invokeMethod<int>('maxVolume');
+      _savedVolume = vol ?? -1;
+    } catch (e) {
+      debugPrint('[Emergency] maxVolume failed: $e');
+    }
+
+    try {
+      await _audioChannel.invokeMethod('setKeepScreenOn', {'on': true});
+    } catch (e) {
+      debugPrint('[Emergency] setKeepScreenOn failed: $e');
+    }
+
+    try {
+      await _audioChannel.invokeMethod('setScreenBrightness', {'brightness': 1.0});
+    } catch (e) {
+      debugPrint('[Emergency] setScreenBrightness failed: $e');
+    }
+  }
+
+  Future<void> deactivateBeacon() async {
+    _beaconActive = false;
+
+    await VoiceAlertService().stop();
+
+    try {
+      await _audioChannel.invokeMethod('setTorchMode', {'on': false});
+    } catch (_) {}
+
+    if (_savedVolume >= 0) {
+      try {
+        await _audioChannel.invokeMethod('restoreVolume', {'volume': _savedVolume});
+      } catch (_) {}
+      _savedVolume = -1;
+    }
+
+    try {
+      await _audioChannel.invokeMethod('setScreenBrightness', {'brightness': -1.0});
+    } catch (_) {}
+
+    try {
+      await _audioChannel.invokeMethod('setKeepScreenOn', {'on': false});
+    } catch (_) {}
+
+    _emitState(EmergencyState.completed);
+  }
+
+  Future<void> toggleTorch(bool on) async {
+    try {
+      await _audioChannel.invokeMethod('setTorchMode', {'on': on});
+    } catch (_) {}
   }
 
   Future<bool> _safeSendSMS(double lat, double lng, double confidence) async {
@@ -226,7 +316,15 @@ class EmergencyService {
   void cancelEmergency() {
     if (_currentState == EmergencyState.countdown) {
       _countdownManager.cancel();
+    } else if (_currentState == EmergencyState.beaconing) {
+      deactivateBeacon().then((_) {
+        _cooldownTimer?.cancel();
+        _isEmergencyActive = false;
+        _emitState(EmergencyState.idle);
+      });
     } else if (_currentState == EmergencyState.alerting || _currentState == EmergencyState.completed) {
+      _callStateSub?.cancel();
+      _callStateSub = null;
       _cooldownTimer?.cancel();
       _isEmergencyActive = false;
       _emitState(EmergencyState.idle);
@@ -235,6 +333,7 @@ class EmergencyService {
 
   void dispose() {
     _accidentSub?.cancel();
+    _callStateSub?.cancel();
     _cooldownTimer?.cancel();
     _countdownManager.dispose();
     _stateController.close();

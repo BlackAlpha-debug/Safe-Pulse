@@ -10,6 +10,7 @@ import 'package:roadsos_app/ui/screens/alerts_screen.dart';
 import 'package:roadsos_app/ui/screens/profile_screen.dart';
 import 'package:roadsos_app/ui/screens/accident_detected_screen.dart';
 import 'package:roadsos_app/ui/screens/alert_sent_screen.dart';
+import 'package:roadsos_app/ui/screens/beacon_screen.dart';
 import 'package:roadsos_app/ui/language.dart';
 
 class AppShell extends StatefulWidget {
@@ -57,6 +58,15 @@ class _AppShellState extends State<AppShell> {
         transitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (context, anim1, anim2) => const AccidentDetectedScreen(),
       );
+    } else if (state == EmergencyState.beaconing) {
+      if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+      showGeneralDialog(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (context, anim1, anim2) => const BeaconScreen(),
+      );
     } else if (state == EmergencyState.alerting || state == EmergencyState.completed) {
       if (Navigator.of(context).canPop()) Navigator.of(context).pop();
       showGeneralDialog(
@@ -80,21 +90,17 @@ class _AppShellState extends State<AppShell> {
     return ValueListenableBuilder<String>(
       valueListenable: languageNotifier,
       builder: (context, lang, _) => Scaffold(
-      backgroundColor: isDark ? LifePulseColors.background : LifePulseColorsLight.background,
+      backgroundColor: AppColors.background(context),
       body: IndexedStack(
         index: _currentIndex,
         children: _screens,
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: isDark
-              ? LifePulseColors.surface.withValues(alpha: 0.9)
-              : LifePulseColorsLight.surface.withValues(alpha: 0.95),
+          color: AppColors.surface(context).withValues(alpha: isDark ? 0.9 : 0.95),
           border: Border(
             top: BorderSide(
-              color: isDark
-                  ? LifePulseColors.outlineVariant.withValues(alpha: 0.2)
-                  : LifePulseColorsLight.outlineVariant.withValues(alpha: 0.3),
+              color: AppColors.outlineVariant(context).withValues(alpha: isDark ? 0.2 : 0.3),
               width: 1,
             ),
           ),
@@ -123,11 +129,9 @@ class _AppShellState extends State<AppShell> {
     final isSelected = _currentIndex == index;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final activeColor = isDark ? LifePulseColors.onPrimary : LifePulseColorsLight.onPrimaryContainer;
-    final inactiveColor = isDark
-        ? LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7)
-        : LifePulseColorsLight.onSurfaceVariant.withValues(alpha: 0.7);
-    final pillColor = isDark ? LifePulseColors.primaryContainer : LifePulseColorsLight.primaryContainer;
+    final activeColor = isDark ? AppColors.onPrimary(context) : AppColors.onPrimaryContainer(context);
+    final inactiveColor = AppColors.onSurfaceVariant(context).withValues(alpha: 0.7);
+    final pillColor = AppColors.primaryContainer(context);
 
     return GestureDetector(
       onTap: () => setState(() => _currentIndex = index),

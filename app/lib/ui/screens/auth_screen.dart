@@ -100,7 +100,7 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LifePulseColors.background,
+      backgroundColor: AppColors.background(context),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -113,10 +113,10 @@ class _AuthScreenState extends State<AuthScreen> {
                   const SizedBox(height: 40),
 
                   // Logo
-                  const Icon(Icons.security, color: LifePulseColors.primary, size: 48),
+                  Icon(Icons.security, color: AppColors.primary(context), size: 48),
                   const SizedBox(height: 16),
                   RichText(
-                    text: const TextSpan(
+                    text: TextSpan(
                       children: [
                         TextSpan(
                           text: 'Safe',
@@ -124,7 +124,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             fontFamily: 'Inter',
                             fontWeight: FontWeight.w700,
                             fontSize: 36,
-                            color: LifePulseColors.primary,
+                            color: AppColors.primary(context),
                           ),
                         ),
                         TextSpan(
@@ -133,7 +133,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             fontFamily: 'Inter',
                             fontWeight: FontWeight.w700,
                             fontSize: 36,
-                            color: LifePulseColors.secondaryContainer,
+                            color: AppColors.secondaryContainer(context),
                           ),
                         ),
                       ],
@@ -144,7 +144,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     S.get('auth_safetyCompanion'),
                     style: TextStyle(
                       fontSize: 14,
-                      color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                      color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -159,10 +159,10 @@ class _AuthScreenState extends State<AuthScreen> {
                       children: [
                         Text(
                           _isLogin ? S.get('auth_welcomeBack') : S.get('auth_createAccount'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w600,
-                            color: LifePulseColors.primary,
+                            color: AppColors.primary(context),
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -172,7 +172,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               : S.get('auth_joinSafePulse'),
                           style: TextStyle(
                             fontSize: 14,
-                            color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                            color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
                           ),
                         ),
                         const SizedBox(height: 24),
@@ -213,21 +213,21 @@ class _AuthScreenState extends State<AuthScreen> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: LifePulseColors.secondaryContainer.withValues(alpha: 0.1),
+                              color: AppColors.secondaryContainer(context).withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
+                                color: AppColors.secondaryContainer(context).withValues(alpha: 0.3),
                               ),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.error_outline, color: LifePulseColors.secondary, size: 18),
+                                Icon(Icons.error_outline, color: AppColors.secondary(context), size: 18),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
                                     _error!,
-                                    style: const TextStyle(
-                                      color: LifePulseColors.secondary,
+                                    style: TextStyle(
+                                      color: AppColors.secondary(context),
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -245,7 +245,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           child: ElevatedButton(
                             onPressed: _loading ? null : _submit,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: LifePulseColors.secondaryContainer,
+                              backgroundColor: AppColors.secondaryContainer(context),
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
@@ -282,7 +282,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       Text(
                         _isLogin ? S.get('auth_noAccount') : S.get('auth_hasAccount'),
                         style: TextStyle(
-                          color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                          color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
                           fontSize: 14,
                         ),
                       ),
@@ -295,8 +295,8 @@ class _AuthScreenState extends State<AuthScreen> {
                         },
                         child: Text(
                           _isLogin ? S.get('auth_signUp') : S.get('auth_signIn'),
-                          style: const TextStyle(
-                            color: LifePulseColors.secondaryContainer,
+                          style: TextStyle(
+                            color: AppColors.secondaryContainer(context),
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -328,28 +328,28 @@ class _AuthScreenState extends State<AuthScreen> {
       obscureText: obscure,
       keyboardType: keyboardType,
       validator: validator,
-      style: const TextStyle(color: LifePulseColors.primary, fontSize: 15),
+      style: TextStyle(color: AppColors.primary(context), fontSize: 15),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6), fontSize: 14),
-        prefixIcon: Icon(icon, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.4), size: 20),
+        labelStyle: TextStyle(color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6), fontSize: 14),
+        prefixIcon: Icon(icon, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.4), size: 20),
         filled: true,
-        fillColor: LifePulseColors.surfaceContainerHigh,
+        fillColor: AppColors.surfaceContainerHigh(context),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
+          borderSide: BorderSide(color: AppColors.outlineVariant(context).withValues(alpha: 0.3)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: LifePulseColors.outlineVariant.withValues(alpha: 0.2)),
+          borderSide: BorderSide(color: AppColors.outlineVariant(context).withValues(alpha: 0.2)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: LifePulseColors.secondaryContainer, width: 1.5),
+          borderSide: BorderSide(color: AppColors.secondaryContainer(context), width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: LifePulseColors.secondaryContainer.withValues(alpha: 0.5)),
+          borderSide: BorderSide(color: AppColors.secondaryContainer(context).withValues(alpha: 0.5)),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),

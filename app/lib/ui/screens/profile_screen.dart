@@ -35,7 +35,7 @@ class ProfileScreen extends StatelessWidget {
     return ValueListenableBuilder<String>(
       valueListenable: languageNotifier,
       builder: (context, lang, _) => Scaffold(
-      backgroundColor: LifePulseColors.background,
+      backgroundColor: AppColors.background(context),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -57,16 +57,16 @@ class ProfileScreen extends StatelessWidget {
                           height: 128,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: LifePulseColors.primary, width: 2),
-                            color: LifePulseColors.surfaceContainerHigh,
+                            border: Border.all(color: AppColors.primary(context), width: 2),
+                            color: AppColors.surfaceContainerHigh(context),
                           ),
                           child: Center(
                             child: Text(
                               _getInitials(),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 40,
                                 fontWeight: FontWeight.w700,
-                                color: LifePulseColors.primary,
+                                color: AppColors.primary(context),
                               ),
                             ),
                           ),
@@ -77,9 +77,9 @@ class ProfileScreen extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: LifePulseColors.tertiaryContainer,
+                              color: AppColors.tertiaryContainer(context),
                               shape: BoxShape.circle,
-                              border: Border.all(color: LifePulseColors.background, width: 4),
+                              border: Border.all(color: AppColors.background(context), width: 4),
                             ),
                             child: const Icon(Icons.verified, color: Color(0xFF00752B), size: 18),
                           ),
@@ -89,10 +89,10 @@ class ProfileScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     Text(
                       _getUserName(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.primary,
+                        color: AppColors.primary(context),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -101,7 +101,7 @@ class ProfileScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: LifePulseColors.onSurfaceVariant,
+                        color: AppColors.onSurfaceVariant(context),
                         letterSpacing: 1,
                       ),
                     ),
@@ -118,7 +118,7 @@ class ProfileScreen extends StatelessWidget {
                   trailing: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: LifePulseColors.secondaryContainer.withValues(alpha: 0.2),
+                      color: AppColors.secondaryContainer(context).withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -126,7 +126,7 @@ class ProfileScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.secondary,
+                        color: AppColors.secondary(context),
                       ),
                     ),
                   ),
@@ -137,7 +137,7 @@ class ProfileScreen extends StatelessWidget {
                 GlassCard(
                   borderRadius: 16,
                   padding: const EdgeInsets.all(16),
-                  borderColor: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
+                  borderColor: AppColors.secondaryContainer(context).withValues(alpha: 0.3),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -149,22 +149,22 @@ class ProfileScreen extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: LifePulseColors.onSurfaceVariant,
+                              color: AppColors.onSurfaceVariant(context),
                               letterSpacing: 0.5,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             profile.bloodGroup.isNotEmpty ? profile.bloodGroup : S.get('profile_notSet'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.w600,
-                              color: LifePulseColors.primary,
+                              color: AppColors.primary(context),
                             ),
                           ),
                         ],
                       ),
-                      Icon(Icons.bloodtype, color: LifePulseColors.secondaryContainer, size: 40),
+                      Icon(Icons.bloodtype, color: AppColors.secondaryContainer(context), size: 40),
                     ],
                   ),
                 ),
@@ -177,7 +177,7 @@ class ProfileScreen extends StatelessWidget {
                       child: GlassCard(
                         borderRadius: 16,
                         padding: const EdgeInsets.all(16),
-                        borderColor: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
+                        borderColor: AppColors.secondaryContainer(context).withValues(alpha: 0.3),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -186,17 +186,17 @@ class ProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: LifePulseColors.onSurfaceVariant,
+                                color: AppColors.onSurfaceVariant(context),
                                 letterSpacing: 0.5,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               profile.allergies.isNotEmpty ? profile.allergies : S.get('profile_none'),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
-                                color: LifePulseColors.primary,
+                                color: AppColors.primary(context),
                               ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -210,7 +210,7 @@ class ProfileScreen extends StatelessWidget {
                       child: GlassCard(
                         borderRadius: 16,
                         padding: const EdgeInsets.all(16),
-                        borderColor: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
+                        borderColor: AppColors.secondaryContainer(context).withValues(alpha: 0.3),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -219,17 +219,17 @@ class ProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: LifePulseColors.onSurfaceVariant,
+                                color: AppColors.onSurfaceVariant(context),
                                 letterSpacing: 0.5,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               profile.conditions.isNotEmpty ? profile.conditions : S.get('profile_none'),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
-                                color: LifePulseColors.primary,
+                                color: AppColors.primary(context),
                               ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -249,7 +249,7 @@ class ProfileScreen extends StatelessWidget {
                       child: GlassCard(
                         borderRadius: 16,
                         padding: const EdgeInsets.all(16),
-                        borderColor: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
+                        borderColor: AppColors.secondaryContainer(context).withValues(alpha: 0.3),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -258,17 +258,17 @@ class ProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: LifePulseColors.onSurfaceVariant,
+                                color: AppColors.onSurfaceVariant(context),
                                 letterSpacing: 0.5,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               profile.effectiveHelpline,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
-                                color: LifePulseColors.primary,
+                                color: AppColors.primary(context),
                               ),
                             ),
                           ],
@@ -280,7 +280,7 @@ class ProfileScreen extends StatelessWidget {
                       child: GlassCard(
                         borderRadius: 16,
                         padding: const EdgeInsets.all(16),
-                        borderColor: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
+                        borderColor: AppColors.secondaryContainer(context).withValues(alpha: 0.3),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -289,17 +289,17 @@ class ProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: LifePulseColors.onSurfaceVariant,
+                                color: AppColors.onSurfaceVariant(context),
                                 letterSpacing: 0.5,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               profile.vehicleInfo.isNotEmpty ? profile.vehicleInfo : S.get('profile_notSet'),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
-                                color: LifePulseColors.primary,
+                                color: AppColors.primary(context),
                               ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -323,7 +323,7 @@ class ProfileScreen extends StatelessWidget {
                       context,
                       MaterialPageRoute(builder: (_) => const EmergencyContactsScreen()),
                     ),
-                    icon: const Icon(Icons.add, color: LifePulseColors.primary),
+                    icon: Icon(Icons.add, color: AppColors.primary(context)),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -341,7 +341,7 @@ class ProfileScreen extends StatelessWidget {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: LifePulseColors.surfaceContainerHighest,
+                            color: AppColors.surfaceContainerHighest(context),
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -349,10 +349,10 @@ class ProfileScreen extends StatelessWidget {
                               contact.name.isNotEmpty
                                   ? contact.name.split(' ').map((w) => w.isNotEmpty ? w[0] : '').take(2).join().toUpperCase()
                                   : '?',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: LifePulseColors.primary,
+                                color: AppColors.primary(context),
                               ),
                             ),
                           ),
@@ -364,10 +364,10 @@ class ProfileScreen extends StatelessWidget {
                             children: [
                               Text(
                                 contact.name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
-                                  color: LifePulseColors.primary,
+                                  color: AppColors.primary(context),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -375,7 +375,7 @@ class ProfileScreen extends StatelessWidget {
                                 '${contact.relation} -- ${contact.phone}',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
+                                  color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.7),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -384,7 +384,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         IconButton(
                           onPressed: () => launchCall(contact.phone),
-                          icon: const Icon(Icons.call, color: LifePulseColors.tertiaryFixedDim, size: 22),
+                          icon: Icon(Icons.call, color: AppColors.tertiaryFixedDim(context), size: 22),
                         ),
                       ],
                     ),
@@ -398,13 +398,13 @@ class ProfileScreen extends StatelessWidget {
                     child: Center(
                       child: Column(
                         children: [
-                          Icon(Icons.person_add, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.4), size: 32),
+                          Icon(Icons.person_add, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.4), size: 32),
                           const SizedBox(height: 8),
                           Text(
                             S.get('profile_noContacts'),
                             style: TextStyle(
                               fontSize: 14,
-                              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                              color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
                             ),
                           ),
                         ],
@@ -427,6 +427,7 @@ class ProfileScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       _buildSettingsRow(
+                        context,
                         icon: Icons.medical_services,
                         label: S.get('profile_editMedicalId'),
                         showDivider: true,
@@ -436,6 +437,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ),
                       _buildSettingsRow(
+                        context,
                         icon: Icons.history,
                         label: S.get('profile_incidentHistory'),
                         showDivider: true,
@@ -445,6 +447,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ),
                       _buildSettingsRow(
+                        context,
                         icon: Icons.language,
                         label: S.get('profile_language'),
                         showDivider: false,
@@ -453,7 +456,7 @@ class ProfileScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            color: LifePulseColors.onSurfaceVariant,
+                            color: AppColors.onSurfaceVariant(context),
                           ),
                         ),
                         onTap: () {
@@ -474,9 +477,9 @@ class ProfileScreen extends StatelessWidget {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: LifePulseColors.secondary,
+                      foregroundColor: AppColors.secondary(context),
                       side: BorderSide(
-                        color: LifePulseColors.secondaryContainer.withValues(alpha: 0.5),
+                        color: AppColors.secondaryContainer(context).withValues(alpha: 0.5),
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -503,7 +506,7 @@ class ProfileScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.4),
+                      color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.4),
                     ),
                   ),
                 ),
@@ -523,16 +526,16 @@ class ProfileScreen extends StatelessWidget {
   }) {
     return Row(
       children: [
-        Icon(icon, color: LifePulseColors.onSurfaceVariant, size: 22),
+        Icon(icon, color: AppColors.onSurfaceVariant(context), size: 22),
         const SizedBox(width: 8),
         Flexible(
           child: Text(
             title,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w500,
-              color: LifePulseColors.primary,
+              color: AppColors.primary(context),
             ),
           ),
         ),
@@ -542,7 +545,8 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSettingsRow({
+  Widget _buildSettingsRow(
+    BuildContext context, {
     required IconData icon,
     required String label,
     required bool showDivider,
@@ -557,15 +561,15 @@ class ProfileScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
-                Icon(icon, color: LifePulseColors.onSurfaceVariant, size: 22),
+                Icon(icon, color: AppColors.onSurfaceVariant(context), size: 22),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w400,
-                      color: LifePulseColors.onSurface,
+                      color: AppColors.onSurface(context),
                     ),
                   ),
                 ),
@@ -575,7 +579,7 @@ class ProfileScreen extends StatelessWidget {
                 ],
                 Icon(
                   Icons.chevron_right,
-                  color: LifePulseColors.outlineVariant,
+                  color: AppColors.outlineVariant(context),
                   size: 20,
                 ),
               ],
@@ -585,7 +589,7 @@ class ProfileScreen extends StatelessWidget {
         if (showDivider)
           Divider(
             height: 1,
-            color: LifePulseColors.outlineVariant.withValues(alpha: 0.2),
+            color: AppColors.outlineVariant(context).withValues(alpha: 0.2),
             indent: 52,
           ),
       ],

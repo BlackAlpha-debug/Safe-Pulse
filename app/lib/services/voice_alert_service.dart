@@ -42,6 +42,21 @@ class VoiceAlertService {
     await _speak(text);
   }
 
+  Future<void> speakForCall(String text) async {
+    try {
+      await _init();
+      await _tts.setSpeechRate(0.45);
+      await _tts.setVolume(1.0);
+      await _tts.awaitSpeakCompletion(true);
+      await _tts.stop();
+      await _tts.speak(text);
+      await _tts.setSpeechRate(0.42);
+      await _tts.awaitSpeakCompletion(false);
+    } catch (e) {
+      debugPrint('[VoiceAlert] TTS speakForCall failed (non-fatal): $e');
+    }
+  }
+
   Future<void> _speak(String text) async {
     try {
       await _init();

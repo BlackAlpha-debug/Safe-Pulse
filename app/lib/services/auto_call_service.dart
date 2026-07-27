@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_phone_direct_caller/flutter_phone_direct_caller.dart';
@@ -43,8 +44,11 @@ class AutoCallService {
   AutoCallService._internal();
 
   static const _audioChannel = MethodChannel('com.safepulse/audio');
-  static const _callConnectDelay = Duration(seconds: 8);
-  static const _messageRepeatDelay = Duration(seconds: 5);
+  static const _callStateChannel = EventChannel('com.safepulse/call_state');
+  static const _offhookTimeout = Duration(seconds: 15);
+  static const _messageRepeatPause = Duration(seconds: 2);
+
+  StreamSubscription? _callStateSub;
 
   Future<bool> requestCallPermission() async {
     final status = await Permission.phone.request();
@@ -75,36 +79,70 @@ class AutoCallService {
 
     if (!aiSpeakEnabled) return;
 
-    try {
-      await _enableSpeakerphone(true);
-    } catch (e) {
-      debugPrint('[AutoCall] Speakerphone toggle failed (non-fatal): $e');
+    await _waitForOffhookThenSpeak(details);
+  }
+
+  Future<void> _waitForOffhookThenSpeak(EmergencyDetailsPayload details) async {
+    final completer = Completer<void>();
+    bool triggered = false;
+
+    void triggerTts() {
+      if (triggered) return;
+      triggered = true;
+      _callStateSub?.cancel();
+      _callStateSub = null;
+      _speakOverCall(details).then((_) {
+        if (!completer.isCompleted) completer.complete();
+      });
     }
 
-    await Future.delayed(_callConnectDelay);
-
     try {
-      await _audioChannel.invokeMethod('setTtsStreamToCall');
+      _callStateSub = _callStateChannel.receiveBroadcastStream().listen((event) {
+        final state = event as String;
+        debugPrint('[AutoCall] Call state: $state');
+        if (state == 'offhook') {
+          triggerTts();
+        }
+      }, onError: (e) {
+        debugPrint('[AutoCall] Call state error: $e');
+        triggerTts();
+      });
     } catch (e) {
-      debugPrint('[AutoCall] setTtsStreamToCall failed (non-fatal): $e');
+      debugPrint('[AutoCall] Failed to listen call state: $e');
+      triggerTts();
+    }
+
+    Future.delayed(_offhookTimeout, () {
+      if (!triggered) {
+        debugPrint('[AutoCall] OFFHOOK timeout, starting TTS anyway');
+        triggerTts();
+      }
+    });
+
+    await completer.future;
+  }
+
+  Future<void> _speakOverCall(EmergencyDetailsPayload details) async {
+    try {
+      await _audioChannel.invokeMethod('configureCallAudio');
+      debugPrint('[AutoCall] Call audio configured: MODE_IN_CALL + speaker + max volume');
+    } catch (e) {
+      debugPrint('[AutoCall] configureCallAudio failed (non-fatal): $e');
     }
 
     final message = _buildEmergencyMessage(details);
     final tts = VoiceAlertService();
-    await tts.speakCustom(message);
 
-    await Future.delayed(_messageRepeatDelay);
-    await tts.speakCustom(message);
+    await tts.speakForCall(message);
+    await Future.delayed(_messageRepeatPause);
+    await tts.speakForCall(message);
 
     try {
-      await _audioChannel.invokeMethod('restoreTtsStream');
+      await _audioChannel.invokeMethod('restoreCallAudio');
+      debugPrint('[AutoCall] Call audio restored');
     } catch (e) {
-      debugPrint('[AutoCall] restoreTtsStream failed (non-fatal): $e');
+      debugPrint('[AutoCall] restoreCallAudio failed (non-fatal): $e');
     }
-  }
-
-  Future<void> _enableSpeakerphone(bool on) async {
-    await _audioChannel.invokeMethod('setSpeakerphone', {'on': on});
   }
 
   String _buildEmergencyMessage(EmergencyDetailsPayload d) {

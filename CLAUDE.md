@@ -29,6 +29,9 @@ Dark glass-card aesthetic. GlassCard uses solid semi-transparent fill (no Backdr
 ### Theme Toggle
 Dark/light mode toggle via `ThemeNotifier` (ValueNotifier in `main.dart`, global `themeNotifier`). Toggle button is in the shared AppBar (sun/moon icon). `LifePulseColors` for dark, `LifePulseColorsLight` for light. `MaterialApp` uses `theme`/`darkTheme`/`themeMode` pattern.
 
+### AppColors Resolver (`lib/ui/theme.dart`)
+All screen files use `AppColors.tokenName(context)` instead of `LifePulseColors.X` directly. `AppColors` checks `Theme.of(context).brightness` and returns the correct dark/light value. This ensures the entire app responds to the theme toggle, not just the AppBar and bottom nav. `LifePulseColors` and `LifePulseColorsLight` are still the source-of-truth color definitions; `AppColors` is the runtime resolver. `simulated_lock_screen.dart` is the only screen that still uses `LifePulseColors` directly (intentionally dark-only).
+
 ### Color Palette (`lib/ui/theme.dart` -- `LifePulseColors`)
 | Token | Hex | Usage |
 |-------|-----|-------|
@@ -53,7 +56,7 @@ Dark/light mode toggle via `ThemeNotifier` (ValueNotifier in `main.dart`, global
 All 5 tab screens use `buildSafePulseSliverAppBar(context)` -- consistent SafePulse branding (security icon + "Safe" white + "Pulse" red) with a dark/light mode toggle button in the actions. No per-screen AppBar customization.
 
 ### Component Library (`lib/ui/components.dart`)
-- `GlassCard` -- solid semi-transparent container with border (blur parameter kept in constructor but unused for performance)
+- `GlassCard` -- solid semi-transparent container with border (blur parameter kept in constructor but unused for performance). Defaults resolve via `AppColors.glassCardFill(context)` / `AppColors.glassCardBorder(context)` for theme awareness.
 - `CountdownRing` -- circular progress countdown for emergencies
 - `StatusDotLive` -- animated pulsing live indicator dot
 - `SosPulseShield` -- pulsing shield icon for protection status
@@ -69,8 +72,9 @@ All 5 tab screens use `buildSafePulseSliverAppBar(context)` -- consistent SafePu
 5. **Profile** (`profile_screen.dart`) -- avatar, medical info cards, emergency contacts, settings (Edit Medical ID, Incident History), sign out
 
 **Overlay Screens** (shown via `showGeneralDialog` from AppShell):
-- `accident_detected_screen.dart` -- crash alert with countdown, AI/User speak toggle for emergency call, "SEND HELP NOW" (skips countdown and immediately dispatches) / "I AM SAFE" (cancels) buttons
+- `accident_detected_screen.dart` -- redesigned crash alert with pulsing SOS orb (radial gradient + animated glow), countdown card with bottom progress bar, call mode toggle cards with icon containers, green "I AM SAFE" button, "SEND HELP NOW" red button. Uses `SingleTickerProviderStateMixin` for pulse animation.
 - `alert_sent_screen.dart` -- confirmation with dispatch status, live map, share location
+- `beacon_screen.dart` -- post-call inactivity beacon (dead-man's switch). Two phases: 10s countdown ("Are you okay?") then strobe (white/red alternating + flashlight SOS + loud TTS loop). Single tap dismisses. Shown when call ends via `EmergencyState.beaconing`.
 
 **Other Screens**:
 - `auth_screen.dart` -- login/signup with glass card form
@@ -104,7 +108,8 @@ Pipeline: voice alert -> 10s countdown -> auto emergency call -> severity scorin
 - `CountdownManager.forceComplete()` -- skips remaining countdown and completes with `true` (used by "Send Help Now")
 - `EmergencyService.skipCountdown()` -- calls forceComplete to immediately trigger the alert pipeline
 - `EmergencyService.setCallMode(CallMode)` -- sets whether AI speaks or user speaks during emergency call
-- Auto emergency call: places direct call to helpline via `flutter_phone_direct_caller`, enables speakerphone via platform channel, AI speaks victim details (name, location, speed, blood type, conditions, allergies) via TTS if user is inactive. Supports English and Urdu.
+- Auto emergency call: places direct call to helpline via `flutter_phone_direct_caller`. Uses speakerphone + mic loopback strategy for TTS-over-call: sets `MODE_IN_CALL` + speakerphone on + maxes `STREAM_VOICE_CALL` and `STREAM_MUSIC` volume so mic picks up TTS and transmits it. Waits for actual OFFHOOK call state (via EventChannel) before speaking, with 15s timeout fallback. AI speaks victim details (name, location, speed, blood type, conditions, allergies) via `speakForCall()` with completion callbacks. Supports English and Urdu.
+- Post-call beacon: after call ends (OFFHOOK→idle transition), emits `EmergencyState.beaconing` which shows `BeaconScreen` -- 10s inactivity countdown then strobe/TTS/flashlight alarm. Tap to dismiss.
 Emergency contacts are read from the user's Firestore profile (MedicalIDService) at send time.
 
 ### Helper Network (`lib/helper_network/`)
@@ -113,10 +118,10 @@ Direct Firestore geohash queries (no backend). Cascading radius search, Haversin
 ### Services (`lib/services/`)
 - `auth_service.dart` -- Firebase Auth singleton (signIn, signUp, signOut)
 - `live_tracking_service.dart` -- GPS updates every 10s written directly to Firestore incident doc
-- `voice_alert_service.dart` -- TTS alerts (en-IN and ur), `speakCustom()` for emergency call messages
+- `voice_alert_service.dart` -- TTS alerts (en-IN and ur), `speakCustom()` for general alerts, `speakForCall()` for emergency call messages (awaits completion, slightly faster rate 0.45)
 - `plus_code_service.dart` -- Open Location Code encoder (pure Dart, with NaN/Infinity guards)
 - `medical_id_service.dart` -- user medical profile loaded/saved from Firestore `users/{uid}`. Includes helplineNumber, region, vehicleInfo fields. Region-based default helplines (PK: 1122, US: 911, IN: 112, UK: 999, EU: 112) with user override.
-- `auto_call_service.dart` -- direct emergency call via `flutter_phone_direct_caller` (ACTION_CALL), speakerphone via platform channel (`com.safepulse/audio`), TTS victim details in English/Urdu. Falls back to dialer if CALL_PHONE permission denied.
+- `auto_call_service.dart` -- direct emergency call via `flutter_phone_direct_caller` (ACTION_CALL), speakerphone loopback via platform channel (`com.safepulse/audio`), waits for OFFHOOK via EventChannel (`com.safepulse/call_state`), TTS victim details in English/Urdu with completion-based repeat. Falls back to dialer if CALL_PHONE permission denied.
 - `map_navigation_service.dart` -- launches Google Maps/Apple Maps for navigation
 
 ## Database (Firestore)
@@ -220,6 +225,7 @@ cd frontend_dashboard && npm install && npm start
 - Android emulator: `emulator-5554` (Pixel 9 Pro API 37)
 - Small-screen overflow: profile section headers use `Flexible` + ellipsis; accident screen content is scrollable via `SingleChildScrollView`
 - PUB_CACHE set to `D:\PubCache` (must be on same drive as project to avoid Kotlin incremental compiler path errors)
-- Platform channel: `com.safepulse/audio` in `MainActivity.kt` for speakerphone toggle via AudioManager
-- Android permissions: CALL_PHONE (for direct emergency calls), ACCESS_FINE_LOCATION
+- Platform channels: `com.safepulse/audio` MethodChannel (speakerphone, `configureCallAudio`/`restoreCallAudio`, torch, volume, brightness, wakelock), `com.safepulse/call_state` EventChannel (idle/ringing/offhook)
+- Android permissions: CALL_PHONE (direct emergency calls), READ_PHONE_STATE (call state detection), ACCESS_FINE_LOCATION, CAMERA (flashlight), MODIFY_AUDIO_SETTINGS (speakerphone + audio mode)
+- `EmergencyState` enum: `idle → countdown → alerting → completed → beaconing → completed/idle` (also `cancelled`)
 - Dual language support: English (en) and Urdu (ur) via `lib/ui/language.dart` (`S.get()` lookup, `languageNotifier` ValueNotifier)

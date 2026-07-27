@@ -69,30 +69,54 @@ class ThemeNotifier extends ValueNotifier<ThemeMode> {
 class LifePulseColorsLight {
   static const background = Color(0xFFF5F5F5);
   static const surface = Color(0xFFFFFFFF);
+  static const surfaceDim = Color(0xFFE0E0E0);
   static const surfaceContainer = Color(0xFFEEEEEE);
+  static const surfaceContainerLow = Color(0xFFE8E8E8);
   static const surfaceContainerHigh = Color(0xFFE0E0E0);
   static const surfaceContainerHighest = Color(0xFFD6D6D6);
+  static const surfaceBright = Color(0xFFFFFFFF);
 
   static const primary = Color(0xFF1A1A1A);
   static const onPrimary = Color(0xFFFFFFFF);
   static const primaryContainer = Color(0xFF2F3131);
   static const onPrimaryContainer = Color(0xFFFFFFFF);
 
-  static const secondary = Color(0xFFC5020B);
+  static const secondary = Color(0xFFB91C1C);
   static const onSecondary = Color(0xFFFFFFFF);
   static const secondaryContainer = Color(0xFFC5020B);
+  static const onSecondaryContainer = Color(0xFFFFD2CC);
 
-  static const onSurface = Color(0xFF1A1A1A);
-  static const onSurfaceVariant = Color(0xFF5A5A5A);
-  static const outline = Color(0xFF8E9192);
-  static const outlineVariant = Color(0xFFD0D0D0);
-
+  static const tertiary = Color(0xFF1A1A1A);
   static const tertiaryContainer = Color(0xFF2E8B57);
   static const tertiaryFixedDim = Color(0xFF2E8B57);
   static const onTertiaryContainer = Color(0xFFFFFFFF);
 
   static const error = Color(0xFFBA1A1A);
   static const errorContainer = Color(0xFFFFDAD6);
+
+  static const onSurface = Color(0xFF1A1A1A);
+  static const onSurfaceVariant = Color(0xFF5A5A5A);
+  static const outline = Color(0xFF8E9192);
+  static const outlineVariant = Color(0xFFD0D0D0);
+
+  static const critical = secondaryContainer;
+  static const success = tertiaryContainer;
+  static const warning = Color(0xFFD97706);
+  static const volunteerPurple = Color(0xFF7C3AED);
+
+  static const redDim = Color(0xFFFEE2E2);
+  static const amberDim = Color(0xFFFEF3C7);
+  static const tealDim = Color(0xFFD1FAE5);
+  static const purpleDim = Color(0xFFEDE9FE);
+
+  static const bgDeepDark = background;
+  static const bgCardDark = surfaceContainer;
+  static const bgElevatedDark = surfaceContainerHigh;
+  static const textPrimaryDark = onSurface;
+  static const textSecondaryDark = onSurfaceVariant;
+  static const textMutedDark = outline;
+  static const borderDark = outlineVariant;
+  static const rescueTeal = success;
 }
 
 class LifePulseTheme {
@@ -307,4 +331,55 @@ class LifePulseTheme {
       ),
     );
   }
+}
+
+class AppColors {
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color background(BuildContext context) => isDark(context) ? LifePulseColors.background : LifePulseColorsLight.background;
+  static Color surface(BuildContext context) => isDark(context) ? LifePulseColors.surface : LifePulseColorsLight.surface;
+  static Color surfaceDim(BuildContext context) => isDark(context) ? LifePulseColors.surfaceDim : LifePulseColorsLight.surfaceDim;
+  static Color surfaceContainer(BuildContext context) => isDark(context) ? LifePulseColors.surfaceContainer : LifePulseColorsLight.surfaceContainer;
+  static Color surfaceContainerLow(BuildContext context) => isDark(context) ? LifePulseColors.surfaceContainerLow : LifePulseColorsLight.surfaceContainerLow;
+  static Color surfaceContainerHigh(BuildContext context) => isDark(context) ? LifePulseColors.surfaceContainerHigh : LifePulseColorsLight.surfaceContainerHigh;
+  static Color surfaceContainerHighest(BuildContext context) => isDark(context) ? LifePulseColors.surfaceContainerHighest : LifePulseColorsLight.surfaceContainerHighest;
+  static Color surfaceBright(BuildContext context) => isDark(context) ? LifePulseColors.surfaceBright : LifePulseColorsLight.surfaceBright;
+
+  static Color primary(BuildContext context) => isDark(context) ? LifePulseColors.primary : LifePulseColorsLight.primary;
+  static Color onPrimary(BuildContext context) => isDark(context) ? LifePulseColors.onPrimary : LifePulseColorsLight.onPrimary;
+  static Color primaryContainer(BuildContext context) => isDark(context) ? LifePulseColors.primaryContainer : LifePulseColorsLight.primaryContainer;
+  static Color onPrimaryContainer(BuildContext context) => isDark(context) ? LifePulseColors.onPrimaryContainer : LifePulseColorsLight.onPrimaryContainer;
+
+  static Color secondary(BuildContext context) => isDark(context) ? LifePulseColors.secondary : LifePulseColorsLight.secondary;
+  static Color onSecondary(BuildContext context) => isDark(context) ? LifePulseColors.onSecondary : LifePulseColorsLight.onSecondary;
+  static Color secondaryContainer(BuildContext context) => isDark(context) ? LifePulseColors.secondaryContainer : LifePulseColorsLight.secondaryContainer;
+
+  static Color tertiary(BuildContext context) => isDark(context) ? LifePulseColors.tertiary : LifePulseColorsLight.tertiary;
+  static Color tertiaryContainer(BuildContext context) => isDark(context) ? LifePulseColors.tertiaryContainer : LifePulseColorsLight.tertiaryContainer;
+  static Color tertiaryFixedDim(BuildContext context) => isDark(context) ? LifePulseColors.tertiaryFixedDim : LifePulseColorsLight.tertiaryFixedDim;
+  static Color onTertiaryContainer(BuildContext context) => isDark(context) ? LifePulseColors.onTertiaryContainer : LifePulseColorsLight.onTertiaryContainer;
+
+  static Color error(BuildContext context) => isDark(context) ? LifePulseColors.error : LifePulseColorsLight.error;
+  static Color errorContainer(BuildContext context) => isDark(context) ? LifePulseColors.errorContainer : LifePulseColorsLight.errorContainer;
+
+  static Color onSurface(BuildContext context) => isDark(context) ? LifePulseColors.onSurface : LifePulseColorsLight.onSurface;
+  static Color onSurfaceVariant(BuildContext context) => isDark(context) ? LifePulseColors.onSurfaceVariant : LifePulseColorsLight.onSurfaceVariant;
+  static Color outline(BuildContext context) => isDark(context) ? LifePulseColors.outline : LifePulseColorsLight.outline;
+  static Color outlineVariant(BuildContext context) => isDark(context) ? LifePulseColors.outlineVariant : LifePulseColorsLight.outlineVariant;
+
+  static Color critical(BuildContext context) => isDark(context) ? LifePulseColors.critical : LifePulseColorsLight.critical;
+  static Color success(BuildContext context) => isDark(context) ? LifePulseColors.success : LifePulseColorsLight.success;
+  static Color warning(BuildContext context) => isDark(context) ? LifePulseColors.warning : LifePulseColorsLight.warning;
+  static Color volunteerPurple(BuildContext context) => isDark(context) ? LifePulseColors.volunteerPurple : LifePulseColorsLight.volunteerPurple;
+
+  static Color redDim(BuildContext context) => isDark(context) ? LifePulseColors.redDim : LifePulseColorsLight.redDim;
+  static Color amberDim(BuildContext context) => isDark(context) ? LifePulseColors.amberDim : LifePulseColorsLight.amberDim;
+  static Color tealDim(BuildContext context) => isDark(context) ? LifePulseColors.tealDim : LifePulseColorsLight.tealDim;
+  static Color purpleDim(BuildContext context) => isDark(context) ? LifePulseColors.purpleDim : LifePulseColorsLight.purpleDim;
+
+  static Color rescueTeal(BuildContext context) => isDark(context) ? LifePulseColors.rescueTeal : LifePulseColorsLight.rescueTeal;
+
+  static Color glassCardFill(BuildContext context) => isDark(context) ? const Color(0xCC1A1A1A) : const Color(0xCCF5F5F5);
+  static Color glassCardBorder(BuildContext context) => isDark(context) ? const Color(0xFF262626) : const Color(0xFFD0D0D0);
 }

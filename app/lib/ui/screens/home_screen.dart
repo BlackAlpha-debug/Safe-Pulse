@@ -185,7 +185,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return ValueListenableBuilder<String>(
       valueListenable: languageNotifier,
       builder: (context, lang, _) => Scaffold(
-      backgroundColor: LifePulseColors.background,
+      backgroundColor: AppColors.background(context),
       body: Stack(
         children: [
           CustomScrollView(
@@ -205,17 +205,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                        color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
                         letterSpacing: 2,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${_getGreeting()}, ${_getUserName()}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.primary,
+                        color: AppColors.primary(context),
                       ),
                     ),
 
@@ -264,11 +264,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: LifePulseColors.secondaryContainer,
+                  color: AppColors.secondaryContainer(context),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: LifePulseColors.secondaryContainer.withValues(alpha: 0.4),
+                      color: AppColors.secondaryContainer(context).withValues(alpha: 0.4),
                       blurRadius: 20,
                     ),
                   ],
@@ -297,10 +297,10 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 16),
           Text(
             isMonitoring ? S.get('home_protectionActive') : S.get('home_protectionInactive'),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w600,
-              color: LifePulseColors.primary,
+              color: AppColors.primary(context),
               letterSpacing: -0.5,
             ),
           ),
@@ -309,14 +309,14 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (isMonitoring) ...[
-                const StatusDotLive(color: LifePulseColors.tertiaryFixedDim),
+                StatusDotLive(color: AppColors.tertiaryFixedDim(context)),
                 const SizedBox(width: 8),
                 Text(
                   S.get('home_surveillanceLive'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: LifePulseColors.tertiaryFixedDim,
+                    color: AppColors.tertiaryFixedDim(context),
                     letterSpacing: 0.7,
                   ),
                 ),
@@ -326,7 +326,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 8,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.4),
+                    color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.4),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -335,7 +335,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                    color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
                     letterSpacing: 0.7,
                   ),
                 ),
@@ -363,7 +363,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w500,
-                color: LifePulseColors.onSurface,
+                color: AppColors.onSurface(context),
               ),
             ),
             Text(
@@ -371,7 +371,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
               ),
             ),
           ],
@@ -441,20 +441,20 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(icon, color: LifePulseColors.onSurfaceVariant, size: 22),
+              Icon(icon, color: AppColors.onSurfaceVariant(context), size: 22),
               if (isLive)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: LifePulseColors.tertiaryContainer.withValues(alpha: 0.1),
+                    color: AppColors.tertiaryContainer(context).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text(
+                  child: Text(
                     'LIVE',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
-                      color: LifePulseColors.tertiaryContainer,
+                      color: AppColors.tertiaryContainer(context),
                     ),
                   ),
                 ),
@@ -466,16 +466,16 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
+              color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.7),
             ),
           ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w500,
-              color: LifePulseColors.primary,
+              color: AppColors.primary(context),
             ),
           ),
         ],
@@ -491,8 +491,8 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.notifications_active,
             value: '${MedicalIDService().profile.contacts.length}',
             label: S.get('home_emergencyContacts'),
-            iconBgColor: LifePulseColors.secondaryContainer.withValues(alpha: 0.1),
-            iconColor: LifePulseColors.secondary,
+            iconBgColor: AppColors.secondaryContainer(context).withValues(alpha: 0.1),
+            iconColor: AppColors.secondary(context),
           ),
         ),
         const SizedBox(width: 12),
@@ -501,8 +501,8 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.history,
             value: S.get('home_none'),
             label: S.get('home_lastIncident'),
-            iconBgColor: LifePulseColors.surfaceContainerHighest,
-            iconColor: LifePulseColors.onSurfaceVariant,
+            iconBgColor: AppColors.surfaceContainerHighest(context),
+            iconColor: AppColors.onSurfaceVariant(context),
           ),
         ),
       ],
@@ -537,10 +537,10 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w500,
-                    color: LifePulseColors.primary,
+                    color: AppColors.primary(context),
                   ),
                 ),
                 Text(
@@ -548,7 +548,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                    color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
                   ),
                 ),
               ],
@@ -571,7 +571,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w500,
-                color: LifePulseColors.onSurface,
+                color: AppColors.onSurface(context),
               ),
             ),
             Text(
@@ -579,7 +579,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
               ),
             ),
           ],
@@ -592,16 +592,16 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _buildActivityItem(
                 icon: Icons.shield,
-                iconBg: LifePulseColors.surfaceContainerHighest,
-                iconColor: LifePulseColors.onSurfaceVariant,
+                iconBg: AppColors.surfaceContainerHighest(context),
+                iconColor: AppColors.onSurfaceVariant(context),
                 title: S.get('home_protectionStarted'),
                 subtitle: S.get('home_systemInitialized'),
                 showDivider: true,
               ),
               _buildActivityItem(
                 icon: Icons.person,
-                iconBg: LifePulseColors.surfaceContainerHighest,
-                iconColor: LifePulseColors.onSurfaceVariant,
+                iconBg: AppColors.surfaceContainerHighest(context),
+                iconColor: AppColors.onSurfaceVariant(context),
                 title: S.get('home_profileUpdated'),
                 subtitle: S.get('home_medicalIdConfigured'),
                 showDivider: false,
@@ -643,10 +643,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w400,
-                        color: LifePulseColors.primary,
+                        color: AppColors.primary(context),
                       ),
                     ),
                     Text(
@@ -654,7 +654,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                        color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
                       ),
                     ),
                   ],
@@ -662,7 +662,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Icon(
                 Icons.chevron_right,
-                color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.4),
+                color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.4),
                 size: 20,
               ),
             ],
@@ -671,7 +671,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (showDivider)
           Divider(
             height: 1,
-            color: LifePulseColors.outlineVariant.withValues(alpha: 0.2),
+            color: AppColors.outlineVariant(context).withValues(alpha: 0.2),
             indent: 70,
           ),
       ],

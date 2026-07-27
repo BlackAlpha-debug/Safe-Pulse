@@ -7,15 +7,13 @@ SliverAppBar buildSafePulseSliverAppBar(BuildContext context) {
 
   return SliverAppBar(
     floating: true,
-    backgroundColor: isDark
-        ? LifePulseColors.surface.withValues(alpha: 0.8)
-        : LifePulseColorsLight.surface.withValues(alpha: 0.95),
+    backgroundColor: AppColors.surface(context).withValues(alpha: isDark ? 0.8 : 0.95),
     surfaceTintColor: Colors.transparent,
     title: Row(
       children: [
         Icon(
           Icons.security,
-          color: isDark ? LifePulseColors.primary : LifePulseColorsLight.primary,
+          color: AppColors.primary(context),
           size: 28,
         ),
         const SizedBox(width: 8),
@@ -28,7 +26,7 @@ SliverAppBar buildSafePulseSliverAppBar(BuildContext context) {
                   fontFamily: 'Inter',
                   fontWeight: FontWeight.w700,
                   fontSize: 22,
-                  color: isDark ? LifePulseColors.primary : LifePulseColorsLight.primary,
+                  color: AppColors.primary(context),
                 ),
               ),
               TextSpan(
@@ -37,7 +35,7 @@ SliverAppBar buildSafePulseSliverAppBar(BuildContext context) {
                   fontFamily: 'Inter',
                   fontWeight: FontWeight.w700,
                   fontSize: 22,
-                  color: isDark ? LifePulseColors.secondaryContainer : LifePulseColorsLight.secondaryContainer,
+                  color: AppColors.secondaryContainer(context),
                 ),
               ),
             ],
@@ -50,7 +48,7 @@ SliverAppBar buildSafePulseSliverAppBar(BuildContext context) {
         onPressed: () => themeNotifier.toggle(),
         icon: Icon(
           isDark ? Icons.light_mode : Icons.dark_mode,
-          color: isDark ? LifePulseColors.onSurfaceVariant : LifePulseColorsLight.onSurfaceVariant,
+          color: AppColors.onSurfaceVariant(context),
           size: 24,
         ),
       ),

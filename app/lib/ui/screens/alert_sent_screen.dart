@@ -10,17 +10,17 @@ class AlertSentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LifePulseColors.background,
+      backgroundColor: AppColors.background(context),
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: LifePulseColors.primary, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new, color: AppColors.primary(context), size: 20),
           onPressed: () {
             globalEmergencyService.cancelEmergency();
           },
         ),
         title: Text(S.get('alertSent_title')),
         centerTitle: true,
-        backgroundColor: LifePulseColors.surface.withValues(alpha: 0.8),
+        backgroundColor: AppColors.surface(context).withValues(alpha: 0.8),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -35,10 +35,10 @@ class AlertSentScreen extends StatelessWidget {
               height: 64,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: LifePulseColors.tertiaryContainer,
+                color: AppColors.tertiaryContainer(context),
                 boxShadow: [
                   BoxShadow(
-                    color: LifePulseColors.tertiaryContainer.withValues(alpha: 0.3),
+                    color: AppColors.tertiaryContainer(context).withValues(alpha: 0.3),
                     blurRadius: 24,
                     spreadRadius: 2,
                   ),
@@ -49,10 +49,10 @@ class AlertSentScreen extends StatelessWidget {
             const SizedBox(height: 20),
             Text(
               S.get('alertSent_helpOnWay'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w600,
-                color: LifePulseColors.tertiaryContainer,
+                color: AppColors.tertiaryContainer(context),
               ),
             ),
             const SizedBox(height: 8),
@@ -61,7 +61,7 @@ class AlertSentScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
-                color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
               ),
             ),
             const SizedBox(height: 28),
@@ -72,11 +72,11 @@ class AlertSentScreen extends StatelessWidget {
               padding: EdgeInsets.zero,
               child: Column(
                 children: [
-                  _buildStatusRow(Icons.people_outline, S.get('alertSent_emergencyContacts'), S.get('alertSent_notified3')),
-                  Divider(height: 1, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2), indent: 56),
-                  _buildStatusRow(Icons.volunteer_activism_outlined, S.get('alertSent_nearbyHelpers'), S.get('alertSent_notified12')),
-                  Divider(height: 1, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2), indent: 56),
-                  _buildStatusRow(Icons.location_on_outlined, S.get('alertSent_liveLocation'), S.get('alertSent_sharingActive')),
+                  _buildStatusRow(context, Icons.people_outline, S.get('alertSent_emergencyContacts'), S.get('alertSent_notified3')),
+                  Divider(height: 1, color: AppColors.outlineVariant(context).withValues(alpha: 0.2), indent: 56),
+                  _buildStatusRow(context, Icons.volunteer_activism_outlined, S.get('alertSent_nearbyHelpers'), S.get('alertSent_notified12')),
+                  Divider(height: 1, color: AppColors.outlineVariant(context).withValues(alpha: 0.2), indent: 56),
+                  _buildStatusRow(context, Icons.location_on_outlined, S.get('alertSent_liveLocation'), S.get('alertSent_sharingActive')),
                 ],
               ),
             ),
@@ -93,32 +93,32 @@ class AlertSentScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: LifePulseColors.tertiaryContainer.withValues(alpha: 0.12),
+                        color: AppColors.tertiaryContainer(context).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Icon(Icons.share_location, color: LifePulseColors.tertiaryContainer, size: 14),
+                      child: Icon(Icons.share_location, color: AppColors.tertiaryContainer(context), size: 14),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       S.get('alertSent_sharingLive'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: LifePulseColors.primary,
+                        color: AppColors.primary(context),
                       ),
                     ),
                   ],
                 ),
                 Row(
                   children: [
-                    const StatusDotLive(color: LifePulseColors.tertiaryContainer, size: 6),
+                    StatusDotLive(color: AppColors.tertiaryContainer(context), size: 6),
                     const SizedBox(width: 4),
                     Text(
                       S.get('alertSent_live'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.tertiaryContainer,
+                        color: AppColors.tertiaryContainer(context),
                       ),
                     ),
                   ],
@@ -132,8 +132,8 @@ class AlertSentScreen extends StatelessWidget {
               height: 52,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: LifePulseColors.surfaceContainerHigh,
-                  foregroundColor: LifePulseColors.primary,
+                  backgroundColor: AppColors.surfaceContainerHigh(context),
+                  foregroundColor: AppColors.primary(context),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   elevation: 0,
                 ),
@@ -141,7 +141,7 @@ class AlertSentScreen extends StatelessWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(S.get('alertSent_linkShared')),
-                      backgroundColor: LifePulseColors.tertiaryContainer,
+                      backgroundColor: AppColors.tertiaryContainer(context),
                     ),
                   );
                 },
@@ -159,22 +159,22 @@ class AlertSentScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusRow(IconData icon, String title, String status) {
+  Widget _buildStatusRow(BuildContext context, IconData icon, String title, String status) {
     return ListTile(
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: LifePulseColors.surfaceContainerHigh,
+          color: AppColors.surfaceContainerHigh(context),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: LifePulseColors.onSurfaceVariant, size: 18),
+        child: Icon(icon, color: AppColors.onSurfaceVariant(context), size: 18),
       ),
       title: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
-          color: LifePulseColors.primary,
+          color: AppColors.primary(context),
         ),
       ),
       trailing: Row(
@@ -185,11 +185,11 @@ class AlertSentScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+              color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
             ),
           ),
           const SizedBox(width: 8),
-          const Icon(Icons.check_circle, color: LifePulseColors.tertiaryContainer, size: 16),
+          Icon(Icons.check_circle, color: AppColors.tertiaryContainer(context), size: 16),
         ],
       ),
     );

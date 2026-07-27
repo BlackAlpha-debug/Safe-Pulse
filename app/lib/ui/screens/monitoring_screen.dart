@@ -232,9 +232,9 @@ class _MonitoringScreenState extends State<MonitoringScreen>
   }
 
   Color _getScoreColor() {
-    if (_safetyScore >= 80) return LifePulseColors.tertiaryContainer;
-    if (_safetyScore >= 60) return LifePulseColors.warning;
-    return LifePulseColors.secondaryContainer;
+    if (_safetyScore >= 80) return AppColors.tertiaryContainer(context);
+    if (_safetyScore >= 60) return AppColors.warning(context);
+    return AppColors.secondaryContainer(context);
   }
 
   @override
@@ -242,7 +242,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     final isMonitoring = globalDetectionEngine.isRunning && !globalDetectionEngine.isPaused;
 
     return Scaffold(
-      backgroundColor: LifePulseColors.background,
+      backgroundColor: AppColors.background(context),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -257,10 +257,10 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                 // Header
                 Text(
                   isMonitoring ? S.get('mon_active') : S.get('mon_inactive'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w600,
-                    color: LifePulseColors.primary,
+                    color: AppColors.primary(context),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -307,7 +307,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
         _buildBadge(Icons.battery_5_bar, '84%'),
         _buildBadge(Icons.signal_cellular_alt, 'LTE'),
         if (isMonitoring)
-          _buildBadge(Icons.sensors, S.get('mon_statusActive'), color: LifePulseColors.tertiaryContainer),
+          _buildBadge(Icons.sensors, S.get('mon_statusActive'), color: AppColors.tertiaryContainer(context)),
       ],
     );
   }
@@ -316,20 +316,20 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: LifePulseColors.surfaceContainerHigh,
+        color: AppColors.surfaceContainerHigh(context),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color ?? LifePulseColors.onSurfaceVariant),
+          Icon(icon, size: 14, color: color ?? AppColors.onSurfaceVariant(context)),
           const SizedBox(width: 4),
           Text(
             label,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: color ?? LifePulseColors.onSurfaceVariant,
+              color: color ?? AppColors.onSurfaceVariant(context),
             ),
           ),
         ],
@@ -369,7 +369,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
               child: CustomPaint(
                 painter: _GaugePainter(
                   progress: isMonitoring ? _safetyScore / 100.0 : 0.0,
-                  trackColor: LifePulseColors.outlineVariant.withValues(alpha: 0.3),
+                  trackColor: AppColors.outlineVariant(context).withValues(alpha: 0.3),
                   progressColor: _getScoreColor(),
                 ),
               ),
@@ -384,7 +384,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
+                    color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.7),
                     letterSpacing: 2,
                   ),
                 ),
@@ -393,10 +393,10 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                   animation: _gaugeController,
                   builder: (_, _) => Text(
                     isMonitoring ? '$_safetyScore' : '--',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 56,
                       fontWeight: FontWeight.w700,
-                      color: LifePulseColors.primary,
+                      color: AppColors.primary(context),
                       height: 1.0,
                       letterSpacing: -2,
                     ),
@@ -408,7 +408,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: isMonitoring ? _getScoreColor() : LifePulseColors.onSurfaceVariant,
+                    color: isMonitoring ? _getScoreColor() : AppColors.onSurfaceVariant(context),
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -435,7 +435,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
+                    color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.7),
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -444,16 +444,16 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                   children: [
                     Icon(
                       isMonitoring ? Icons.check_circle : Icons.pause_circle_outline,
-                      color: isMonitoring ? LifePulseColors.tertiaryContainer : LifePulseColors.onSurfaceVariant,
+                      color: isMonitoring ? AppColors.tertiaryContainer(context) : AppColors.onSurfaceVariant(context),
                       size: 22,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       isMonitoring ? S.get('mon_normal') : S.get('mon_idle'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w500,
-                        color: LifePulseColors.primary,
+                        color: AppColors.primary(context),
                       ),
                     ),
                   ],
@@ -501,7 +501,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
+                        color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.7),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -510,16 +510,16 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                       children: [
                         Icon(
                           isMonitoring ? Icons.sync : Icons.sync_disabled,
-                          color: isMonitoring ? LifePulseColors.primary : LifePulseColors.onSurfaceVariant,
+                          color: isMonitoring ? AppColors.primary(context) : AppColors.onSurfaceVariant(context),
                           size: 22,
                         ),
                         const SizedBox(width: 8),
                         Text(
                           isMonitoring ? S.get('mon_analyzing') : S.get('mon_idle'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w500,
-                            color: LifePulseColors.primary,
+                            color: AppColors.primary(context),
                           ),
                         ),
                       ],
@@ -546,10 +546,10 @@ class _MonitoringScreenState extends State<MonitoringScreen>
             children: [
               Text(
                 S.get('mon_accelXYZ'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: LifePulseColors.primary,
+                  color: AppColors.primary(context),
                   letterSpacing: 0.5,
                 ),
               ),
@@ -558,7 +558,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
+                  color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -582,8 +582,8 @@ class _MonitoringScreenState extends State<MonitoringScreen>
               painter: _BarChartPainter(
                 values: _accelHistory,
                 maxValue: 20,
-                barColor: LifePulseColors.primary,
-                accentColor: LifePulseColors.tertiaryContainer,
+                barColor: AppColors.primary(context),
+                accentColor: AppColors.tertiaryContainer(context),
                 isActive: isMonitoring,
               ),
             ),
@@ -605,10 +605,10 @@ class _MonitoringScreenState extends State<MonitoringScreen>
             children: [
               Text(
                 S.get('mon_gyroscope'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: LifePulseColors.primary,
+                  color: AppColors.primary(context),
                   letterSpacing: 0.5,
                 ),
               ),
@@ -617,7 +617,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
+                  color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -647,7 +647,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+            color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
           ),
         ),
         const SizedBox(height: 4),
@@ -656,8 +656,8 @@ class _MonitoringScreenState extends State<MonitoringScreen>
           child: LinearProgressIndicator(
             value: fraction,
             minHeight: 4,
-            backgroundColor: LifePulseColors.surfaceContainerHighest,
-            valueColor: const AlwaysStoppedAnimation<Color>(LifePulseColors.primary),
+            backgroundColor: AppColors.surfaceContainerHighest(context),
+            valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary(context)),
           ),
         ),
         const SizedBox(height: 2),
@@ -666,7 +666,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w500,
-            color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+            color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
           ),
         ),
       ],
@@ -679,7 +679,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
       style: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w500,
-        color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+        color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
       ),
     );
   }
@@ -725,7 +725,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                               height: 40,
                               child: Container(
                                 decoration: BoxDecoration(
-                                  color: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
+                                  color: AppColors.secondaryContainer(context).withValues(alpha: 0.3),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Center(
@@ -733,7 +733,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                                     width: 14,
                                     height: 14,
                                     decoration: BoxDecoration(
-                                      color: LifePulseColors.secondaryContainer,
+                                      color: AppColors.secondaryContainer(context),
                                       shape: BoxShape.circle,
                                       border: Border.all(color: Colors.white, width: 2),
                                     ),
@@ -746,18 +746,18 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                       ],
                     )
                   : Container(
-                      color: const Color(0xFF1A1A1A),
+                      color: AppColors.surfaceContainer(context),
                       child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.location_searching, color: LifePulseColors.onSurfaceVariant, size: 32),
+                            Icon(Icons.location_searching, color: AppColors.onSurfaceVariant(context), size: 32),
                             const SizedBox(height: 8),
                             Text(
                               S.get('mon_acquiringGps'),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
-                                color: LifePulseColors.onSurfaceVariant,
+                                color: AppColors.onSurfaceVariant(context),
                               ),
                             ),
                           ],
@@ -780,17 +780,17 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                          color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
                           letterSpacing: 0.5,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         plusCode ?? S.get('mon_awaitingGps'),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: LifePulseColors.primary,
+                          color: AppColors.primary(context),
                         ),
                       ),
                     ],
@@ -800,16 +800,16 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: LifePulseColors.surfaceContainerHigh,
+                      color: AppColors.surfaceContainerHigh(context),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
+                      border: Border.all(color: AppColors.outlineVariant(context).withValues(alpha: 0.3)),
                     ),
                     child: Text(
                       '${lat.toStringAsFixed(4)}°${lat >= 0 ? 'N' : 'S'}, ${lng.toStringAsFixed(4)}°${lng >= 0 ? 'E' : 'W'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.primary,
+                        color: AppColors.primary(context),
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),

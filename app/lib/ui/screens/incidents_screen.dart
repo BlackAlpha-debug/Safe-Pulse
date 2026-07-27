@@ -13,7 +13,7 @@ class IncidentsScreen extends StatelessWidget {
     final uid = AuthService().uid;
 
     return Scaffold(
-      backgroundColor: LifePulseColors.background,
+      backgroundColor: AppColors.background(context),
       appBar: AppBar(
         title: Text(
           S.get('incidents_title'),
@@ -27,7 +27,7 @@ class IncidentsScreen extends StatelessWidget {
           ? Center(
               child: Text(S.get('incidents_signIn'),
                   style: TextStyle(
-                      color: LifePulseColors.onSurfaceVariant
+                      color: AppColors.onSurfaceVariant(context)
                           .withValues(alpha: 0.5))),
             )
           : StreamBuilder<QuerySnapshot>(
@@ -39,9 +39,9 @@ class IncidentsScreen extends StatelessWidget {
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(
+                  return Center(
                     child: CircularProgressIndicator(
-                        color: LifePulseColors.critical),
+                        color: AppColors.critical(context)),
                   );
                 }
 
@@ -60,7 +60,7 @@ class IncidentsScreen extends StatelessWidget {
                                 ? Icons.build_circle_outlined
                                 : Icons.error_outline_rounded,
                             size: 48,
-                            color: LifePulseColors.warning,
+                            color: AppColors.warning(context),
                           ),
                           const SizedBox(height: 16),
                           Text(
@@ -70,7 +70,7 @@ class IncidentsScreen extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: LifePulseColors.onSurfaceVariant
+                              color: AppColors.onSurfaceVariant(context)
                                   .withValues(alpha: 0.7),
                             ),
                           ),
@@ -82,7 +82,7 @@ class IncidentsScreen extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 12,
-                              color: LifePulseColors.onSurfaceVariant
+                              color: AppColors.onSurfaceVariant(context)
                                   .withValues(alpha: 0.4),
                             ),
                           ),
@@ -104,11 +104,11 @@ class IncidentsScreen extends StatelessWidget {
                           height: 80,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: LifePulseColors.surfaceContainerHigh,
+                            color: AppColors.surfaceContainerHigh(context),
                           ),
                           child: Icon(Icons.shield_rounded,
                               size: 40,
-                              color: LifePulseColors.onSurfaceVariant
+                              color: AppColors.onSurfaceVariant(context)
                                   .withValues(alpha: 0.2)),
                         ),
                         const SizedBox(height: 16),
@@ -117,7 +117,7 @@ class IncidentsScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: LifePulseColors.onSurfaceVariant
+                            color: AppColors.onSurfaceVariant(context)
                                 .withValues(alpha: 0.5),
                           ),
                         ),
@@ -126,7 +126,7 @@ class IncidentsScreen extends StatelessWidget {
                           S.get('incidents_historyHere'),
                           style: TextStyle(
                             fontSize: 13,
-                            color: LifePulseColors.onSurfaceVariant
+                            color: AppColors.onSurfaceVariant(context)
                                 .withValues(alpha: 0.3),
                           ),
                         ),
@@ -143,7 +143,7 @@ class IncidentsScreen extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final data =
                           docs[index].data() as Map<String, dynamic>;
-                      return _buildTimelineItem(data, index, docs.length);
+                      return _buildTimelineItem(context, data, index, docs.length);
                     },
                   ),
                 );
@@ -152,40 +152,40 @@ class IncidentsScreen extends StatelessWidget {
     );
   }
 
-  Color _severityColor(String severity) {
+  Color _severityColor(BuildContext context, String severity) {
     switch (severity) {
       case 'CRITICAL':
       case 'HIGH':
-        return LifePulseColors.critical;
+        return AppColors.critical(context);
       case 'MEDIUM':
-        return LifePulseColors.warning;
+        return AppColors.warning(context);
       default:
-        return LifePulseColors.success;
+        return AppColors.success(context);
     }
   }
 
-  Color _severityDimColor(String severity) {
+  Color _severityDimColor(BuildContext context, String severity) {
     switch (severity) {
       case 'CRITICAL':
       case 'HIGH':
-        return LifePulseColors.redDim;
+        return AppColors.redDim(context);
       case 'MEDIUM':
-        return LifePulseColors.amberDim;
+        return AppColors.amberDim(context);
       default:
-        return LifePulseColors.tealDim;
+        return AppColors.tealDim(context);
     }
   }
 
   Widget _buildTimelineItem(
-      Map<String, dynamic> data, int index, int total) {
+      BuildContext context, Map<String, dynamic> data, int index, int total) {
     final severity = data['severity'] as String? ?? 'LOW';
     final isCritical = severity == 'CRITICAL' || severity == 'HIGH';
     final status = data['status'] as String? ?? 'ACTIVE';
     final isResolved = status == 'RESOLVED';
     final statusColor =
-        isResolved ? LifePulseColors.success : LifePulseColors.warning;
+        isResolved ? AppColors.success(context) : AppColors.warning(context);
     final statusDimColor =
-        isResolved ? LifePulseColors.tealDim : LifePulseColors.amberDim;
+        isResolved ? AppColors.tealDim(context) : AppColors.amberDim(context);
     final lat = data['latitude'] as double? ?? 0.0;
     final lng = data['longitude'] as double? ?? 0.0;
     final confidence = data['confidence'] as double? ?? 0.0;
@@ -194,8 +194,8 @@ class IncidentsScreen extends StatelessWidget {
     final timeStr =
         timestamp != null ? _formatTimestamp(timestamp.toDate()) : S.get('incidents_unknownTime');
 
-    final sevColor = _severityColor(severity);
-    final sevDimColor = _severityDimColor(severity);
+    final sevColor = _severityColor(context, severity);
+    final sevDimColor = _severityDimColor(context, severity);
 
     return IntrinsicHeight(
       child: Row(
@@ -210,7 +210,7 @@ class IncidentsScreen extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: sevColor,
                   border: Border.all(
-                      color: LifePulseColors.outlineVariant, width: 2),
+                      color: AppColors.outlineVariant(context), width: 2),
                   boxShadow: [
                     BoxShadow(
                       color: sevColor.withValues(alpha: 0.4),
@@ -225,7 +225,7 @@ class IncidentsScreen extends StatelessWidget {
                     ? const SizedBox.shrink()
                     : Container(
                         width: 2,
-                        color: LifePulseColors.outlineVariant
+                        color: AppColors.outlineVariant(context)
                             .withValues(alpha: 0.3),
                       ),
               ),
@@ -266,10 +266,10 @@ class IncidentsScreen extends StatelessWidget {
                                   Expanded(
                                     child: Text(
                                       S.get('incidents_accidentDetected'),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w900,
-                                        color: Colors.white,
+                                        color: AppColors.primary(context),
                                       ),
                                     ),
                                   ),
@@ -302,21 +302,21 @@ class IncidentsScreen extends StatelessWidget {
                                 timeStr,
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: LifePulseColors.onSurfaceVariant
+                                  color: AppColors.onSurfaceVariant(context)
                                       .withValues(alpha: 0.5),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
                               Divider(
                                 height: 20,
-                                color: LifePulseColors.outlineVariant
+                                color: AppColors.outlineVariant(context)
                                     .withValues(alpha: 0.2),
                               ),
                               Row(
                                 children: [
                                   Icon(Icons.location_on_outlined,
                                       size: 14,
-                                      color: LifePulseColors.onSurfaceVariant
+                                      color: AppColors.onSurfaceVariant(context)
                                           .withValues(alpha: 0.5)),
                                   const SizedBox(width: 6),
                                   Expanded(
@@ -326,8 +326,8 @@ class IncidentsScreen extends StatelessWidget {
                                           : '${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}',
                                       style: TextStyle(
                                           fontSize: 12,
-                                          color: LifePulseColors
-                                              .onSurfaceVariant
+                                          color: AppColors
+                                              .onSurfaceVariant(context)
                                               .withValues(alpha: 0.7)),
                                     ),
                                   ),
@@ -338,14 +338,14 @@ class IncidentsScreen extends StatelessWidget {
                                 children: [
                                   Icon(Icons.speed_rounded,
                                       size: 14,
-                                      color: LifePulseColors.onSurfaceVariant
+                                      color: AppColors.onSurfaceVariant(context)
                                           .withValues(alpha: 0.5)),
                                   const SizedBox(width: 6),
                                   Text(
                                     '${S.get('incidents_confidence')} ${(confidence * 100).toStringAsFixed(0)}%',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: LifePulseColors.onSurfaceVariant
+                                      color: AppColors.onSurfaceVariant(context)
                                           .withValues(alpha: 0.6),
                                     ),
                                   ),
@@ -357,8 +357,8 @@ class IncidentsScreen extends StatelessWidget {
                                       child: LinearProgressIndicator(
                                         value: confidence,
                                         minHeight: 4,
-                                        backgroundColor: LifePulseColors
-                                            .surfaceContainerHigh,
+                                        backgroundColor: AppColors
+                                            .surfaceContainerHigh(context),
                                         valueColor:
                                             AlwaysStoppedAnimation(sevColor),
                                       ),

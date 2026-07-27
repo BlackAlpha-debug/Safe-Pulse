@@ -12,17 +12,17 @@ class AlertsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LifePulseColors.background,
+      backgroundColor: AppColors.background(context),
       body: NestedScrollView(
         headerSliverBuilder: (context, _) => [buildSafePulseSliverAppBar(context)],
-        body: _buildAlertsList(),
+        body: _buildAlertsList(context),
       ),
     );
   }
 
-  Widget _buildAlertsList() {
+  Widget _buildAlertsList(BuildContext context) {
     final uid = AuthService().uid;
-    if (uid == null) return _buildEmptyState();
+    if (uid == null) return _buildEmptyState(context);
 
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
@@ -33,19 +33,19 @@ class AlertsScreen extends StatelessWidget {
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
+          return Center(
             child: CircularProgressIndicator(
-              color: LifePulseColors.secondaryContainer,
+              color: AppColors.secondaryContainer(context),
             ),
           );
         }
 
         if (snapshot.hasError) {
-          return _buildEmptyState();
+          return _buildEmptyState(context);
         }
 
         final docs = snapshot.data?.docs ?? [];
-        if (docs.isEmpty) return _buildEmptyState();
+        if (docs.isEmpty) return _buildEmptyState(context);
 
         return ListView.separated(
           padding: const EdgeInsets.all(20),
@@ -53,14 +53,14 @@ class AlertsScreen extends StatelessWidget {
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final data = docs[index].data() as Map<String, dynamic>;
-            return _buildAlertCard(data);
+            return _buildAlertCard(context, data);
           },
         );
       },
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -70,12 +70,12 @@ class AlertsScreen extends StatelessWidget {
             height: 80,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: LifePulseColors.surfaceContainerHigh,
+              color: AppColors.surfaceContainerHigh(context),
             ),
             child: Icon(
               Icons.notifications_none_rounded,
               size: 40,
-              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.3),
+              color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.3),
             ),
           ),
           const SizedBox(height: 20),
@@ -84,7 +84,7 @@ class AlertsScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: LifePulseColors.primary,
+              color: AppColors.primary(context),
             ),
           ),
           const SizedBox(height: 8),
@@ -92,7 +92,7 @@ class AlertsScreen extends StatelessWidget {
             S.get('alerts_whenDetected'),
             style: TextStyle(
               fontSize: 14,
-              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+              color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
             ),
           ),
         ],
@@ -100,49 +100,49 @@ class AlertsScreen extends StatelessWidget {
     );
   }
 
-  Color _severityColor(String severity) {
+  Color _severityColor(BuildContext context, String severity) {
     switch (severity) {
       case 'CRITICAL':
       case 'HIGH':
-        return LifePulseColors.critical;
+        return AppColors.critical(context);
       case 'MEDIUM':
-        return LifePulseColors.warning;
+        return AppColors.warning(context);
       default:
-        return LifePulseColors.success;
+        return AppColors.success(context);
     }
   }
 
-  Color _severityDimColor(String severity) {
+  Color _severityDimColor(BuildContext context, String severity) {
     switch (severity) {
       case 'CRITICAL':
       case 'HIGH':
-        return LifePulseColors.redDim;
+        return AppColors.redDim(context);
       case 'MEDIUM':
-        return LifePulseColors.amberDim;
+        return AppColors.amberDim(context);
       default:
-        return LifePulseColors.tealDim;
+        return AppColors.tealDim(context);
     }
   }
 
-  Color _statusColor(String status) {
+  Color _statusColor(BuildContext context, String status) {
     switch (status) {
       case 'RESOLVED':
-        return LifePulseColors.success;
+        return AppColors.success(context);
       case 'CRITICAL':
-        return LifePulseColors.critical;
+        return AppColors.critical(context);
       default:
-        return LifePulseColors.warning;
+        return AppColors.warning(context);
     }
   }
 
-  Color _statusDimColor(String status) {
+  Color _statusDimColor(BuildContext context, String status) {
     switch (status) {
       case 'RESOLVED':
-        return LifePulseColors.tealDim;
+        return AppColors.tealDim(context);
       case 'CRITICAL':
-        return LifePulseColors.redDim;
+        return AppColors.redDim(context);
       default:
-        return LifePulseColors.amberDim;
+        return AppColors.amberDim(context);
     }
   }
 
@@ -155,7 +155,7 @@ class AlertsScreen extends StatelessWidget {
     return S.get('alerts_justNow');
   }
 
-  Widget _buildAlertCard(Map<String, dynamic> data) {
+  Widget _buildAlertCard(BuildContext context, Map<String, dynamic> data) {
     final severity = data['severity'] as String? ?? 'LOW';
     final status = data['status'] as String? ?? 'ACTIVE';
     final lat = data['latitude'] as double? ?? 0.0;
@@ -164,10 +164,10 @@ class AlertsScreen extends StatelessWidget {
     final plusCode = data['plusCode'] as String? ?? '';
     final timestamp = data['timestamp'] as Timestamp?;
 
-    final sevColor = _severityColor(severity);
-    final sevDimColor = _severityDimColor(severity);
-    final statColor = _statusColor(status);
-    final statDimColor = _statusDimColor(status);
+    final sevColor = _severityColor(context, severity);
+    final sevDimColor = _severityDimColor(context, severity);
+    final statColor = _statusColor(context, status);
+    final statDimColor = _statusDimColor(context, status);
 
     String timeStr = '';
     String agoStr = '';
@@ -243,7 +243,7 @@ class AlertsScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
-                                  color: LifePulseColors.primary,
+                                  color: AppColors.primary(context),
                                 ),
                               ),
                               if (timeStr.isNotEmpty)
@@ -254,7 +254,7 @@ class AlertsScreen extends StatelessWidget {
                                         timeStr,
                                         style: TextStyle(
                                           fontSize: 11,
-                                          color: LifePulseColors.onSurfaceVariant
+                                          color: AppColors.onSurfaceVariant(context)
                                               .withValues(alpha: 0.5),
                                         ),
                                         overflow: TextOverflow.ellipsis,
@@ -267,7 +267,7 @@ class AlertsScreen extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.w700,
-                                          color: LifePulseColors.onSurfaceVariant
+                                          color: AppColors.onSurfaceVariant(context)
                                               .withValues(alpha: 0.4),
                                         ),
                                       ),
@@ -303,13 +303,13 @@ class AlertsScreen extends StatelessWidget {
                     Divider(
                         height: 1,
                         color:
-                            LifePulseColors.outlineVariant.withValues(alpha: 0.2)),
+                            AppColors.outlineVariant(context).withValues(alpha: 0.2)),
                     const SizedBox(height: 14),
                     Row(
                       children: [
                         Icon(Icons.location_on_outlined,
                             size: 14,
-                            color: LifePulseColors.onSurfaceVariant
+                            color: AppColors.onSurfaceVariant(context)
                                 .withValues(alpha: 0.5)),
                         const SizedBox(width: 6),
                         Expanded(
@@ -317,7 +317,7 @@ class AlertsScreen extends StatelessWidget {
                             locationStr,
                             style: TextStyle(
                               fontSize: 13,
-                              color: LifePulseColors.onSurfaceVariant
+                              color: AppColors.onSurfaceVariant(context)
                                   .withValues(alpha: 0.7),
                             ),
                             overflow: TextOverflow.ellipsis,
@@ -350,14 +350,14 @@ class AlertsScreen extends StatelessWidget {
                         children: [
                           Icon(Icons.speed_rounded,
                               size: 14,
-                              color: LifePulseColors.onSurfaceVariant
+                              color: AppColors.onSurfaceVariant(context)
                                   .withValues(alpha: 0.5)),
                           const SizedBox(width: 6),
                           Text(
                             '${S.get('alerts_confidence')} ${(confidence * 100).toStringAsFixed(0)}%',
                             style: TextStyle(
                               fontSize: 12,
-                              color: LifePulseColors.onSurfaceVariant
+                              color: AppColors.onSurfaceVariant(context)
                                   .withValues(alpha: 0.6),
                             ),
                           ),
@@ -368,8 +368,7 @@ class AlertsScreen extends StatelessWidget {
                               child: LinearProgressIndicator(
                                 value: confidence,
                                 minHeight: 4,
-                                backgroundColor: LifePulseColors
-                                    .surfaceContainerHigh,
+                                backgroundColor: AppColors.surfaceContainerHigh(context),
                                 valueColor: AlwaysStoppedAnimation(sevColor),
                               ),
                             ),

@@ -56,10 +56,10 @@ class LifePulseApp extends StatelessWidget {
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Scaffold(
-              backgroundColor: LifePulseColors.background,
+            return Scaffold(
+              backgroundColor: AppColors.background(context),
               body: Center(
-                child: CircularProgressIndicator(color: LifePulseColors.secondaryContainer),
+                child: CircularProgressIndicator(color: AppColors.secondaryContainer(context)),
               ),
             );
           }

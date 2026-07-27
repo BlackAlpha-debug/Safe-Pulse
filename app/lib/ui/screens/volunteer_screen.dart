@@ -118,8 +118,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               ? S.get('vol_networkActive')
               : S.get('vol_offDuty')),
           backgroundColor: _isAvailable
-              ? LifePulseColors.tertiaryContainer.withValues(alpha: 0.85)
-              : LifePulseColors.surfaceContainerHigh,
+              ? AppColors.tertiaryContainer(context).withValues(alpha: 0.85)
+              : AppColors.surfaceContainerHigh(context),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -130,7 +130,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LifePulseColors.background,
+      backgroundColor: AppColors.background(context),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -166,8 +166,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
 
   Widget _buildHeroStatusCard() {
     final color = _isAvailable
-        ? LifePulseColors.tertiaryContainer
-        : LifePulseColors.onSurfaceVariant;
+        ? AppColors.tertiaryContainer(context)
+        : AppColors.onSurfaceVariant(context);
 
     return GlassCard(
       borderRadius: 20,
@@ -253,10 +253,10 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     const SizedBox(height: 8),
                     Text(
                       _isAvailable ? S.get('vol_availableToHelp') : S.get('vol_offDutyStatus'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.primary,
+                        color: AppColors.primary(context),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -266,7 +266,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                           : S.get('vol_enableToJoin'),
                       style: TextStyle(
                         fontSize: 13,
-                        color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.6),
+                        color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.6),
                       ),
                     ),
                   ],
@@ -275,7 +275,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
             ],
           ),
           const SizedBox(height: 20),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.07)),
+          Divider(height: 1, color: AppColors.outlineVariant(context).withValues(alpha: 0.15)),
           const SizedBox(height: 18),
           Row(
             children: [
@@ -288,7 +288,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: LifePulseColors.primary,
+                        color: AppColors.primary(context),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -298,7 +298,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                           : S.get('vol_toggleDispatches'),
                       style: TextStyle(
                         fontSize: 12,
-                        color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+                        color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
                       ),
                     ),
                   ],
@@ -311,8 +311,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     )
                   : Switch.adaptive(
                       value: _isAvailable,
-                      activeColor: LifePulseColors.tertiaryContainer,
-                      activeTrackColor: LifePulseColors.tertiaryContainer.withValues(alpha: 0.3),
+                      activeColor: AppColors.tertiaryContainer(context),
+                      activeTrackColor: AppColors.tertiaryContainer(context).withValues(alpha: 0.3),
                       onChanged: (val) => _toggleAvailability(val),
                     ),
             ],
@@ -333,24 +333,24 @@ class _VolunteerScreenState extends State<VolunteerScreen>
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+              color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
               letterSpacing: 1.5,
             ),
           ),
         ),
         Row(
           children: [
-            Expanded(child: _buildStatCard(S.get('vol_livesAssisted'), '$_livesAssisted', Icons.favorite, LifePulseColors.secondaryContainer)),
+            Expanded(child: _buildStatCard(S.get('vol_livesAssisted'), '$_livesAssisted', Icons.favorite, AppColors.secondaryContainer(context))),
             const SizedBox(width: 10),
-            Expanded(child: _buildStatCard(S.get('vol_responseRating'), '$_rating', Icons.star, LifePulseColors.warning)),
+            Expanded(child: _buildStatCard(S.get('vol_responseRating'), '$_rating', Icons.star, AppColors.warning(context))),
             const SizedBox(width: 10),
-            Expanded(child: _buildStatCard(S.get('vol_totalDispatches'), '$_totalDispatches', Icons.bolt, LifePulseColors.volunteerPurple)),
+            Expanded(child: _buildStatCard(S.get('vol_totalDispatches'), '$_totalDispatches', Icons.bolt, AppColors.volunteerPurple(context))),
           ],
         ),
         const SizedBox(height: 10),
         GlassCard(
           borderRadius: 16,
-          borderColor: LifePulseColors.tertiaryContainer.withValues(alpha: 0.2),
+          borderColor: AppColors.tertiaryContainer(context).withValues(alpha: 0.2),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Row(
             children: [
@@ -358,9 +358,9 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: LifePulseColors.tertiaryContainer.withValues(alpha: 0.15),
+                  color: AppColors.tertiaryContainer(context).withValues(alpha: 0.15),
                 ),
-                child: const Icon(Icons.people_alt, color: LifePulseColors.tertiaryContainer, size: 20),
+                child: Icon(Icons.people_alt, color: AppColors.tertiaryContainer(context), size: 20),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -372,17 +372,17 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: LifePulseColors.tertiaryContainer.withValues(alpha: 0.7),
+                        color: AppColors.tertiaryContainer(context).withValues(alpha: 0.7),
                         letterSpacing: 1.0,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '$_nearbyHelpers ${S.get('vol_respondersActive')}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: LifePulseColors.primary,
+                        color: AppColors.primary(context),
                       ),
                     ),
                   ],
@@ -391,15 +391,15 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: LifePulseColors.tertiaryContainer.withValues(alpha: 0.15),
+                  color: AppColors.tertiaryContainer(context).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   '$_nearbyHelpers',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: LifePulseColors.tertiaryContainer,
+                    color: AppColors.tertiaryContainer(context),
                   ),
                 ),
               ),
@@ -429,10 +429,10 @@ class _VolunteerScreenState extends State<VolunteerScreen>
           const SizedBox(height: 10),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
-              color: LifePulseColors.primary,
+              color: AppColors.primary(context),
               letterSpacing: -0.5,
             ),
           ),
@@ -442,7 +442,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
-              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+              color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
               height: 1.3,
             ),
           ),
@@ -453,9 +453,9 @@ class _VolunteerScreenState extends State<VolunteerScreen>
 
   Widget _buildHowItWorks() {
     final steps = [
-      (S.get('vol_goOnline'), S.get('vol_enableResponder'), Icons.toggle_on, const Color(0xFF53E16F)),
-      (S.get('vol_receiveAlert'), S.get('vol_getCrashLocation'), Icons.notifications_active, const Color(0xFFF59E0B)),
-      (S.get('vol_navigateHelp'), S.get('vol_arriveAssist'), Icons.navigation, const Color(0xFF8B5CF6)),
+      (S.get('vol_goOnline'), S.get('vol_enableResponder'), Icons.toggle_on, AppColors.tertiaryFixedDim(context)),
+      (S.get('vol_receiveAlert'), S.get('vol_getCrashLocation'), Icons.notifications_active, AppColors.warning(context)),
+      (S.get('vol_navigateHelp'), S.get('vol_arriveAssist'), Icons.navigation, AppColors.volunteerPurple(context)),
     ];
 
     return GlassCard(
@@ -470,14 +470,14 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, size: 16, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5)),
+                  Icon(Icons.info_outline, size: 16, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5)),
                   const SizedBox(width: 8),
                   Text(
                     S.get('vol_howItWorks'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+                      color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
                       letterSpacing: 1.5,
                     ),
                   ),
@@ -485,7 +485,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                   AnimatedRotation(
                     turns: _howItWorksExpanded ? 0.5 : 0.0,
                     duration: const Duration(milliseconds: 250),
-                    child: Icon(Icons.keyboard_arrow_down, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5), size: 20),
+                    child: Icon(Icons.keyboard_arrow_down, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5), size: 20),
                   ),
                 ],
               ),
@@ -497,7 +497,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
               child: Column(
                 children: [
-                  Divider(height: 1, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2)),
+                  Divider(height: 1, color: AppColors.outlineVariant(context).withValues(alpha: 0.2)),
                   const SizedBox(height: 14),
                   ...steps.asMap().entries.map((entry) {
                     final i = entry.key;
@@ -520,8 +520,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: LifePulseColors.primary)),
-                                  Text(subtitle, style: TextStyle(fontSize: 12, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5))),
+                                  Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary(context))),
+                                  Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5))),
                                 ],
                               ),
                             ),
@@ -537,7 +537,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                         if (i < steps.length - 1)
                           Padding(
                             padding: const EdgeInsets.only(left: 20, top: 6, bottom: 6),
-                            child: Container(width: 1, height: 16, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2)),
+                            child: Container(width: 1, height: 16, color: AppColors.outlineVariant(context).withValues(alpha: 0.2)),
                           ),
                       ],
                     );
@@ -577,14 +577,14 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                   child: Row(
                     children: [
-                      Icon(Icons.history, size: 16, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5)),
+                      Icon(Icons.history, size: 16, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5)),
                       const SizedBox(width: 8),
                       Text(
                         S.get('vol_incidentHistory'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+                          color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
                           letterSpacing: 1.5,
                         ),
                       ),
@@ -592,19 +592,19 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          color: LifePulseColors.secondaryContainer.withValues(alpha: 0.15),
+                          color: AppColors.secondaryContainer(context).withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
                           '${docs.length}',
-                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: LifePulseColors.secondaryContainer),
+                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.secondaryContainer(context)),
                         ),
                       ),
                       const Spacer(),
                       AnimatedRotation(
                         turns: _historyExpanded ? 0.5 : 0.0,
                         duration: const Duration(milliseconds: 250),
-                        child: Icon(Icons.keyboard_arrow_down, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5), size: 20),
+                        child: Icon(Icons.keyboard_arrow_down, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5), size: 20),
                       ),
                     ],
                   ),
@@ -616,7 +616,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: Column(
                     children: [
-                      Divider(height: 1, color: LifePulseColors.outlineVariant.withValues(alpha: 0.2)),
+                      Divider(height: 1, color: AppColors.outlineVariant(context).withValues(alpha: 0.2)),
                       const SizedBox(height: 12),
                       if (docs.isEmpty)
                         Padding(
@@ -625,7 +625,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                             S.get('vol_noIncidents'),
                             style: TextStyle(
                               fontSize: 14,
-                              color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+                              color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
                             ),
                           ),
                         )
@@ -635,7 +635,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                           final severity = data['severity'] as String? ?? 'LOW';
                           final status = data['status'] as String? ?? 'ACTIVE';
                           final isCritical = severity == 'CRITICAL' || severity == 'HIGH';
-                          final dotColor = isCritical ? LifePulseColors.secondaryContainer : LifePulseColors.warning;
+                          final dotColor = isCritical ? AppColors.secondaryContainer(context) : AppColors.warning(context);
 
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 8),
@@ -643,7 +643,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(14),
-                                color: LifePulseColors.surfaceContainer,
+                                color: AppColors.surfaceContainer(context),
                                 border: Border.all(color: dotColor.withValues(alpha: 0.15)),
                               ),
                               child: Row(
@@ -661,9 +661,9 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(S.get('vol_accidentDetected'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: LifePulseColors.primary)),
+                                        Text(S.get('vol_accidentDetected'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary(context))),
                                         const SizedBox(height: 2),
-                                        Text('$severity ${S.get('vol_impact')}', style: TextStyle(fontSize: 12, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5))),
+                                        Text('$severity ${S.get('vol_impact')}', style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5))),
                                       ],
                                     ),
                                   ),
@@ -699,21 +699,21 @@ class _VolunteerScreenState extends State<VolunteerScreen>
   Widget _buildActiveMission() {
     return GlassCard(
       borderRadius: 20,
-      borderColor: LifePulseColors.secondaryContainer.withValues(alpha: 0.4),
+      borderColor: AppColors.secondaryContainer(context).withValues(alpha: 0.4),
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const StatusDotLive(color: LifePulseColors.secondaryContainer),
+              StatusDotLive(color: AppColors.secondaryContainer(context)),
               const SizedBox(width: 8),
               Text(
                 '${S.get('vol_activeDispatch')}  --  $_missionStatus',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: LifePulseColors.secondaryContainer,
+                  color: AppColors.secondaryContainer(context),
                   letterSpacing: 0.8,
                 ),
               ),
@@ -723,10 +723,10 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.06),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.close, color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5), size: 14),
+                  child: Icon(Icons.close, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5), size: 14),
                 ),
               ),
             ],
@@ -739,8 +739,8 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               Expanded(
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: LifePulseColors.onSurface,
-                    side: BorderSide(color: LifePulseColors.outlineVariant.withValues(alpha: 0.5)),
+                    foregroundColor: AppColors.onSurface(context),
+                    side: BorderSide(color: AppColors.outlineVariant(context).withValues(alpha: 0.5)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
@@ -752,7 +752,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
               Expanded(
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: LifePulseColors.tertiaryContainer,
+                    backgroundColor: AppColors.tertiaryContainer(context),
                     foregroundColor: const Color(0xFF002107),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -763,7 +763,7 @@ class _VolunteerScreenState extends State<VolunteerScreen>
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(S.get('vol_missionCompleted')),
-                        backgroundColor: LifePulseColors.tertiaryContainer,
+                        backgroundColor: AppColors.tertiaryContainer(context),
                       ),
                     );
                   },
@@ -784,7 +784,7 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isOnline ? LifePulseColors.tertiaryContainer : LifePulseColors.onSurfaceVariant;
+    final color = isOnline ? AppColors.tertiaryContainer(context) : AppColors.onSurfaceVariant(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(

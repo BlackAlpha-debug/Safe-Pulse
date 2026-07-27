@@ -24,10 +24,10 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: fillColor ?? const Color(0xCC1A1A1A),
+        color: fillColor ?? AppColors.glassCardFill(context),
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: borderColor ?? const Color(0xFF262626),
+          color: borderColor ?? AppColors.glassCardBorder(context),
           width: 1,
         ),
       ),
@@ -75,7 +75,7 @@ class CountdownRing extends StatelessWidget {
             value: 1.0 - progress,
             strokeWidth: 8,
             valueColor: AlwaysStoppedAnimation<Color>(color),
-            backgroundColor: Colors.white.withValues(alpha: 0.08),
+            backgroundColor: AppColors.primary(context).withValues(alpha: 0.08),
             strokeCap: StrokeCap.round,
           ),
         ),
@@ -84,10 +84,10 @@ class CountdownRing extends StatelessWidget {
           children: [
             Text(
               '$remainingSeconds',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 80,
                 fontWeight: FontWeight.w800,
-                color: LifePulseColors.primary,
+                color: AppColors.primary(context),
                 height: 1.0,
                 letterSpacing: -3,
               ),
@@ -97,7 +97,7 @@ class CountdownRing extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
-                color: LifePulseColors.onSurfaceVariant,
+                color: AppColors.onSurfaceVariant(context),
                 letterSpacing: 1.2,
               ),
             ),
@@ -248,7 +248,7 @@ class _SosPulseShieldState extends State<SosPulseShield>
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: LifePulseColors.primary.withValues(alpha: 0.3),
+                          color: AppColors.primary(context).withValues(alpha: 0.3),
                           width: 1,
                         ),
                       ),
@@ -282,8 +282,8 @@ class _SosPulseShieldState extends State<SosPulseShield>
                     Icons.shield,
                     size: 48,
                     color: widget.isListening
-                        ? LifePulseColors.primary
-                        : LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+                        ? AppColors.primary(context)
+                        : AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -311,9 +311,9 @@ class LiveMapPreview extends StatelessWidget {
       width: double.infinity,
       height: height,
       decoration: BoxDecoration(
-        color: LifePulseColors.surfaceContainerHigh,
+        color: AppColors.surfaceContainerHigh(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LifePulseColors.outlineVariant.withValues(alpha: 0.3)),
+        border: Border.all(color: AppColors.outlineVariant(context).withValues(alpha: 0.3)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(15),

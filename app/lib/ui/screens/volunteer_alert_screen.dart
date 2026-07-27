@@ -47,8 +47,8 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: GlassCard(
             borderRadius: 28,
-            borderColor: LifePulseColors.critical.withValues(alpha: 0.3),
-            fillColor: LifePulseColors.bgDeepDark.withValues(alpha: 0.95),
+            borderColor: AppColors.critical(context).withValues(alpha: 0.3),
+            fillColor: AppColors.background(context).withValues(alpha: 0.95),
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -64,7 +64,7 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: LifePulseColors.critical.withValues(alpha: 0.4),
+                            color: AppColors.critical(context).withValues(alpha: 0.4),
                             blurRadius: 24,
                             spreadRadius: 4,
                           ),
@@ -74,9 +74,9 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                     Container(
                       width: 44,
                       height: 44,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: LifePulseColors.critical,
+                        color: AppColors.critical(context),
                       ),
                       child: const Icon(Icons.emergency_rounded, color: Colors.white, size: 24),
                     ),
@@ -85,12 +85,12 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                 const SizedBox(height: 16),
 
                 // Alert details
-                const Text(
+                Text(
                   'Accident Nearby',
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
-                    color: Colors.white,
+                    color: AppColors.primary(context),
                     letterSpacing: -0.5,
                   ),
                 ),
@@ -100,7 +100,7 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -109,11 +109,11 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                 Row(
                   children: [
                     Expanded(
-                      child: _buildDetailsItem('DISTANCE', '120m away', Icons.directions_run_rounded, LifePulseColors.critical),
+                      child: _buildDetailsItem('DISTANCE', '120m away', Icons.directions_run_rounded, AppColors.critical(context)),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _buildDetailsItem('EST. ARRIVAL', '2 mins', Icons.timer_rounded, LifePulseColors.warning),
+                      child: _buildDetailsItem('EST. ARRIVAL', '2 mins', Icons.timer_rounded, AppColors.warning(context)),
                     ),
                   ],
                 ),
@@ -124,23 +124,23 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                   width: double.infinity,
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.02),
+                    color: AppColors.surfaceContainer(context).withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                    border: Border.all(color: AppColors.outlineVariant(context).withValues(alpha: 0.15)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.medical_information_rounded, size: 16, color: LifePulseColors.success),
+                          Icon(Icons.medical_information_rounded, size: 16, color: AppColors.success(context)),
                           const SizedBox(width: 8),
                           Text(
                             'VICTIM MEDICAL ID',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w900,
-                              color: LifePulseColors.success,
+                              color: AppColors.success(context),
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -150,32 +150,32 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Blood Group', style: TextStyle(fontSize: 12, color: Colors.white70)),
+                          Text('Blood Group', style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.7))),
                           Text(
                             'O- (Negative)',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: LifePulseColors.critical),
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.critical(context)),
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
-                      const Row(
+                      Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Medical Conditions', style: TextStyle(fontSize: 12, color: Colors.white70)),
+                          Text('Medical Conditions', style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.7))),
                           Text(
                             'Asthma',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white),
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primary(context)),
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
-                      const Row(
+                      Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Allergies', style: TextStyle(fontSize: 12, color: Colors.white70)),
+                          Text('Allergies', style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.7))),
                           Text(
                             'Penicillin Allergy',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: LifePulseColors.warning),
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.warning(context)),
                           ),
                         ],
                       ),
@@ -190,8 +190,8 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                     Expanded(
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white70,
-                          side: const BorderSide(color: Colors.white24),
+                          foregroundColor: AppColors.onSurfaceVariant(context).withValues(alpha: 0.7),
+                          side: BorderSide(color: AppColors.outlineVariant(context).withValues(alpha: 0.3)),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
@@ -205,7 +205,7 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
                     Expanded(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: LifePulseColors.critical,
+                          backgroundColor: AppColors.critical(context),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -232,9 +232,9 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.01),
+        color: AppColors.surfaceContainer(context).withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
+        border: Border.all(color: AppColors.outlineVariant(context).withValues(alpha: 0.1)),
       ),
       child: Row(
         children: [
@@ -245,12 +245,12 @@ class _VolunteerAlertScreenState extends State<VolunteerAlertScreen> with Single
             children: [
               Text(
                 label,
-                style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.3)),
+                style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.3)),
               ),
               const SizedBox(height: 2),
               Text(
                 value,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.white),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.primary(context)),
               ),
             ],
           ),

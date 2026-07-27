@@ -89,7 +89,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       SnackBar(
         content: Text(S.get('contacts_saved'),
             style: const TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: LifePulseColors.rescueTeal,
+        backgroundColor: AppColors.rescueTeal(context),
       ),
     );
   }
@@ -101,21 +101,21 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       builder: (context, _) {
         final contacts = _service.profile.contacts;
         return Scaffold(
-          backgroundColor: LifePulseColors.background,
+          backgroundColor: AppColors.background(context),
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                  color: Colors.white, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded,
+                  color: AppColors.primary(context), size: 20),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
             title: Text(
               S.get('contacts_title'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
-                color: Colors.white,
+                color: AppColors.primary(context),
               ),
             ),
             centerTitle: true,
@@ -125,8 +125,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                 child: TextButton.icon(
                   style: TextButton.styleFrom(
                     foregroundColor: _isEditing
-                        ? LifePulseColors.critical
-                        : LifePulseColors.rescueTeal,
+                        ? AppColors.critical(context)
+                        : AppColors.rescueTeal(context),
                   ),
                   onPressed: () {
                     setState(() {
@@ -164,14 +164,14 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
           children: [
             Icon(Icons.contacts_outlined,
                 size: 64,
-                color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.2)),
+                color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.2)),
             const SizedBox(height: 16),
             Text(
               S.get('contacts_noContacts'),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+                color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
               ),
             ),
             const SizedBox(height: 8),
@@ -179,7 +179,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
               S.get('contacts_tapEdit'),
               style: TextStyle(
                 fontSize: 13,
-                color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.3),
+                color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.3),
               ),
             ),
           ],
@@ -190,7 +190,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     return ListView.separated(
       padding: const EdgeInsets.all(20),
       itemCount: contacts.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final contact = contacts[index];
         final initials = contact.name
@@ -203,7 +203,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
         return GlassCard(
           borderRadius: 20,
           padding: const EdgeInsets.all(16),
-          borderColor: LifePulseColors.rescueTeal.withValues(alpha: 0.15),
+          borderColor: AppColors.rescueTeal(context).withValues(alpha: 0.15),
           child: Row(
             children: [
               Container(
@@ -211,17 +211,17 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                 height: 52,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: LifePulseColors.tealDim,
+                  color: AppColors.tealDim(context),
                   border: Border.all(
-                      color: LifePulseColors.rescueTeal.withValues(alpha: 0.3)),
+                      color: AppColors.rescueTeal(context).withValues(alpha: 0.3)),
                 ),
                 child: Center(
                   child: Text(
                     initials.isNotEmpty ? initials : '?',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: LifePulseColors.rescueTeal,
+                      color: AppColors.rescueTeal(context),
                     ),
                   ),
                 ),
@@ -233,10 +233,10 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                   children: [
                     Text(
                       contact.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.primary(context),
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -248,15 +248,15 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: LifePulseColors.tealDim,
+                              color: AppColors.tealDim(context),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               contact.relation,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
-                                color: LifePulseColors.rescueTeal,
+                                color: AppColors.rescueTeal(context),
                               ),
                             ),
                           ),
@@ -267,7 +267,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                             contact.phone,
                             style: TextStyle(
                               fontSize: 13,
-                              color: LifePulseColors.onSurfaceVariant
+                              color: AppColors.onSurfaceVariant(context)
                                   .withValues(alpha: 0.7),
                             ),
                             overflow: TextOverflow.ellipsis,
@@ -286,14 +286,14 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                   height: 44,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: LifePulseColors.rescueTeal.withValues(alpha: 0.15),
+                    color: AppColors.rescueTeal(context).withValues(alpha: 0.15),
                     border: Border.all(
                         color:
-                            LifePulseColors.rescueTeal.withValues(alpha: 0.3)),
+                            AppColors.rescueTeal(context).withValues(alpha: 0.3)),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.call_rounded,
-                    color: LifePulseColors.rescueTeal,
+                    color: AppColors.rescueTeal(context),
                     size: 20,
                   ),
                 ),
@@ -314,15 +314,15 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.contacts_outlined,
-                  size: 14, color: LifePulseColors.warning),
+              Icon(Icons.contacts_outlined,
+                  size: 14, color: AppColors.warning(context)),
               const SizedBox(width: 8),
               Text(
                 S.get('contacts_sectionTitle'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
-                  color: LifePulseColors.warning,
+                  color: AppColors.warning(context),
                   letterSpacing: 1.0,
                 ),
               ),
@@ -332,7 +332,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.5),
+                  color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
                 ),
               ),
             ],
@@ -350,24 +350,24 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 decoration: BoxDecoration(
-                  color: LifePulseColors.tealDim,
+                  color: AppColors.tealDim(context),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                       color:
-                          LifePulseColors.rescueTeal.withValues(alpha: 0.25)),
+                          AppColors.rescueTeal(context).withValues(alpha: 0.25)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.add_rounded,
-                        color: LifePulseColors.rescueTeal, size: 18),
+                    Icon(Icons.add_rounded,
+                        color: AppColors.rescueTeal(context), size: 18),
                     const SizedBox(width: 8),
                     Text(
                       S.get('contacts_addContact'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: LifePulseColors.rescueTeal,
+                        color: AppColors.rescueTeal(context),
                       ),
                     ),
                   ],
@@ -379,7 +379,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
             height: 54,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: LifePulseColors.rescueTeal,
+                backgroundColor: AppColors.rescueTeal(context),
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -406,9 +406,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF111828),
+        color: AppColors.surfaceContainerHigh(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: AppColors.outlineVariant(context).withValues(alpha: 0.06)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,7 +420,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white.withValues(alpha: 0.5),
+                  color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.5),
                 ),
               ),
               const Spacer(),
@@ -429,7 +429,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                   onTap: () => _removeContact(index),
                   child: Icon(Icons.remove_circle_outline,
                       size: 18,
-                      color: LifePulseColors.critical.withValues(alpha: 0.7)),
+                      color: AppColors.critical(context).withValues(alpha: 0.7)),
                 ),
             ],
           ),
@@ -455,32 +455,32 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       String label, TextEditingController controller, IconData icon) {
     return TextFormField(
       controller: controller,
-      style: const TextStyle(
-          color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+      style: TextStyle(
+          color: AppColors.primary(context), fontSize: 14, fontWeight: FontWeight.w600),
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon, size: 18, color: Colors.white38),
+        prefixIcon: Icon(icon, size: 18, color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.38)),
         filled: true,
-        fillColor: const Color(0xFF111828),
-        labelStyle: const TextStyle(color: Color(0xFF7B8DB0), fontSize: 13),
+        fillColor: AppColors.surfaceContainerHigh(context),
+        labelStyle: TextStyle(color: AppColors.onSurfaceVariant(context), fontSize: 13),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide:
-              BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+              BorderSide(color: AppColors.outlineVariant(context).withValues(alpha: 0.06)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide:
-              const BorderSide(color: LifePulseColors.rescueTeal, width: 1.5),
+              BorderSide(color: AppColors.rescueTeal(context), width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: LifePulseColors.critical),
+          borderSide: BorderSide(color: AppColors.critical(context)),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide:
-              const BorderSide(color: LifePulseColors.critical, width: 1.5),
+              BorderSide(color: AppColors.critical(context), width: 1.5),
         ),
       ),
       validator: (v) =>

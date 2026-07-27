@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:roadsos_app/ui/theme.dart';
-import 'package:roadsos_app/ui/components.dart';
 import 'package:roadsos_app/main.dart';
 import 'package:roadsos_app/emergency_handling/countdown_manager.dart';
 import 'package:roadsos_app/ui/language.dart';
@@ -16,15 +15,28 @@ class AccidentDetectedScreen extends StatefulWidget {
   State<AccidentDetectedScreen> createState() => _AccidentDetectedScreenState();
 }
 
-class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
+class _AccidentDetectedScreenState extends State<AccidentDetectedScreen>
+    with SingleTickerProviderStateMixin {
   StreamSubscription<CountdownTick>? _countdownSub;
   int _secondsRemaining = 10;
   double _progress = 0.0;
   CallMode _callMode = CallMode.notChosen;
 
+  late AnimationController _pulseController;
+  late Animation<double> _pulseScale;
+
   @override
   void initState() {
     super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat(reverse: true);
+
+    _pulseScale = Tween<double>(begin: 0.95, end: 1.05).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
+
     _countdownSub = globalEmergencyService.countdownTicks.listen((tick) {
       if (mounted) {
         setState(() {
@@ -38,6 +50,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
   @override
   void dispose() {
     _countdownSub?.cancel();
+    _pulseController.dispose();
     super.dispose();
   }
 
@@ -59,10 +72,9 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LifePulseColors.background,
+      backgroundColor: AppColors.background(context),
       body: Stack(
         children: [
-          // Emergency overlay background
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
@@ -70,16 +82,15 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    LifePulseColors.secondaryContainer.withValues(alpha: 0.15),
-                    LifePulseColors.background,
-                    LifePulseColors.background,
+                    AppColors.secondaryContainer(context).withValues(alpha: 0.15),
+                    AppColors.background(context),
+                    AppColors.background(context),
                   ],
                 ),
               ),
             ),
           ),
 
-          // Header
           Positioned(
             top: 0,
             left: 0,
@@ -93,24 +104,28 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.security, color: LifePulseColors.secondaryContainer, size: 22),
+                        Icon(Icons.security, color: AppColors.secondaryContainer(context), size: 22),
                         const SizedBox(width: 8),
-                        const Text(
-                          'SafePulse',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500,
-                            color: LifePulseColors.primary,
-                          ),
+                        Text.rich(
+                          TextSpan(children: [
+                            TextSpan(
+                              text: 'Safe',
+                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primary(context)),
+                            ),
+                            TextSpan(
+                              text: 'Pulse',
+                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.secondaryContainer(context)),
+                            ),
+                          ]),
                         ),
                       ],
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: LifePulseColors.secondaryContainer.withValues(alpha: 0.3),
+                        color: AppColors.tertiaryContainer(context).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: LifePulseColors.secondaryContainer),
+                        border: Border.all(color: AppColors.tertiaryContainer(context).withValues(alpha: 0.5)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -120,7 +135,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                             height: 8,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: LifePulseColors.secondary,
+                              color: AppColors.tertiaryFixedDim(context),
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -129,7 +144,7 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: LifePulseColors.secondary,
+                              color: AppColors.tertiaryFixedDim(context),
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -142,363 +157,387 @@ class _AccidentDetectedScreenState extends State<AccidentDetectedScreen> {
             ),
           ),
 
-          // Main content
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SingleChildScrollView(
                 child: Column(
-                children: [
-                  const SizedBox(height: 48),
+                  children: [
+                    const SizedBox(height: 56),
 
-                  // SOS pulsing icon
-                  Container(
-                    width: 128,
-                    height: 128,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: LifePulseColors.secondaryContainer,
-                        width: 4,
-                      ),
-                      color: LifePulseColors.secondaryContainer.withValues(alpha: 0.1),
-                    ),
-                    child: const Icon(
-                      Icons.sos,
-                      size: 56,
-                      color: LifePulseColors.secondaryContainer,
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Alert text
-                  Text(
-                    S.get('accident_crashDetected'),
-                    style: TextStyle(
-                      fontSize: 42,
-                      fontWeight: FontWeight.w700,
-                      color: LifePulseColors.secondaryContainer,
-                      letterSpacing: -1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: LifePulseColors.secondaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.warning, color: Colors.white, size: 14),
-                        const SizedBox(width: 6),
-                        Text(
-                          S.get('accident_severityImpact'),
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white,
-                            letterSpacing: 0.7,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 32),
-
-                  // Countdown
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
-                    decoration: BoxDecoration(
-                      color: LifePulseColors.errorContainer.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: LifePulseColors.secondary.withValues(alpha: 0.2),
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          S.get('accident_notifying'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: LifePulseColors.onSurfaceVariant,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          '$_secondsRemaining',
-                          style: const TextStyle(
-                            fontSize: 80,
-                            fontWeight: FontWeight.w800,
-                            color: LifePulseColors.primary,
-                            height: 1.0,
-                            letterSpacing: -3,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          S.get('accident_tapCancel'),
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontStyle: FontStyle.italic,
-                            color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                            value: 1.0 - _progress,
-                            minHeight: 4,
-                            backgroundColor: Colors.transparent,
-                            valueColor: const AlwaysStoppedAnimation<Color>(
-                              LifePulseColors.secondaryContainer,
+                    AnimatedBuilder(
+                      animation: _pulseScale,
+                      builder: (context, child) {
+                        final scale = _pulseScale.value;
+                        final glowRadius = 20.0 + (scale - 0.95) * 200;
+                        return Transform.scale(
+                          scale: scale,
+                          child: Container(
+                            width: 144,
+                            height: 144,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: const RadialGradient(
+                                colors: [Color(0xFFC5020B), Color(0xFF7A0107)],
+                                center: Alignment.center,
+                                radius: 0.8,
+                              ),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.1),
+                                width: 4,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFC5020B).withValues(alpha: 0.4),
+                                  blurRadius: glowRadius,
+                                  spreadRadius: glowRadius * 0.3,
+                                ),
+                              ],
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Call mode toggle
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: LifePulseColors.surfaceContainer,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: LifePulseColors.outlineVariant.withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          S.get('accident_callMode'),
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: LifePulseColors.onSurfaceVariant,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () => _setCallMode(CallMode.aiSpeak),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
-                                  decoration: BoxDecoration(
-                                    color: _callMode == CallMode.aiSpeak
-                                        ? LifePulseColors.secondaryContainer.withValues(alpha: 0.2)
-                                        : LifePulseColors.surfaceContainerHigh,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: _callMode == CallMode.aiSpeak
-                                          ? LifePulseColors.secondaryContainer
-                                          : LifePulseColors.outlineVariant.withValues(alpha: 0.3),
-                                      width: _callMode == CallMode.aiSpeak ? 2 : 1,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Icon(
-                                        Icons.smart_toy,
-                                        color: _callMode == CallMode.aiSpeak
-                                            ? LifePulseColors.secondary
-                                            : LifePulseColors.onSurfaceVariant,
-                                        size: 24,
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        S.get('accident_aiSpeaks'),
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                          color: _callMode == CallMode.aiSpeak
-                                              ? LifePulseColors.secondary
-                                              : LifePulseColors.onSurfaceVariant,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        S.get('accident_aiSpeaksDesc'),
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                            child: const Center(
+                              child: Text(
+                                'SOS',
+                                style: TextStyle(
+                                  fontSize: 42,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                  letterSpacing: 4,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () => _setCallMode(CallMode.userSpeak),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
-                                  decoration: BoxDecoration(
-                                    color: _callMode == CallMode.userSpeak
-                                        ? LifePulseColors.secondaryContainer.withValues(alpha: 0.2)
-                                        : LifePulseColors.surfaceContainerHigh,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: _callMode == CallMode.userSpeak
-                                          ? LifePulseColors.secondaryContainer
-                                          : LifePulseColors.outlineVariant.withValues(alpha: 0.3),
-                                      width: _callMode == CallMode.userSpeak ? 2 : 1,
+                          ),
+                        );
+                      },
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    Text(
+                      S.get('accident_crashDetected'),
+                      style: TextStyle(
+                        fontSize: 36,
+                        fontWeight: FontWeight.w900,
+                        fontStyle: FontStyle.italic,
+                        color: AppColors.primary(context),
+                        letterSpacing: -1,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: AppColors.secondaryContainer(context),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 14),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              S.get('accident_severityImpact'),
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                                letterSpacing: 0.7,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainer(context),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: AppColors.outlineVariant(context).withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Stack(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 24, 20, 30),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    S.get('accident_notifying'),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.onSurfaceVariant(context),
+                                      letterSpacing: 1.0,
                                     ),
                                   ),
-                                  child: Column(
-                                    children: [
-                                      Icon(
-                                        Icons.mic,
-                                        color: _callMode == CallMode.userSpeak
-                                            ? LifePulseColors.secondary
-                                            : LifePulseColors.onSurfaceVariant,
-                                        size: 24,
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        S.get('accident_userSpeaks'),
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                          color: _callMode == CallMode.userSpeak
-                                              ? LifePulseColors.secondary
-                                              : LifePulseColors.onSurfaceVariant,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        S.get('accident_userSpeaksDesc'),
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.7),
-                                        ),
-                                      ),
-                                    ],
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '$_secondsRemaining',
+                                    style: TextStyle(
+                                      fontSize: 80,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.primary(context),
+                                      height: 1.0,
+                                      letterSpacing: -3,
+                                      fontFeatures: const [FontFeature.tabularFigures()],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    S.get('accident_tapCancel'),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontStyle: FontStyle.italic,
+                                      color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.7),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: ClipRRect(
+                                borderRadius: const BorderRadius.only(
+                                  bottomLeft: Radius.circular(24),
+                                  bottomRight: Radius.circular(24),
+                                ),
+                                child: SizedBox(
+                                  height: 6,
+                                  child: LinearProgressIndicator(
+                                    value: 1.0 - _progress,
+                                    backgroundColor: Colors.transparent,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      AppColors.secondaryContainer(context),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ],
                         ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    Row(
+                      children: [
+                        Expanded(child: _buildCallModeCard(
+                          mode: CallMode.aiSpeak,
+                          icon: Icons.smart_toy_outlined,
+                          title: S.get('accident_aiSpeaks'),
+                          subtitle: S.get('accident_aiSpeaksDesc'),
+                        )),
+                        const SizedBox(width: 10),
+                        Expanded(child: _buildCallModeCard(
+                          mode: CallMode.userSpeak,
+                          icon: Icons.mic_none_rounded,
+                          title: S.get('accident_userSpeaks'),
+                          subtitle: S.get('accident_userSpeaksDesc'),
+                        )),
                       ],
                     ),
-                  ),
 
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 14),
 
-                  // Action buttons
-                  SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: LifePulseColors.secondaryContainer,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 56,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.secondaryContainer(context),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          elevation: 0,
                         ),
-                        elevation: 0,
-                      ),
-                      onPressed: _sendHelpNow,
-                      icon: const Icon(Icons.emergency_share, size: 22),
-                      label: Text(
-                        S.get('accident_sendHelp'),
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
+                        onPressed: _sendHelpNow,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.location_on, size: 20),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                S.get('accident_sendHelp'),
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.0,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SizedBox(
+
+                    const SizedBox(height: 10),
+
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 56,
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.tertiaryContainer(context),
+                                side: BorderSide(
+                                  color: AppColors.tertiaryContainer(context).withValues(alpha: 0.3),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                backgroundColor: AppColors.tertiaryContainer(context).withValues(alpha: 0.1),
+                              ),
+                              onPressed: _onImSafe,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.check_circle, size: 20, color: AppColors.tertiaryContainer(context)),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      S.get('accident_imSafe'),
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.tertiaryContainer(context),
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        SizedBox(
+                          width: 56,
                           height: 56,
-                          child: OutlinedButton.icon(
+                          child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: LifePulseColors.onSurface,
+                              foregroundColor: AppColors.primary(context),
                               side: BorderSide(
-                                color: LifePulseColors.outlineVariant.withValues(alpha: 0.5),
+                                color: AppColors.outlineVariant(context).withValues(alpha: 0.5),
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(28),
+                                borderRadius: BorderRadius.circular(16),
                               ),
-                              backgroundColor: LifePulseColors.surfaceContainerHighest,
+                              backgroundColor: AppColors.surfaceContainerHigh(context),
+                              padding: EdgeInsets.zero,
                             ),
-                            onPressed: _onImSafe,
-                            icon: const Icon(Icons.check_circle, size: 20),
-                            label: Text(
-                              S.get('accident_imSafe'),
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
+                            onPressed: () {
+                              final helpline = MedicalIDService().profile.effectiveHelpline;
+                              launchCall(helpline);
+                            },
+                            child: Icon(Icons.call, size: 22, color: AppColors.primary(context)),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      SizedBox(
-                        width: 64,
-                        height: 56,
-                        child: OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: LifePulseColors.onSurface,
-                            side: BorderSide(
-                              color: LifePulseColors.outlineVariant.withValues(alpha: 0.5),
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(28),
-                            ),
-                            backgroundColor: LifePulseColors.surfaceContainerHighest,
-                            padding: EdgeInsets.zero,
-                          ),
-                          onPressed: () {
-                            final helpline = MedicalIDService().profile.effectiveHelpline;
-                            launchCall(helpline);
-                          },
-                          child: const Icon(Icons.call, size: 22),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    S.get('accident_footer'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: LifePulseColors.onSurfaceVariant.withValues(alpha: 0.4),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-              ),
+
+                    const SizedBox(height: 16),
+
+                    Text(
+                      S.get('accident_footer'),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.onSurfaceVariant(context).withValues(alpha: 0.4),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCallModeCard({
+    required CallMode mode,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+  }) {
+    final isSelected = _callMode == mode;
+    final accentColor = AppColors.secondaryContainer(context);
+    final mutedColor = AppColors.onSurfaceVariant(context);
+
+    return GestureDetector(
+      onTap: () => _setCallMode(mode),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? accentColor.withValues(alpha: 0.1)
+              : AppColors.surfaceContainerHigh(context),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected ? accentColor : AppColors.outlineVariant(context).withValues(alpha: 0.3),
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? accentColor.withValues(alpha: 0.15)
+                    : AppColors.surfaceContainerHighest(context),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                color: isSelected ? accentColor : mutedColor,
+                size: 22,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: isSelected ? accentColor : mutedColor,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10,
+                color: mutedColor.withValues(alpha: 0.7),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
